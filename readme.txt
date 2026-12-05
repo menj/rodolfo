@@ -35,6 +35,7 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 
 = Unreleased =
 * New Landing layout and shortcodes (see Description).
+* Landing: Media Library picker for slide images (uses responsive srcset when picked from the library), colour pickers, scheme preview cards and a Custom scheme with your own colours.
 * Fix: the core stylesheet's box-sizing reset skipped ordinary elements, so full-width containers with side padding overflowed the viewport.
 
 = 4.0.0 =

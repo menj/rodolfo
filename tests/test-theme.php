@@ -252,6 +252,7 @@ $internal = array(
 	'rodolfo_enable_bctt',        // gate for the disabled click-to-tweet module
 	'rodolfo_unlist_migrated',    // one-shot import of the legacy unlist plugin's IDs
 	'rodolfo_social_',            // prefix of the per-platform loop
+	'rodolfo_lp_c_',              // prefix of the custom-colour loop (checked below)
 );
 $disabled_files = array( 'inc/donate.php', 'inc/click-to-tweet.php', 'inc/login.php' );
 foreach ( $php_files as $f ) {
@@ -322,6 +323,17 @@ rd_check( 'options screen has a Landing tab', in_array( 'landing', $tab_slugs, t
 rd_check( 'landing CSS loaded only where used', strpos( $lp, 'if ( $landing || rodolfo_lp_content_uses_shortcodes() )' ) !== false );
 rd_check( 'slider JS loaded only where the slider shows', strpos( $lp, 'if ( rodolfo_lp_slider_active() )' ) !== false );
 rd_check( 'landing CSS has a minified twin', is_readable( "$root/assets/css/landing.min.css" ) );
+foreach ( array( 'css/landing-admin.css', 'css/landing-admin.min.css', 'js/landing-admin.js', 'js/landing-admin.min.js' ) as $f ) {
+	rd_check( "landing admin asset $f exists", is_readable( "$root/assets/$f" ) );
+}
+foreach ( array( 'bg', 'surface', 'line', 'text', 'muted', 'cta', 'glow' ) as $tok ) {
+	rd_check( "custom colour rodolfo_lp_c_$tok is registered", false !== strpos( $st, "'rodolfo_lp_c_$tok'" ) );
+}
+$lp_src = file_get_contents( "$root/inc/landing.php" );
+rd_check( 'landing admin assets load only on Theme Options', false !== strpos( $lp_src, "'appearance_page_tk-theme-options' !== \$hook" ) && false !== strpos( $lp_src, 'wp_enqueue_media()' ) && false !== strpos( $lp_src, "'wp-color-picker'" ) );
+$opt_src = file_get_contents( "$root/inc/options-page.php" );
+rd_check( 'options: slide media pickers present', false !== strpos( $opt_src, 'tk-media-choose' ) && false !== strpos( $opt_src, 'tk-media-id' ) );
+rd_check( 'options: colour pickers present', false !== strpos( $opt_src, 'tk-color' ) && false !== strpos( $opt_src, 'tk-lp-custom' ) );
 rd_check( 'header guards every landing call', strpos( $hdr, "function_exists( 'rodolfo_is_landing' ) && rodolfo_is_landing()" ) !== false );
 rd_check( 'landing header hides search, tags, RSS and theme toggle', (bool) preg_match( '#<\?php if \( \$is_landing \) : \?>.*?rodolfo_lp_header_buttons\( \'bar\' \).*?<\?php else : \?>.*?theme-toggle.*?<\?php endif; \?>#s', $hdr ) );
 rd_check( 'landing skin keeps dark mode on from first paint', strpos( $hdr, "getAttribute('data-skin') === 'landing'" ) !== false );
@@ -462,7 +474,7 @@ $GLOBALS['rd_options']['rodolfo_site_layout'] = 'bogus';
 rd_check( 'unknown site layout falls back to standard', false === rodolfo_is_landing() );
 unset( $GLOBALS['rd_options']['rodolfo_site_layout'] );
 $reg = rodolfo_choice_registry();
-rd_check( 'every scheme choice has colours', array_keys( $reg['rodolfo_lp_scheme'] ) === array_keys( rodolfo_lp_schemes() ) );
+rd_check( 'every scheme choice has colours (plus Custom)', array_keys( $reg['rodolfo_lp_scheme'] ) === array_merge( array_keys( rodolfo_lp_schemes() ), array( 'custom' ) ) );
 foreach ( rodolfo_lp_schemes() as $name => $sch ) {
 	rd_check( "scheme $name defines all tokens", array( 'bg', 'surface', 'line', 'text', 'muted', 'cta', 'glow' ) === array_keys( $sch ) );
 }
@@ -476,6 +488,19 @@ $GLOBALS['rd_options']['rodolfo_lp_cta_color'] = '#1e3a8a';
 $vars = rodolfo_lp_vars();
 rd_check( 'custom CTA colour overrides scheme and flips ink', '#1e3a8a' === $vars['--tk-lp-cta'] && '#ffffff' === $vars['--tk-lp-cta-ink'] );
 unset( $GLOBALS['rd_options']['rodolfo_lp_cta_color'] );
+$GLOBALS['rd_options']['rodolfo_lp_scheme']   = 'custom';
+$GLOBALS['rd_options']['rodolfo_lp_c_bg']     = '#102030';
+$GLOBALS['rd_options']['rodolfo_lp_c_cta']    = '#ffffff';
+$GLOBALS['rd_options']['rodolfo_lp_c_glow']   = 'red;}';
+$vars = rodolfo_lp_vars();
+rd_check( 'custom scheme uses saved colours', '#102030' === $vars['--tk-lp-bg'] && '#ffffff' === $vars['--tk-lp-cta'] && '#111111' === $vars['--tk-lp-cta-ink'] );
+rd_check( 'custom scheme: invalid colour falls back to Midnight', rodolfo_lp_schemes()['midnight']['glow'] === $vars['--tk-lp-glow'] && rodolfo_lp_schemes()['midnight']['text'] === $vars['--tk-lp-text'] );
+$GLOBALS['rd_options']['rodolfo_lp_scheme'] = 'emerald';
+$vars = rodolfo_lp_vars();
+rd_check( 'custom colours ignored unless Custom is chosen', '#102030' !== $vars['--tk-lp-bg'] );
+foreach ( array( 'scheme', 'c_bg', 'c_cta', 'c_glow' ) as $k ) { unset( $GLOBALS['rd_options'][ 'rodolfo_lp_' . $k ] ); }
+rd_check( 'slide image: falls back to URL with lazy loading', false !== strpos( rodolfo_lp_slide_img( array( 'id' => 0, 'img' => '/a.jpg', 'alt' => 'A"b' ), false ), 'loading="lazy"' ) && false !== strpos( rodolfo_lp_slide_img( array( 'id' => 0, 'img' => '/a.jpg', 'alt' => 'A"b' ), false ), 'alt="A&quot;b"' ) );
+rd_check( 'slide image: first slide is high priority', false !== strpos( rodolfo_lp_slide_img( array( 'id' => 0, 'img' => '/a.jpg', 'alt' => '' ), true ), 'fetchpriority="high"' ) );
 rd_check( 'interval: 0 is off', 0 === rodolfo_sanitize_lp_interval( '0' ) && 0 === rodolfo_sanitize_lp_interval( -4 ) );
 rd_check( 'interval: clamped to 3-30', 3 === rodolfo_sanitize_lp_interval( 1 ) && 30 === rodolfo_sanitize_lp_interval( 99 ) && 6 === rodolfo_sanitize_lp_interval( '6' ) );
 rd_check( 'rel: internal link untouched', '' === rodolfo_lp_rel( 'https://example.test/page' ) && '' === rodolfo_lp_rel( '/relative' ) );

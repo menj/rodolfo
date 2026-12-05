@@ -615,8 +615,50 @@ function rodolfo_theme_options_page() {
                 <?php
                 // ---- Layout & colour ------------------------------------------------
                 rodolfo_opt_select( 'rodolfo_site_layout', __( 'Site layout', 'rodolfo' ), __( 'Landing switches the whole site to a dark iGaming skin: header buttons instead of search and icons, an optional image slider under the header and an 18+ notice in the footer. Switch back to Standard at any time; nothing else changes.', 'rodolfo' ) );
-                rodolfo_opt_select( 'rodolfo_lp_scheme', __( 'Colour scheme', 'rodolfo' ), __( 'Background, card, text and button colours for the Landing skin.', 'rodolfo' ) );
-                rodolfo_opt_text( 'rodolfo_lp_cta_color', __( 'Button colour', 'rodolfo' ), __( 'Optional hex colour that replaces the scheme\'s button colour, for example #ff8a00. Text on the button switches between black and white automatically for contrast.', 'rodolfo' ), '#f5b301' );
+                // Colour scheme: one card per preset with its swatches, plus Custom.
+                $rodolfo_schemes = function_exists( 'rodolfo_lp_schemes' ) ? rodolfo_lp_schemes() : array();
+                $rodolfo_scheme  = rodolfo_choice( 'rodolfo_lp_scheme' );
+                $rodolfo_labels  = rodolfo_choice_registry()['rodolfo_lp_scheme'];
+                rodolfo_opt_open( __( 'Colour scheme', 'rodolfo' ), __( 'Pick a preset, or Custom to choose every colour yourself. Text on buttons switches between black and white automatically for contrast.', 'rodolfo' ) );
+                echo '<div class="tk-schemes" role="radiogroup" aria-label="' . esc_attr__( 'Colour scheme', 'rodolfo' ) . '">';
+                foreach ( $rodolfo_labels as $rodolfo_key => $rodolfo_label ) {
+                    $rodolfo_sw = isset( $rodolfo_schemes[ $rodolfo_key ] ) ? $rodolfo_schemes[ $rodolfo_key ] : array();
+                    if ( 'custom' === $rodolfo_key && $rodolfo_schemes ) {
+                        foreach ( array_keys( $rodolfo_schemes['midnight'] ) as $rodolfo_t ) {
+                            $rodolfo_c = sanitize_hex_color( (string) get_option( 'rodolfo_lp_c_' . $rodolfo_t, '' ) );
+                            $rodolfo_sw[ $rodolfo_t ] = $rodolfo_c ? $rodolfo_c : $rodolfo_schemes['midnight'][ $rodolfo_t ];
+                        }
+                    }
+                    echo '<label class="tk-scheme"><input type="radio" name="rodolfo_lp_scheme" value="' . esc_attr( $rodolfo_key ) . '"' . checked( $rodolfo_scheme, $rodolfo_key, false ) . ' />';
+                    echo '<span class="tk-scheme-swatch" aria-hidden="true">';
+                    foreach ( array( 'bg', 'surface', 'cta', 'glow', 'text' ) as $rodolfo_t ) {
+                        if ( isset( $rodolfo_sw[ $rodolfo_t ] ) ) {
+                            echo '<span style="background:' . esc_attr( $rodolfo_sw[ $rodolfo_t ] ) . '"></span>';
+                        }
+                    }
+                    echo '</span><span class="tk-scheme-name">' . esc_html( preg_replace( '/\s+—.*$/u', '', $rodolfo_label ) ) . '</span></label>';
+                }
+                echo '</div>';
+                rodolfo_opt_close();
+
+                // Custom colours: shown when Custom is selected (all visible without JavaScript).
+                if ( function_exists( 'rodolfo_lp_tokens' ) ) {
+                    echo '<div class="tk-lp-custom">';
+                    rodolfo_opt_open( __( 'Custom colours', 'rodolfo' ), __( 'Used by the Custom scheme. Any colour left empty falls back to Midnight Gold.', 'rodolfo' ) );
+                    echo '<div class="tk-colors">';
+                    foreach ( rodolfo_lp_tokens() as $rodolfo_t => $rodolfo_label ) {
+                        $rodolfo_opt = 'rodolfo_lp_c_' . $rodolfo_t;
+                        echo '<div class="tk-field"><label for="' . esc_attr( $rodolfo_opt ) . '">' . esc_html( $rodolfo_label ) . '</label>'
+                            . '<input type="text" class="tk-color" id="' . esc_attr( $rodolfo_opt ) . '" name="' . esc_attr( $rodolfo_opt ) . '" value="' . esc_attr( get_option( $rodolfo_opt, '' ) ) . '" data-default-color="' . esc_attr( $rodolfo_schemes['midnight'][ $rodolfo_t ] ) . '" /></div>';
+                    }
+                    echo '</div>';
+                    rodolfo_opt_close();
+                    echo '</div>';
+                }
+
+                rodolfo_opt_open( __( 'Button colour', 'rodolfo' ), __( 'Optional: replaces the scheme\'s button colour in any scheme. Leave empty to use the scheme.', 'rodolfo' ) );
+                echo '<div class="tk-field"><input type="text" class="tk-color" id="rodolfo_lp_cta_color" name="rodolfo_lp_cta_color" value="' . esc_attr( get_option( 'rodolfo_lp_cta_color', '' ) ) . '" /></div>';
+                rodolfo_opt_close();
 
                 // ---- Header buttons ------------------------------------------------
                 rodolfo_opt_text( 'rodolfo_lp_btn1_label', __( 'Header button 1 — text', 'rodolfo' ), __( 'Outlined button, for example Log in. Leave text or link blank to hide it.', 'rodolfo' ), __( 'Log in', 'rodolfo' ) );
@@ -632,10 +674,27 @@ function rodolfo_theme_options_page() {
                     rodolfo_opt_open(
                         /* translators: %d: slide number */
                         sprintf( __( 'Slide %d', 'rodolfo' ), $rodolfo_i ),
-                        __( 'Image URL (copy it from Media → Library; 1920×720 or wider works best), optional link, and alt text describing the image.', 'rodolfo' )
+                        __( 'Choose an image from the Media Library or paste a URL (1920×720 or wider works best), then an optional link and alt text describing the image. Alt text is filled from the library when left blank.', 'rodolfo' )
                     );
+                    $rodolfo_img_opt = "rodolfo_lp_slide_{$rodolfo_i}_img";
+                    $rodolfo_id_opt  = "rodolfo_lp_slide_{$rodolfo_i}_id";
+                    $rodolfo_alt_opt = "rodolfo_lp_slide_{$rodolfo_i}_alt";
+                    $rodolfo_img_val = (string) get_option( $rodolfo_img_opt, '' );
+                    ?>
+                    <div class="tk-field tk-media" data-tk-media data-alt="<?php echo esc_attr( $rodolfo_alt_opt ); ?>">
+                        <label for="<?php echo esc_attr( $rodolfo_img_opt ); ?>"><?php esc_html_e( 'Image', 'rodolfo' ); ?></label>
+                        <div class="tk-media-preview"<?php echo '' === $rodolfo_img_val ? ' hidden' : ''; ?>>
+                            <img src="<?php echo esc_url( $rodolfo_img_val ); ?>" alt="" />
+                        </div>
+                        <div class="tk-media-row">
+                            <input type="text" class="regular-text tk-media-url" id="<?php echo esc_attr( $rodolfo_img_opt ); ?>" name="<?php echo esc_attr( $rodolfo_img_opt ); ?>" value="<?php echo esc_attr( $rodolfo_img_val ); ?>" placeholder="https://" />
+                            <input type="hidden" class="tk-media-id" name="<?php echo esc_attr( $rodolfo_id_opt ); ?>" value="<?php echo (int) get_option( $rodolfo_id_opt, 0 ); ?>" />
+                            <button type="button" class="button tk-media-choose"><?php esc_html_e( 'Choose image', 'rodolfo' ); ?></button>
+                            <button type="button" class="button-link tk-media-remove"<?php echo '' === $rodolfo_img_val ? ' hidden' : ''; ?>><?php esc_html_e( 'Remove', 'rodolfo' ); ?></button>
+                        </div>
+                    </div>
+                    <?php
                     foreach ( array(
-                        'img' => array( __( 'Image URL', 'rodolfo' ), 'https://' ),
                         'url' => array( __( 'Link', 'rodolfo' ), 'https://' ),
                         'alt' => array( __( 'Alt text', 'rodolfo' ), '' ),
                     ) as $rodolfo_key => $rodolfo_field ) :

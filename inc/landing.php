@@ -36,6 +36,19 @@ function rodolfo_is_landing() {
     return 'landing' === rodolfo_choice( 'rodolfo_site_layout' );
 }
 
+/** Labels for the scheme tokens, in display order. */
+function rodolfo_lp_tokens() {
+    return array(
+        'bg'      => __( 'Page background', 'rodolfo' ),
+        'surface' => __( 'Cards and panels', 'rodolfo' ),
+        'line'    => __( 'Borders', 'rodolfo' ),
+        'text'    => __( 'Text', 'rodolfo' ),
+        'muted'   => __( 'Secondary text', 'rodolfo' ),
+        'cta'     => __( 'Buttons', 'rodolfo' ),
+        'glow'    => __( 'Glow and accent panels', 'rodolfo' ),
+    );
+}
+
 /** Colour presets: page background, card surface, hairlines, text, muted text, CTA, glow. */
 function rodolfo_lp_schemes() {
     return array(
@@ -68,7 +81,17 @@ function rodolfo_lp_ink( $hex ) {
 /** The landing CSS variables for the active scheme and CTA override. */
 function rodolfo_lp_vars() {
     $schemes = rodolfo_lp_schemes();
-    $scheme  = $schemes[ rodolfo_choice( 'rodolfo_lp_scheme' ) ];
+    $choice  = rodolfo_choice( 'rodolfo_lp_scheme' );
+    $scheme  = isset( $schemes[ $choice ] ) ? $schemes[ $choice ] : $schemes['midnight'];
+    if ( 'custom' === $choice ) {
+        // Custom starts from Midnight Gold; every colour picked replaces one token.
+        foreach ( array_keys( $scheme ) as $token ) {
+            $hex = sanitize_hex_color( (string) get_option( 'rodolfo_lp_c_' . $token, '' ) );
+            if ( $hex ) {
+                $scheme[ $token ] = $hex;
+            }
+        }
+    }
     $cta     = sanitize_hex_color( (string) get_option( 'rodolfo_lp_cta_color', '' ) );
     if ( $cta ) {
         $scheme['cta'] = $cta;
@@ -109,11 +132,39 @@ function rodolfo_lp_slides() {
         }
         $slides[] = array(
             'img' => $img,
+            'id'  => absint( get_option( "rodolfo_lp_slide_{$i}_id", 0 ) ),
             'url' => (string) get_option( "rodolfo_lp_slide_{$i}_url", '' ),
             'alt' => (string) get_option( "rodolfo_lp_slide_{$i}_alt", '' ),
         );
     }
     return $slides;
+}
+
+/**
+ * <img> for one slide. A Media Library image (chosen with the picker) gets
+ * width/height and a srcset sized to the viewport; a pasted URL, or an ID
+ * whose file has since been deleted, falls back to a plain <img>.
+ */
+function rodolfo_lp_slide_img( array $s, $first ) {
+    $attr = array(
+        'alt'      => $s['alt'],
+        'decoding' => 'async',
+        'sizes'    => '100vw',
+    );
+    if ( $first ) {
+        $attr['fetchpriority'] = 'high';
+        $attr['loading']       = false;
+    } else {
+        $attr['loading'] = 'lazy';
+    }
+    if ( ! empty( $s['id'] ) && function_exists( 'wp_get_attachment_image' ) ) {
+        $html = wp_get_attachment_image( $s['id'], 'full', false, $attr );
+        if ( $html ) {
+            return $html;
+        }
+    }
+    return '<img src="' . esc_url( $s['img'] ) . '" alt="' . esc_attr( $s['alt'] ) . '" decoding="async"'
+        . ( $first ? ' fetchpriority="high"' : ' loading="lazy"' ) . ' />';
 }
 
 /** Does the slider render on this view? */
@@ -192,6 +243,38 @@ function rodolfo_lp_body_class( $classes ) {
 }
 add_filter( 'body_class', 'rodolfo_lp_body_class' );
 
+/**
+ * Theme Options → Landing helpers: the Media Library picker for slide images
+ * and WordPress's colour picker for the scheme colours. wp_enqueue_media()
+ * and wp-color-picker are core; assets/js/landing-admin.js only wires them
+ * to the fields.
+ */
+function rodolfo_lp_admin_assets( $hook ) {
+    if ( 'appearance_page_tk-theme-options' !== $hook ) {
+        return;
+    }
+    wp_enqueue_media();
+    wp_enqueue_style( 'wp-color-picker' );
+    wp_enqueue_style(
+        rodolfo_handle( 'landing-admin' ),
+        get_template_directory_uri() . '/assets/css/landing-admin' . RODOLFO_ASSET_SUFFIX . '.css',
+        array( 'wp-color-picker' ),
+        RODOLFO_VERSION
+    );
+    wp_enqueue_script(
+        rodolfo_handle( 'landing-admin' ),
+        get_template_directory_uri() . '/assets/js/landing-admin' . RODOLFO_ASSET_SUFFIX . '.js',
+        array( 'jquery', 'wp-color-picker', 'media-editor' ),
+        RODOLFO_VERSION,
+        true
+    );
+    wp_localize_script( rodolfo_handle( 'landing-admin' ), 'tkLandingL10n', array(
+        'title'  => __( 'Choose a slide image', 'rodolfo' ),
+        'button' => __( 'Use this image', 'rodolfo' ),
+    ) );
+}
+add_action( 'admin_enqueue_scripts', 'rodolfo_lp_admin_assets' );
+
 /* ---- Template parts ---------------------------------------------------- */
 
 /** Header call-to-action buttons; $context 'bar' (header row) or 'menu' (mobile panel). */
@@ -227,8 +310,7 @@ function rodolfo_lp_slider() {
     <section class="tk-hero" aria-roledescription="<?php esc_attr_e( 'carousel', 'rodolfo' ); ?>" aria-label="<?php esc_attr_e( 'Featured', 'rodolfo' ); ?>" data-interval="<?php echo (int) $interval; ?>">
         <div class="tk-hero-track" tabindex="0">
             <?php foreach ( $slides as $i => $s ) :
-                $img = '<img src="' . esc_url( $s['img'] ) . '" alt="' . esc_attr( $s['alt'] ) . '" decoding="async"'
-                    . ( 0 === $i ? ' fetchpriority="high"' : ' loading="lazy"' ) . ' />';
+                $img = rodolfo_lp_slide_img( $s, 0 === $i );
                 ?>
                 <div class="tk-hero-slide" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'rodolfo' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: slide number, 2: total */ __( '%1$d of %2$d', 'rodolfo' ), $i + 1, $count ) ); ?>">
                     <?php if ( '' !== $s['url'] ) : ?>
