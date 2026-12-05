@@ -383,7 +383,7 @@ function rodolfo_render_author_card() {
                                target="_blank"
                                class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600 dark:hover:border-blue-400 transition-colors"
                                aria-label="<?php echo esc_attr( sprintf( /* translators: %1$s: author name, %2$s: platform */ __( '%1$s on %2$s', 'rodolfo' ), $name, $rodolfo_s['label'] ) ); ?>">
-                                <?php echo rodolfo_icon( $rodolfo_s['icon'], 'w-4 h-4' ); ?>
+                                <?php echo rodolfo_social_icon( isset( $rodolfo_s['key'] ) ? $rodolfo_s['key'] : $rodolfo_s['icon'], 'w-4 h-4' ); ?>
                             </a>
                         <?php endforeach; ?>
                     </div>

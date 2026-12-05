@@ -164,7 +164,16 @@
             </nav>
 
             <div class="flex flex-wrap items-center justify-center lg:justify-end gap-3 text-slate-500 dark:text-slate-400 order-3 max-w-xs sm:max-w-sm lg:max-w-[19rem]">
-                <?php foreach ( rodolfo_social_platforms() as $rodolfo_sk => $rodolfo_sp ) :
+                <?php
+                // Link shape from Theme Options → Social; brand marks from assets/icons/social.
+                $rodolfo_sstyles = array(
+                    'circle' => array( 'w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 hover:border-blue-600 dark:hover:border-blue-400', 'w-4 h-4' ),
+                    'square' => array( 'w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-600 dark:hover:border-blue-400', 'w-4 h-4' ),
+                    'filled' => array( 'w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700', 'w-4 h-4' ),
+                    'plain'  => array( 'w-9 h-9', 'w-5 h-5' ),
+                );
+                $rodolfo_sstyle  = $rodolfo_sstyles[ isset( $rodolfo_sstyles[ rodolfo_choice( 'rodolfo_social_style' ) ] ) ? rodolfo_choice( 'rodolfo_social_style' ) : 'circle' ];
+                foreach ( rodolfo_social_platforms() as $rodolfo_sk => $rodolfo_sp ) :
                     $rodolfo_sval = get_option( 'rodolfo_social_' . $rodolfo_sk );
                     if ( ! $rodolfo_sval ) {
                         continue;
@@ -174,10 +183,11 @@
                         continue;
                     }
                     // mailto: hands off to a mail client — a new tab would just
-                    // leave an empty window behind.
+                    // leave an empty window behind. rel="me" lets Mastodon and
+                    // similar services verify the profile link back to this site.
                     $rodolfo_smail = ( 0 === strpos( $rodolfo_surl, 'mailto:' ) );
                     ?>
-                    <a href="<?php echo esc_url( $rodolfo_surl ); ?>"<?php echo $rodolfo_smail ? '' : ' target="_blank" rel="noopener noreferrer"'; ?> class="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600 dark:hover:border-blue-400 transition-colors" aria-label="<?php echo esc_attr( $rodolfo_sp[0] ); ?>"><?php echo rodolfo_icon( $rodolfo_sk, 'w-4 h-4' ); ?></a>
+                    <a href="<?php echo esc_url( $rodolfo_surl ); ?>"<?php echo $rodolfo_smail ? '' : ' target="_blank" rel="me noopener noreferrer"'; ?> class="tk-social tk-social--<?php echo esc_attr( $rodolfo_sk ); ?> <?php echo esc_attr( $rodolfo_sstyle[0] ); ?> flex items-center justify-center hover:text-blue-600 dark:hover:text-blue-400 transition-colors" aria-label="<?php echo esc_attr( $rodolfo_sp[0] ); ?>"><?php echo rodolfo_social_icon( $rodolfo_sk, $rodolfo_sstyle[1] ); ?></a>
                 <?php endforeach; ?>
             </div>
         </div>

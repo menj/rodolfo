@@ -1,0 +1,17 @@
+Social & platform icons (assets/icons/social/)
+==============================================
+
+From the "Minimalist Social & Platform Icons Pack": single-colour 24x24
+glyphs, normalised for the theme (fill="currentColor", titles removed) and
+inlined by rodolfo_social_icon() in inc/icons.php.
+
+License: GNU General Public License (GPL). Most marks started from CC0
+(public-domain) sources; GTribe, Fiverr, Suno, VIAF and ISNI were traced
+from the brands' own logo files.
+
+Exception: linkedin.svg and scribd.svg come from Font Awesome Free 6.7.2,
+licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Attribution: Icons by Font Awesome (https://fontawesome.com).
+
+Brand names and logos remain trademarks of their owners. Use them to link to
+your own profiles; do not imply endorsement or affiliation.

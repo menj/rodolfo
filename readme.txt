@@ -24,6 +24,7 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 * Unlist: hide any post or page from listings, search, feeds, sitemaps, navigation and prev/next links while its direct URL keeps working (noindex). Publish-box checkbox, Quick Edit, Bulk Edit, list filter.
 * Layout switches (home layout, header layout, footer columns) for per-site variation.
 * Landing layout (Theme Options → Landing): switches the site to a dark iGaming skin with four colour schemes and an optional custom button colour, Log in / Join now header buttons, a full-width image slider, an 18+ responsible-gaming notice, and rel="sponsored" on outbound links. Content shortcodes [cta_buttons]/[cta], [panel] and [tiles]/[tile] work in either layout.
+* Social links for 45 platforms (social networks, messaging, video and music, creative, publishing, and research identifiers such as ORCID, ISNI, VIAF and Wikidata), drawn as minimalist single-colour brand marks with four footer styles.
 
 == Installation ==
 
@@ -36,7 +37,13 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 = Unreleased =
 * New Landing layout and shortcodes (see Description).
 * Landing: Media Library picker for slide images (uses responsive srcset when picked from the library), colour pickers, scheme preview cards and a Custom scheme with your own colours.
+* Social icons: 45 minimalist brand marks (assets/icons/social) replace the outline icons in the footer and author cards; the Social tab is grouped by kind and gains an icon-style choice. Footer profile links carry rel="me".
 * Fix: the core stylesheet's box-sizing reset skipped ordinary elements, so full-width containers with side padding overflowed the viewport.
 
 = 4.0.0 =
 * Rebuilt for performance, structured data and GEO. Login, donate and click-to-tweet modules are off by default.
+
+== Credits ==
+
+* Line icons: Lucide (https://lucide.dev), ISC License.
+* Social & platform icons (assets/icons/social): Minimalist Social & Platform Icons Pack, GPL; most marks from CC0 sources. linkedin.svg and scribd.svg: Font Awesome Free (https://fontawesome.com), CC BY 4.0. See assets/icons/social/LICENSE.txt. Brand names and logos are trademarks of their owners.

@@ -730,17 +730,23 @@ function rodolfo_theme_options_page() {
 
             <!-- SOCIAL TAB -->
             <div class="tk-panel<?php echo 'social' === $active_tab ? ' is-active' : ''; ?>" data-panel="social">
+                <?php rodolfo_opt_select( 'rodolfo_social_style', __( 'Icon style', 'rodolfo' ), __( 'Shape of the social links in the footer. Icons take the footer text colour and the accent on hover.', 'rodolfo' ) ); ?>
+                <?php foreach ( rodolfo_social_groups() as $rodolfo_gk => $rodolfo_group ) : ?>
                 <div class="tk-section">
                     <div class="tk-section-label">
-                        <h3><?php esc_html_e( 'Social links', 'rodolfo' ); ?></h3>
-                        <p><?php esc_html_e( 'URLs entered here render as icon links in the site footer.', 'rodolfo' ); ?></p>
+                        <h3><?php echo esc_html( $rodolfo_group[0] ); ?></h3>
+                        <?php if ( 'social' === $rodolfo_gk ) : ?>
+                            <p><?php esc_html_e( 'Fill in only the profiles you use. Each one appears as an icon link in the site footer, in this order.', 'rodolfo' ); ?></p>
+                        <?php elseif ( 'research' === $rodolfo_gk ) : ?>
+                            <p><?php esc_html_e( 'Identifiers for authors and publishers. Links are also marked rel="me".', 'rodolfo' ); ?></p>
+                        <?php endif; ?>
                     </div>
-                    <div class="tk-section-control">
-                        <?php foreach ( rodolfo_social_platforms() as $rodolfo_sk => $rodolfo_sp ) :
+                    <div class="tk-section-control tk-social-grid">
+                        <?php foreach ( $rodolfo_group[1] as $rodolfo_sk => $rodolfo_sp ) :
                             $rodolfo_stype = isset( $rodolfo_sp[2] ) ? $rodolfo_sp[2] : 'url';
                             ?>
-                            <div class="tk-field">
-                                <label for="rodolfo_social_<?php echo esc_attr( $rodolfo_sk ); ?>"><?php echo esc_html( $rodolfo_sp[0] ); ?></label>
+                            <div class="tk-field tk-social-field">
+                                <label for="rodolfo_social_<?php echo esc_attr( $rodolfo_sk ); ?>"><span class="tk-social-ico"><?php echo rodolfo_social_icon( $rodolfo_sk, 'tk-social-svg' ); ?></span><?php echo esc_html( $rodolfo_sp[0] ); ?></label>
                                 <input type="<?php echo esc_attr( $rodolfo_stype ); ?>" id="rodolfo_social_<?php echo esc_attr( $rodolfo_sk ); ?>" name="rodolfo_social_<?php echo esc_attr( $rodolfo_sk ); ?>"
                                        value="<?php echo esc_attr( get_option( 'rodolfo_social_' . $rodolfo_sk ) ); ?>"
                                        class="regular-text" placeholder="<?php echo esc_attr( $rodolfo_sp[1] ); ?>" />
@@ -751,6 +757,7 @@ function rodolfo_theme_options_page() {
                         <?php endforeach; ?>
                     </div>
                 </div>
+                <?php endforeach; ?>
             </div>
 
             <!-- PERFORMANCE TAB -->

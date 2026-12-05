@@ -61,3 +61,51 @@ function rodolfo_icon( $name, $class = 'w-4 h-4' ) {
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="' . esc_attr( $class ) . '" aria-hidden="true" focusable="false">' . $icons[ $name ] . '</svg>';
 }
+
+// ============================================================
+// SOCIAL & PLATFORM ICONS — assets/icons/social/*.svg
+// Filled single-colour brand marks (see LICENSE.txt in that folder), inlined
+// so they take currentColor and cost no extra request. Keys without a file
+// (email, website) fall back to the Lucide line icons above.
+// ============================================================
+
+/**
+ * Map a social key to its icon file name, or '' when the pack has none.
+ * Option keys stay stable (rodolfo_social_twitter) while the art follows the
+ * brand (x.svg).
+ */
+function rodolfo_social_icon_file( $key ) {
+    $aliases = array(
+        'twitter' => 'x',
+        'wporg'   => 'wordpress-profile',
+    );
+    $file = isset( $aliases[ $key ] ) ? $aliases[ $key ] : (string) $key;
+    if ( ! preg_match( '/^[a-z0-9-]+$/', $file ) ) {
+        return '';
+    }
+    return is_readable( get_template_directory() . '/assets/icons/social/' . $file . '.svg' ) ? $file : '';
+}
+
+/**
+ * Inline SVG for a social platform.
+ *
+ * @param string $key   Platform key from rodolfo_social_platforms() or an author link.
+ * @param string $class Classes for the <svg>.
+ * @return string Markup, or '' when neither the pack nor Lucide knows the key.
+ */
+function rodolfo_social_icon( $key, $class = 'w-4 h-4' ) {
+    static $cache = array();
+
+    $file = rodolfo_social_icon_file( $key );
+    if ( '' === $file ) {
+        return rodolfo_icon( 'website' === $key ? 'link' : $key, $class );
+    }
+    if ( ! isset( $cache[ $file ] ) ) {
+        $svg = (string) file_get_contents( get_template_directory() . '/assets/icons/social/' . $file . '.svg' );
+        $vb  = preg_match( '/viewBox="([0-9. -]+)"/', $svg, $m ) ? $m[1] : '0 0 24 24';
+        $in  = preg_match( '#<svg[^>]*>(.*)</svg>#s', $svg, $m ) ? $m[1] : '';
+        $in  = preg_replace( '/<!--.*?-->/s', '', $in );
+        $cache[ $file ] = array( $vb, $in );
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' . esc_attr( $cache[ $file ][0] ) . '" fill="currentColor" class="' . esc_attr( $class ) . '" aria-hidden="true" focusable="false">' . $cache[ $file ][1] . '</svg>';
+}

@@ -61,22 +61,79 @@ function rodolfo_optional_modules() {
  * link, so users are not asked to type the scheme themselves.
  */
 function rodolfo_social_platforms() {
+    $platforms = array();
+    foreach ( rodolfo_social_groups() as $group ) {
+        $platforms += $group[1];
+    }
+    return $platforms;
+}
+
+/**
+ * Social platforms by group, in footer order. The Social tab renders one
+ * section per group so 46 fields stay scannable.
+ *
+ * @return array group => array( label, array( key => array( label, placeholder[, type] ) ) )
+ */
+function rodolfo_social_groups() {
     return array(
-        'twitter'   => array( __( 'Twitter / X', 'rodolfo' ), 'https://x.com/username' ),
-        'github'    => array( __( 'GitHub', 'rodolfo' ), 'https://github.com/username' ),
-        'facebook'  => array( __( 'Facebook', 'rodolfo' ), 'https://facebook.com/username' ),
-        'instagram' => array( __( 'Instagram', 'rodolfo' ), 'https://instagram.com/username' ),
-        'youtube'   => array( __( 'YouTube', 'rodolfo' ), 'https://youtube.com/@channel' ),
-        'tiktok'    => array( __( 'TikTok', 'rodolfo' ), 'https://tiktok.com/@username' ),
-        'threads'   => array( __( 'Threads', 'rodolfo' ), 'https://threads.net/@username' ),
-        'linkedin'  => array( __( 'LinkedIn', 'rodolfo' ), 'https://linkedin.com/in/username' ),
-        'pinterest' => array( __( 'Pinterest', 'rodolfo' ), 'https://pinterest.com/username' ),
-        'reddit'    => array( __( 'Reddit', 'rodolfo' ), 'https://reddit.com/user/username' ),
-        'whatsapp'  => array( __( 'WhatsApp', 'rodolfo' ), 'https://wa.me/15551234567' ),
-        'telegram'  => array( __( 'Telegram', 'rodolfo' ), 'https://t.me/username' ),
-        'medium'    => array( __( 'Medium', 'rodolfo' ), 'https://medium.com/@username' ),
-        'substack'  => array( __( 'Substack', 'rodolfo' ), 'https://yourname.substack.com' ),
-        'email'     => array( __( 'Email', 'rodolfo' ), 'you@example.com', 'email' ),
+        'social'    => array( __( 'Social networks', 'rodolfo' ), array(
+            'twitter'   => array( __( 'X (Twitter)', 'rodolfo' ), 'https://x.com/username' ),
+            'facebook'  => array( __( 'Facebook', 'rodolfo' ), 'https://facebook.com/username' ),
+            'instagram' => array( __( 'Instagram', 'rodolfo' ), 'https://instagram.com/username' ),
+            'threads'   => array( __( 'Threads', 'rodolfo' ), 'https://threads.net/@username' ),
+            'bluesky'   => array( __( 'Bluesky', 'rodolfo' ), 'https://bsky.app/profile/name.bsky.social' ),
+            'mastodon'  => array( __( 'Mastodon', 'rodolfo' ), 'https://mastodon.social/@username' ),
+            'linkedin'  => array( __( 'LinkedIn', 'rodolfo' ), 'https://linkedin.com/in/username' ),
+            'tiktok'    => array( __( 'TikTok', 'rodolfo' ), 'https://tiktok.com/@username' ),
+            'snapchat'  => array( __( 'Snapchat', 'rodolfo' ), 'https://snapchat.com/add/username' ),
+            'pinterest' => array( __( 'Pinterest', 'rodolfo' ), 'https://pinterest.com/username' ),
+            'reddit'    => array( __( 'Reddit', 'rodolfo' ), 'https://reddit.com/user/username' ),
+            'tumblr'    => array( __( 'Tumblr', 'rodolfo' ), 'https://username.tumblr.com' ),
+            'quora'     => array( __( 'Quora', 'rodolfo' ), 'https://quora.com/profile/Name' ),
+            'wechat'    => array( __( 'WeChat', 'rodolfo' ), 'https://u.wechat.com/…' ),
+            'gtribe'    => array( __( 'GTribe', 'rodolfo' ), 'https://gtribe.com/…' ),
+        ) ),
+        'messaging' => array( __( 'Messaging & community', 'rodolfo' ), array(
+            'whatsapp'  => array( __( 'WhatsApp', 'rodolfo' ), 'https://wa.me/15551234567' ),
+            'telegram'  => array( __( 'Telegram', 'rodolfo' ), 'https://t.me/username' ),
+            'signal'    => array( __( 'Signal', 'rodolfo' ), 'https://signal.me/#p/+15551234567' ),
+            'line'      => array( __( 'LINE', 'rodolfo' ), 'https://line.me/ti/p/~username' ),
+            'discord'   => array( __( 'Discord', 'rodolfo' ), 'https://discord.gg/invite' ),
+            'email'     => array( __( 'Email', 'rodolfo' ), 'you@example.com', 'email' ),
+        ) ),
+        'media'     => array( __( 'Video, music & streaming', 'rodolfo' ), array(
+            'youtube'    => array( __( 'YouTube', 'rodolfo' ), 'https://youtube.com/@channel' ),
+            'twitch'     => array( __( 'Twitch', 'rodolfo' ), 'https://twitch.tv/username' ),
+            'vimeo'      => array( __( 'Vimeo', 'rodolfo' ), 'https://vimeo.com/username' ),
+            'spotify'    => array( __( 'Spotify', 'rodolfo' ), 'https://open.spotify.com/artist/…' ),
+            'soundcloud' => array( __( 'SoundCloud', 'rodolfo' ), 'https://soundcloud.com/username' ),
+            'suno'       => array( __( 'Suno', 'rodolfo' ), 'https://suno.com/@username' ),
+        ) ),
+        'creative'  => array( __( 'Creative & code', 'rodolfo' ), array(
+            'behance'  => array( __( 'Behance', 'rodolfo' ), 'https://behance.net/username' ),
+            'dribbble' => array( __( 'Dribbble', 'rodolfo' ), 'https://dribbble.com/username' ),
+            'flickr'   => array( __( 'Flickr', 'rodolfo' ), 'https://flickr.com/photos/username' ),
+            'fiverr'   => array( __( 'Fiverr', 'rodolfo' ), 'https://fiverr.com/username' ),
+            'github'   => array( __( 'GitHub', 'rodolfo' ), 'https://github.com/username' ),
+        ) ),
+        'writing'   => array( __( 'Writing & publishing', 'rodolfo' ), array(
+            'medium'    => array( __( 'Medium', 'rodolfo' ), 'https://medium.com/@username' ),
+            'substack'  => array( __( 'Substack', 'rodolfo' ), 'https://yourname.substack.com' ),
+            'wordpress' => array( __( 'WordPress', 'rodolfo' ), 'https://yourname.wordpress.com' ),
+            'wporg'     => array( __( 'WordPress.org profile', 'rodolfo' ), 'https://profiles.wordpress.org/username' ),
+            'issuu'     => array( __( 'Issuu', 'rodolfo' ), 'https://issuu.com/username' ),
+            'scribd'    => array( __( 'Scribd', 'rodolfo' ), 'https://scribd.com/user/…' ),
+            'goodreads' => array( __( 'Goodreads', 'rodolfo' ), 'https://goodreads.com/author/show/…' ),
+        ) ),
+        'research'  => array( __( 'Research & authority records', 'rodolfo' ), array(
+            'orcid'     => array( __( 'ORCID', 'rodolfo' ), 'https://orcid.org/0000-0000-0000-0000' ),
+            'academia'  => array( __( 'Academia.edu', 'rodolfo' ), 'https://independent.academia.edu/Name' ),
+            'wikipedia' => array( __( 'Wikipedia', 'rodolfo' ), 'https://en.wikipedia.org/wiki/Name' ),
+            'wikidata'  => array( __( 'Wikidata', 'rodolfo' ), 'https://www.wikidata.org/wiki/Q…' ),
+            'isni'      => array( __( 'ISNI', 'rodolfo' ), 'https://isni.org/isni/0000000000000000' ),
+            'viaf'      => array( __( 'VIAF', 'rodolfo' ), 'https://viaf.org/viaf/…' ),
+            'oclc'      => array( __( 'OCLC / WorldCat', 'rodolfo' ), 'https://id.oclc.org/worldcat/entity/…' ),
+        ) ),
     );
 }
 
@@ -106,22 +163,7 @@ function rodolfo_option_sanitizers() {
         'rodolfo_progress_height'        => 'rodolfo_sanitize_progress_height',
         'rodolfo_progress_position'      => 'rodolfo_sanitize_progress_position',
         'rodolfo_link_sitemap'           => 'esc_url_raw',
-        // Social platform URLs — one per entry in rodolfo_social_platforms().
-        'rodolfo_social_twitter'         => 'esc_url_raw',
-        'rodolfo_social_github'          => 'esc_url_raw',
-        'rodolfo_social_facebook'        => 'esc_url_raw',
-        'rodolfo_social_instagram'       => 'esc_url_raw',
-        'rodolfo_social_youtube'         => 'esc_url_raw',
-        'rodolfo_social_tiktok'          => 'esc_url_raw',
-        'rodolfo_social_threads'         => 'esc_url_raw',
-        'rodolfo_social_linkedin'        => 'esc_url_raw',
-        'rodolfo_social_pinterest'       => 'esc_url_raw',
-        'rodolfo_social_reddit'          => 'esc_url_raw',
-        'rodolfo_social_whatsapp'        => 'esc_url_raw',
-        'rodolfo_social_telegram'        => 'esc_url_raw',
-        'rodolfo_social_medium'          => 'esc_url_raw',
-        'rodolfo_social_substack'        => 'esc_url_raw',
-        'rodolfo_social_email'           => 'rodolfo_sanitize_social_email',
+        'rodolfo_social_style'           => 'rodolfo_sanitize_social_style',
         'rodolfo_disable_emojis'         => 'rodolfo_sanitize_checkbox',
         'rodolfo_disable_embeds'         => 'rodolfo_sanitize_checkbox',
         'rodolfo_disable_jquery_migrate' => 'rodolfo_sanitize_checkbox',
@@ -243,6 +285,11 @@ function rodolfo_option_sanitizers() {
     foreach ( RODOLFO_OPTIONAL_MODULES as $slug ) {
         $map[ 'rodolfo_disable_' . $slug ] = 'rodolfo_sanitize_checkbox';
     }
+
+    // One URL (or address) per social platform — generated from the list.
+    foreach ( rodolfo_social_platforms() as $key => $p ) {
+        $map[ 'rodolfo_social_' . $key ] = ( isset( $p[2] ) && 'email' === $p[2] ) ? 'rodolfo_sanitize_social_email' : 'esc_url_raw';
+    }
     return $map;
 }
 
@@ -257,6 +304,7 @@ function rodolfo_choice_registry() {
         'rodolfo_home_content_mode' => array( 'card_excerpt' => __( 'Card excerpt (short)', 'rodolfo' ), 'long_excerpt' => __( 'Long excerpt (150+ words)', 'rodolfo' ), 'full' => __( 'Full post content', 'rodolfo' ) ),
         'rodolfo_site_layout'       => array( 'standard' => __( 'Standard — editorial blog', 'rodolfo' ), 'landing' => __( 'Landing — dark iGaming skin with header buttons and slider', 'rodolfo' ) ),
         'rodolfo_lp_scheme'         => array( 'midnight' => __( 'Midnight Gold — navy and gold', 'rodolfo' ), 'emerald' => __( 'Emerald Table — felt green and gold', 'rodolfo' ), 'crimson' => __( 'Crimson Vegas — deep red and amber', 'rodolfo' ), 'royal' => __( 'Royal Blue — indigo and orange', 'rodolfo' ), 'custom' => __( 'Custom — your own colours', 'rodolfo' ) ),
+        'rodolfo_social_style'      => array( 'circle' => __( 'Outlined circles', 'rodolfo' ), 'square' => __( 'Rounded squares', 'rodolfo' ), 'filled' => __( 'Filled circles', 'rodolfo' ), 'plain' => __( 'Icons only', 'rodolfo' ) ),
         'rodolfo_lp_slider_scope'   => array( 'front' => __( 'Front page only', 'rodolfo' ), 'all' => __( 'Every page', 'rodolfo' ), 'off' => __( 'Off', 'rodolfo' ) ),
         'rodolfo_header_layout'     => array( 'left' => __( 'Left — logo left, navigation right', 'rodolfo' ), 'centered' => __( 'Centered — stacked logo and navigation', 'rodolfo' ), 'minimal' => __( 'Minimal — compact single row', 'rodolfo' ) ),
         'rodolfo_footer_columns'    => array( '1' => __( '1 column', 'rodolfo' ), '2' => __( '2 columns', 'rodolfo' ), '3' => __( '3 columns', 'rodolfo' ) ),
@@ -278,7 +326,7 @@ function rodolfo_choice_default( $option ) {
     $defaults = array(
         'rodolfo_home_layout' => 'magazine', 'rodolfo_home_content_mode' => 'card_excerpt',
         'rodolfo_header_layout' => 'left', 'rodolfo_footer_columns' => '2',
-        'rodolfo_site_layout' => 'standard', 'rodolfo_lp_scheme' => 'midnight', 'rodolfo_lp_slider_scope' => 'front',
+        'rodolfo_site_layout' => 'standard', 'rodolfo_lp_scheme' => 'midnight', 'rodolfo_lp_slider_scope' => 'front', 'rodolfo_social_style' => 'circle',
         'rodolfo_llms_txt_template' => 'editorial', 'rodolfo_ps_mode' => 'deeplink',
         'rodolfo_ps_placement' => 'none', 'rodolfo_org_type' => 'Organization',
         'rodolfo_article_type' => 'BlogPosting',
@@ -307,6 +355,7 @@ function rodolfo_sanitize_header_layout( $v )     { return rodolfo_sanitize_choi
 function rodolfo_sanitize_site_layout( $v )       { return rodolfo_sanitize_choice( 'rodolfo_site_layout', $v ); }
 function rodolfo_sanitize_lp_scheme( $v )         { return rodolfo_sanitize_choice( 'rodolfo_lp_scheme', $v ); }
 function rodolfo_sanitize_lp_slider_scope( $v )   { return rodolfo_sanitize_choice( 'rodolfo_lp_slider_scope', $v ); }
+function rodolfo_sanitize_social_style( $v )      { return rodolfo_sanitize_choice( 'rodolfo_social_style', $v ); }
 
 /** Slider autoplay in seconds: 0 (off) or 3-30. */
 function rodolfo_sanitize_lp_interval( $v ) {

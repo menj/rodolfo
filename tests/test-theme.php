@@ -385,6 +385,7 @@ function esc_attr( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES ); }
 function esc_html( $t ) { return htmlspecialchars( (string) $t ); }
 function shortcode_atts( $pairs, $atts ) { $atts = (array) $atts; $o = array(); foreach ( $pairs as $k => $v ) { $o[ $k ] = array_key_exists( $k, $atts ) ? $atts[ $k ] : $v; } return $o; }
 function do_shortcode( $c ) { return $c; }
+function get_template_directory() { return $GLOBALS['root']; }
 
 require $root . '/inc/settings.php';
 require $root . '/inc/accent.php';
@@ -393,6 +394,7 @@ require $root . '/inc/endmark.php';
 require $root . '/inc/schema.php';
 require $root . '/inc/footnotes.php';
 require $root . '/inc/landing.php';
+require $root . '/inc/icons.php';
 
 // Accent maths.
 rd_check( 'accent defaults to cobalt', '#3d54d6' === rodolfo_accent() );
@@ -519,6 +521,35 @@ rd_check( '[tiles] columns clamped 2-6', false !== strpos( rodolfo_lp_tiles_shor
 rd_check( '[tile] without image renders nothing', '' === rodolfo_lp_tile_shortcode( array( 'title' => 'x' ) ) );
 $tile = rodolfo_lp_tile_shortcode( array( 'image' => '/i.jpg', 'url' => '/g', 'title' => '<Slots>', 'badge' => 'Hot' ) );
 rd_check( '[tile] escapes title and links internally without rel', false !== strpos( $tile, '&lt;Slots&gt;' ) && false === strpos( $tile, 'rel=' ) && false !== strpos( $tile, 'tk-lp-tile-badge' ) );
+
+// Social icons pack.
+$platforms = rodolfo_social_platforms();
+rd_check( 'social: 46 platforms (45 icons + email)', 46 === count( $platforms ) );
+rd_check( 'social: legacy option keys kept', isset( $platforms['twitter'], $platforms['github'], $platforms['substack'], $platforms['email'] ) );
+$grouped = 0;
+foreach ( rodolfo_social_groups() as $g ) { $grouped += count( $g[1] ); }
+rd_check( 'social: every platform belongs to exactly one group', $grouped === count( $platforms ) );
+$used = array();
+foreach ( $platforms as $k => $p ) {
+	$svg = rodolfo_social_icon( $k, 'w-4 h-4' );
+	rd_check( "social icon for $k renders", 0 === strpos( $svg, '<svg' ) && false !== strpos( $svg, 'aria-hidden="true"' ) && false === strpos( $svg, '<!--' ) );
+	rd_check( "social $k has a sanitizer", isset( $sanitizers[ 'rodolfo_social_' . $k ] ) );
+	if ( rodolfo_social_icon_file( $k ) ) { $used[] = rodolfo_social_icon_file( $k ); }
+}
+rd_check( 'social: email uses the email sanitizer', 'rodolfo_sanitize_social_email' === $sanitizers['rodolfo_social_email'] );
+rd_check( 'social: twitter key draws the X mark', 'x' === rodolfo_social_icon_file( 'twitter' ) );
+rd_check( 'social: path-like keys rejected', '' === rodolfo_social_icon_file( '../functions' ) && '' === rodolfo_social_icon_file( 'X' ) );
+rd_check( 'social: website falls back to the Lucide link icon', false !== strpos( rodolfo_social_icon( 'website' ), 'stroke="currentColor"' ) );
+$files = array_map( function ( $f ) { return basename( $f, '.svg' ); }, glob( "$root/assets/icons/social/*.svg" ) );
+rd_check( 'social: every icon file is used by a platform', array() === array_diff( $files, $used ) );
+foreach ( glob( "$root/assets/icons/social/*.svg" ) as $f ) {
+	$c = file_get_contents( $f );
+	$n = basename( $f );
+	rd_check( "icon $n is plain path data", ! preg_match( '/<(?!\/?(svg|path|g)\b)[a-z]/i', preg_replace( '/<!--.*?-->/s', '', $c ) ) && false === stripos( $c, 'href' ) && ! preg_match( '/\son[a-z]+=/i', $c ) );
+	rd_check( "icon $n inherits currentColor", false !== strpos( $c, 'fill="currentColor"' ) && ! preg_match( '/fill="#/', $c ) );
+}
+rd_check( 'social: Font Awesome icons credited', false !== strpos( file_get_contents( "$root/assets/icons/social/LICENSE.txt" ), 'CC BY 4.0' ) && false !== strpos( rd_read( 'readme.txt' ), 'Font Awesome' ) );
+rd_check( 'social style default is circle', 'circle' === rodolfo_choice( 'rodolfo_social_style' ) );
 
 // Schema cleaning keeps 0/false, drops empties.
 $clean = rodolfo_schema_clean( array( 'a' => '', 'b' => null, 'c' => array(), 'd' => 0, 'e' => false, 'f' => array( 'g' => '' ), 'h' => 'x' ) );
