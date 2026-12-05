@@ -39,6 +39,7 @@ function rodolfo_optional_modules() {
         'guest-authors'    => __( 'Guest authors', 'rodolfo' ),
         'endmark'          => __( 'End-of-article mark', 'rodolfo' ),
         'footnotes'        => __( 'Footnotes', 'rodolfo' ),
+        'landing'          => __( 'Landing layout and shortcodes', 'rodolfo' ),
     );
     // The constant is the single source of the slugs; labels must match it.
     return array_intersect_key( $labels, array_flip( RODOLFO_OPTIONAL_MODULES ) );
@@ -153,6 +154,32 @@ function rodolfo_option_sanitizers() {
         'rodolfo_home_content_mode'      => 'rodolfo_sanitize_home_content_mode',
         'rodolfo_header_layout'          => 'rodolfo_sanitize_header_layout',
         'rodolfo_footer_columns'         => 'rodolfo_sanitize_footer_columns',
+        // --- Landing layout (inc/landing.php) ----------------------------------
+        'rodolfo_site_layout'            => 'rodolfo_sanitize_site_layout',
+        'rodolfo_lp_scheme'              => 'rodolfo_sanitize_lp_scheme',
+        'rodolfo_lp_cta_color'           => 'sanitize_hex_color',
+        'rodolfo_lp_btn1_label'          => 'sanitize_text_field',
+        'rodolfo_lp_btn1_url'            => 'esc_url_raw',
+        'rodolfo_lp_btn2_label'          => 'sanitize_text_field',
+        'rodolfo_lp_btn2_url'            => 'esc_url_raw',
+        'rodolfo_lp_sponsored'           => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_lp_slider_scope'        => 'rodolfo_sanitize_lp_slider_scope',
+        'rodolfo_lp_slider_interval'     => 'rodolfo_sanitize_lp_interval',
+        'rodolfo_lp_slide_1_img'         => 'esc_url_raw',
+        'rodolfo_lp_slide_1_url'         => 'esc_url_raw',
+        'rodolfo_lp_slide_1_alt'         => 'sanitize_text_field',
+        'rodolfo_lp_slide_2_img'         => 'esc_url_raw',
+        'rodolfo_lp_slide_2_url'         => 'esc_url_raw',
+        'rodolfo_lp_slide_2_alt'         => 'sanitize_text_field',
+        'rodolfo_lp_slide_3_img'         => 'esc_url_raw',
+        'rodolfo_lp_slide_3_url'         => 'esc_url_raw',
+        'rodolfo_lp_slide_3_alt'         => 'sanitize_text_field',
+        'rodolfo_lp_slide_4_img'         => 'esc_url_raw',
+        'rodolfo_lp_slide_4_url'         => 'esc_url_raw',
+        'rodolfo_lp_slide_4_alt'         => 'sanitize_text_field',
+        'rodolfo_lp_rg_enabled'          => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_lp_rg_text'             => 'sanitize_text_field',
+        'rodolfo_lp_rg_url'              => 'esc_url_raw',
         // --- Content / GEO -----------------------------------------------------
         'rodolfo_llms_txt_template'      => 'rodolfo_sanitize_llms_template',
         'rodolfo_ps_mode'                => 'rodolfo_sanitize_ps_mode',
@@ -217,6 +244,9 @@ function rodolfo_choice_registry() {
     return array(
         'rodolfo_home_layout'       => array( 'stream' => __( 'Stream — single-column editorial feed', 'rodolfo' ), 'grid' => __( 'Grid — uniform 2/3-column cards', 'rodolfo' ), 'magazine' => __( 'Magazine — lead post + grid', 'rodolfo' ) ),
         'rodolfo_home_content_mode' => array( 'card_excerpt' => __( 'Card excerpt (short)', 'rodolfo' ), 'long_excerpt' => __( 'Long excerpt (150+ words)', 'rodolfo' ), 'full' => __( 'Full post content', 'rodolfo' ) ),
+        'rodolfo_site_layout'       => array( 'standard' => __( 'Standard — editorial blog', 'rodolfo' ), 'landing' => __( 'Landing — dark iGaming skin with header buttons and slider', 'rodolfo' ) ),
+        'rodolfo_lp_scheme'         => array( 'midnight' => __( 'Midnight Gold — navy and gold', 'rodolfo' ), 'emerald' => __( 'Emerald Table — felt green and gold', 'rodolfo' ), 'crimson' => __( 'Crimson Vegas — deep red and amber', 'rodolfo' ), 'royal' => __( 'Royal Blue — indigo and orange', 'rodolfo' ) ),
+        'rodolfo_lp_slider_scope'   => array( 'front' => __( 'Front page only', 'rodolfo' ), 'all' => __( 'Every page', 'rodolfo' ), 'off' => __( 'Off', 'rodolfo' ) ),
         'rodolfo_header_layout'     => array( 'left' => __( 'Left — logo left, navigation right', 'rodolfo' ), 'centered' => __( 'Centered — stacked logo and navigation', 'rodolfo' ), 'minimal' => __( 'Minimal — compact single row', 'rodolfo' ) ),
         'rodolfo_footer_columns'    => array( '1' => __( '1 column', 'rodolfo' ), '2' => __( '2 columns', 'rodolfo' ), '3' => __( '3 columns', 'rodolfo' ) ),
         'rodolfo_llms_txt_template' => array( 'editorial' => __( 'Editorial', 'rodolfo' ), 'minimal' => __( 'Minimal', 'rodolfo' ), 'structured' => __( 'Structured', 'rodolfo' ), 'directory' => __( 'Directory', 'rodolfo' ) ),
@@ -237,6 +267,7 @@ function rodolfo_choice_default( $option ) {
     $defaults = array(
         'rodolfo_home_layout' => 'magazine', 'rodolfo_home_content_mode' => 'card_excerpt',
         'rodolfo_header_layout' => 'left', 'rodolfo_footer_columns' => '2',
+        'rodolfo_site_layout' => 'standard', 'rodolfo_lp_scheme' => 'midnight', 'rodolfo_lp_slider_scope' => 'front',
         'rodolfo_llms_txt_template' => 'editorial', 'rodolfo_ps_mode' => 'deeplink',
         'rodolfo_ps_placement' => 'none', 'rodolfo_org_type' => 'Organization',
         'rodolfo_article_type' => 'BlogPosting',
@@ -262,6 +293,15 @@ function rodolfo_sanitize_choice( $option, $value ) {
 function rodolfo_sanitize_home_layout( $v )       { return rodolfo_sanitize_choice( 'rodolfo_home_layout', $v ); }
 function rodolfo_sanitize_home_content_mode( $v ) { return rodolfo_sanitize_choice( 'rodolfo_home_content_mode', $v ); }
 function rodolfo_sanitize_header_layout( $v )     { return rodolfo_sanitize_choice( 'rodolfo_header_layout', $v ); }
+function rodolfo_sanitize_site_layout( $v )       { return rodolfo_sanitize_choice( 'rodolfo_site_layout', $v ); }
+function rodolfo_sanitize_lp_scheme( $v )         { return rodolfo_sanitize_choice( 'rodolfo_lp_scheme', $v ); }
+function rodolfo_sanitize_lp_slider_scope( $v )   { return rodolfo_sanitize_choice( 'rodolfo_lp_slider_scope', $v ); }
+
+/** Slider autoplay in seconds: 0 (off) or 3-30. */
+function rodolfo_sanitize_lp_interval( $v ) {
+    $v = (int) $v;
+    return $v <= 0 ? 0 : max( 3, min( 30, $v ) );
+}
 function rodolfo_sanitize_footer_columns( $v )    { return rodolfo_sanitize_choice( 'rodolfo_footer_columns', $v ); }
 function rodolfo_sanitize_llms_template( $v )     { return rodolfo_sanitize_choice( 'rodolfo_llms_txt_template', $v ); }
 function rodolfo_sanitize_ps_mode( $v )           { return rodolfo_sanitize_choice( 'rodolfo_ps_mode', $v ); }

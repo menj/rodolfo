@@ -60,6 +60,7 @@ function rodolfo_theme_options_page() {
         'general'     => __( 'General', 'rodolfo' ),
         'navigation'  => __( 'Navigation', 'rodolfo' ),
         'content'     => __( 'Content', 'rodolfo' ),
+        'landing'     => __( 'Landing', 'rodolfo' ),
         'social'      => __( 'Social Links', 'rodolfo' ),
         'performance' => __( 'Performance', 'rodolfo' ),
         'features'    => __( 'Features', 'rodolfo' ),
@@ -604,6 +605,68 @@ function rodolfo_theme_options_page() {
                 rodolfo_opt_text( 'rodolfo_org_knows_about', __( 'Topics (knowsAbout)', 'rodolfo' ), __( 'Comma-separated topics the site covers. Social profile URLs from the Social tab are used for sameAs.', 'rodolfo' ), '' );
                 rodolfo_opt_select( 'rodolfo_article_type', __( 'Post schema type', 'rodolfo' ), __( 'Schema.org type used for single posts.', 'rodolfo' ) );
                 ?>
+            </div>
+
+            <!-- LANDING TAB -->
+            <div class="tk-panel<?php echo 'landing' === $active_tab ? ' is-active' : ''; ?>" data-panel="landing">
+                <?php if ( ! function_exists( 'rodolfo_is_landing' ) ) : ?>
+                    <div class="notice notice-warning inline"><p><?php esc_html_e( 'The Landing module is switched off under Features. Turn it on to use these settings.', 'rodolfo' ); ?></p></div>
+                <?php endif; ?>
+                <?php
+                // ---- Layout & colour ------------------------------------------------
+                rodolfo_opt_select( 'rodolfo_site_layout', __( 'Site layout', 'rodolfo' ), __( 'Landing switches the whole site to a dark iGaming skin: header buttons instead of search and icons, an optional image slider under the header and an 18+ notice in the footer. Switch back to Standard at any time; nothing else changes.', 'rodolfo' ) );
+                rodolfo_opt_select( 'rodolfo_lp_scheme', __( 'Colour scheme', 'rodolfo' ), __( 'Background, card, text and button colours for the Landing skin.', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_cta_color', __( 'Button colour', 'rodolfo' ), __( 'Optional hex colour that replaces the scheme\'s button colour, for example #ff8a00. Text on the button switches between black and white automatically for contrast.', 'rodolfo' ), '#f5b301' );
+
+                // ---- Header buttons ------------------------------------------------
+                rodolfo_opt_text( 'rodolfo_lp_btn1_label', __( 'Header button 1 — text', 'rodolfo' ), __( 'Outlined button, for example Log in. Leave text or link blank to hide it.', 'rodolfo' ), __( 'Log in', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_btn1_url', __( 'Header button 1 — link', 'rodolfo' ), __( 'Full URL.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_text( 'rodolfo_lp_btn2_label', __( 'Header button 2 — text', 'rodolfo' ), __( 'Filled, glowing button, for example Join now.', 'rodolfo' ), __( 'Join now', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_btn2_url', __( 'Header button 2 — link', 'rodolfo' ), __( 'Full URL.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_check( 'rodolfo_lp_sponsored', __( 'Sponsored links', 'rodolfo' ), __( 'Marks links to other sites from header buttons, [cta], [tile] and slides as rel="sponsored nofollow", which Google asks for on affiliate and paid links.', 'rodolfo' ), __( 'Mark outbound links as sponsored', 'rodolfo' ), '1' );
+
+                // ---- Slider ----------------------------------------------------------
+                rodolfo_opt_select( 'rodolfo_lp_slider_scope', __( 'Slider', 'rodolfo' ), __( 'Full-width image slider under the header. Shows only when at least one slide has an image.', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_slider_interval', __( 'Slide every (seconds)', 'rodolfo' ), __( '0 turns autoplay off; otherwise 3 to 30. Autoplay pauses on hover and focus and never runs for visitors who ask for reduced motion.', 'rodolfo' ), '6' );
+                for ( $rodolfo_i = 1; $rodolfo_i <= 4; $rodolfo_i++ ) :
+                    rodolfo_opt_open(
+                        /* translators: %d: slide number */
+                        sprintf( __( 'Slide %d', 'rodolfo' ), $rodolfo_i ),
+                        __( 'Image URL (copy it from Media → Library; 1920×720 or wider works best), optional link, and alt text describing the image.', 'rodolfo' )
+                    );
+                    foreach ( array(
+                        'img' => array( __( 'Image URL', 'rodolfo' ), 'https://' ),
+                        'url' => array( __( 'Link', 'rodolfo' ), 'https://' ),
+                        'alt' => array( __( 'Alt text', 'rodolfo' ), '' ),
+                    ) as $rodolfo_key => $rodolfo_field ) :
+                        $rodolfo_opt = "rodolfo_lp_slide_{$rodolfo_i}_{$rodolfo_key}";
+                        ?>
+                        <div class="tk-field">
+                            <label for="<?php echo esc_attr( $rodolfo_opt ); ?>"><?php echo esc_html( $rodolfo_field[0] ); ?></label>
+                            <input type="text" class="regular-text" id="<?php echo esc_attr( $rodolfo_opt ); ?>" name="<?php echo esc_attr( $rodolfo_opt ); ?>" value="<?php echo esc_attr( get_option( $rodolfo_opt, '' ) ); ?>" placeholder="<?php echo esc_attr( $rodolfo_field[1] ); ?>" />
+                        </div>
+                        <?php
+                    endforeach;
+                    rodolfo_opt_close();
+                endfor;
+
+                // ---- Responsible gaming ------------------------------------------
+                rodolfo_opt_check( 'rodolfo_lp_rg_enabled', __( '18+ notice', 'rodolfo' ), __( 'A responsible-gaming strip at the foot of every page in the Landing layout. Most gambling regulators and ad networks require one.', 'rodolfo' ), __( 'Show the 18+ notice', 'rodolfo' ), '1' );
+                rodolfo_opt_text( 'rodolfo_lp_rg_text', __( '18+ notice text', 'rodolfo' ), __( 'Leave blank for the default wording.', 'rodolfo' ), __( 'Gambling can be addictive. Play responsibly. Only for players aged 18 and over.', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_rg_url', __( 'Help link', 'rodolfo' ), __( 'Optional link to a problem-gambling support service; shown as "Get help".', 'rodolfo' ), 'https://' );
+                ?>
+
+                <div class="tk-section">
+                    <div class="tk-section-label">
+                        <h3><?php esc_html_e( 'Content blocks', 'rodolfo' ); ?></h3>
+                        <p><?php esc_html_e( 'Shortcodes for landing pages. They work in either layout and pick up the colour scheme.', 'rodolfo' ); ?></p>
+                    </div>
+                    <div class="tk-section-control">
+                        <p><code>[cta_buttons][cta url="https://…"]Play now[/cta][cta url="https://…" style="ghost"]Promotions[/cta][/cta_buttons]</code></p>
+                        <p><code>[panel style="accent" title="Welcome offer"]Text…[/panel]</code> &mdash; <?php esc_html_e( 'styles: accent, muted, gold', 'rodolfo' ); ?></p>
+                        <p><code>[tiles columns="4"][tile image="https://…" url="https://…" title="Game name" badge="Hot"][/tiles]</code></p>
+                    </div>
+                </div>
             </div>
 
             <!-- SOCIAL TAB -->

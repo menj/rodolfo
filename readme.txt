@@ -23,6 +23,7 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 * Footnotes: write ((a note)) in a post; numbered, linked notes with back-links appear under the article (per-post list style, merged identical notes, ((ref:N))).
 * Unlist: hide any post or page from listings, search, feeds, sitemaps, navigation and prev/next links while its direct URL keeps working (noindex). Publish-box checkbox, Quick Edit, Bulk Edit, list filter.
 * Layout switches (home layout, header layout, footer columns) for per-site variation.
+* Landing layout (Theme Options → Landing): switches the site to a dark iGaming skin with four colour schemes and an optional custom button colour, Log in / Join now header buttons, a full-width image slider, an 18+ responsible-gaming notice, and rel="sponsored" on outbound links. Content shortcodes [cta_buttons]/[cta], [panel] and [tiles]/[tile] work in either layout.
 
 == Installation ==
 
@@ -31,6 +32,10 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 3. Optional: run rebrand-theme.sh from the theme folder to give each install its own prefix and identity.
 
 == Changelog ==
+
+= Unreleased =
+* New Landing layout and shortcodes (see Description).
+* Fix: the core stylesheet's box-sizing reset skipped ordinary elements, so full-width containers with side padding overflowed the viewport.
 
 = 4.0.0 =
 * Rebuilt for performance, structured data and GEO. Login, donate and click-to-tweet modules are off by default.

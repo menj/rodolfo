@@ -1,0 +1,337 @@
+<?php
+/**
+ * Landing layout: an iGaming-style skin that can be switched on from
+ * Theme Options → Landing.
+ *
+ * When Site layout is "Landing":
+ *   - the site renders in a dark casino skin built from one of four colour
+ *     schemes (CSS variables, so a custom CTA colour can override the preset);
+ *   - the header drops search/tags/RSS/theme toggle and shows two call-to-action
+ *     buttons (for example Log in / Join now);
+ *   - a full-width image slider can sit under the header (front page or all
+ *     pages);
+ *   - an 18+ / play-responsibly notice is added to the footer.
+ *
+ * Content pieces (work in either layout):
+ *   [cta_buttons][cta url="…"]Label[/cta][/cta_buttons]   row of large buttons
+ *   [panel style="accent|muted|gold" title="…"]…[/panel]   coloured content box
+ *   [tiles columns="4"][tile image="…" url="…" title="…" badge="Hot"][/tiles]
+ *                                                         game-tile grid
+ *
+ * Links pointing off-site from the header, buttons and tiles are marked
+ * rel="sponsored nofollow" unless that option is switched off.
+ *
+ * Assets: assets/css/landing.min.css (only on landing views or where a landing
+ * shortcode is used) and assets/js/slider.min.js (only where the slider shows).
+ *
+ * @package Rodolfo
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/* ---- State ------------------------------------------------------------- */
+
+/** Is the Landing layout switched on? */
+function rodolfo_is_landing() {
+    return 'landing' === rodolfo_choice( 'rodolfo_site_layout' );
+}
+
+/** Colour presets: page background, card surface, hairlines, text, muted text, CTA, glow. */
+function rodolfo_lp_schemes() {
+    return array(
+        'midnight' => array( 'bg' => '#0a0e1a', 'surface' => '#121829', 'line' => '#232c45', 'text' => '#e8ebf4', 'muted' => '#98a2bd', 'cta' => '#f5b301', 'glow' => '#7c5cff' ),
+        'emerald'  => array( 'bg' => '#05130e', 'surface' => '#0c2119', 'line' => '#1a3b2d', 'text' => '#e6f2ec', 'muted' => '#93b3a4', 'cta' => '#e8b923', 'glow' => '#10b981' ),
+        'crimson'  => array( 'bg' => '#13070b', 'surface' => '#211017', 'line' => '#3d1a27', 'text' => '#f4e8ec', 'muted' => '#bf98a5', 'cta' => '#ffc531', 'glow' => '#ef4444' ),
+        'royal'    => array( 'bg' => '#090d29', 'surface' => '#111842', 'line' => '#252f6a', 'text' => '#e8ebfb', 'muted' => '#9aa3d6', 'cta' => '#ff8a00', 'glow' => '#3b82f6' ),
+    );
+}
+
+/** Black or white, whichever reads better on $hex (WCAG relative luminance). */
+function rodolfo_lp_ink( $hex ) {
+    $hex = ltrim( (string) $hex, '#' );
+    if ( 3 === strlen( $hex ) ) {
+        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+    if ( ! preg_match( '/^[0-9a-f]{6}$/i', $hex ) ) {
+        return '#111111';
+    }
+    $lum = 0;
+    foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+        $c    = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+        $c    = $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+        $lum += $weight * $c;
+    }
+    // Contrast against black (lum + .05) / .05 vs. against white 1.05 / (lum + .05).
+    return ( $lum + 0.05 ) / 0.05 >= 1.05 / ( $lum + 0.05 ) ? '#111111' : '#ffffff';
+}
+
+/** The landing CSS variables for the active scheme and CTA override. */
+function rodolfo_lp_vars() {
+    $schemes = rodolfo_lp_schemes();
+    $scheme  = $schemes[ rodolfo_choice( 'rodolfo_lp_scheme' ) ];
+    $cta     = sanitize_hex_color( (string) get_option( 'rodolfo_lp_cta_color', '' ) );
+    if ( $cta ) {
+        $scheme['cta'] = $cta;
+    }
+    $vars = array();
+    foreach ( $scheme as $key => $value ) {
+        $vars[ '--tk-lp-' . $key ] = $value;
+    }
+    $vars['--tk-lp-cta-ink'] = rodolfo_lp_ink( $scheme['cta'] );
+    $vars['--tk-lp-cta-hi']  = function_exists( 'rodolfo_accent_mix' ) ? rodolfo_accent_mix( $scheme['cta'], 0.25 ) : $scheme['cta'];
+    $vars['--tk-lp-cta-lo']  = function_exists( 'rodolfo_accent_mix' ) ? rodolfo_accent_mix( $scheme['cta'], -0.18 ) : $scheme['cta'];
+    return $vars;
+}
+
+/** rel for a link: sponsored + nofollow when it leaves the site and the option is on. */
+function rodolfo_lp_rel( $url ) {
+    $host = wp_parse_url( (string) $url, PHP_URL_HOST );
+    $home = wp_parse_url( home_url(), PHP_URL_HOST );
+    if ( ! $host || ( $home && strtolower( $host ) === strtolower( $home ) ) ) {
+        return '';
+    }
+    return '0' === get_option( 'rodolfo_lp_sponsored', '1' ) ? 'noopener' : 'sponsored nofollow noopener';
+}
+
+/** ' rel="…"' or ''. */
+function rodolfo_lp_rel_attr( $url ) {
+    $rel = rodolfo_lp_rel( $url );
+    return $rel ? ' rel="' . esc_attr( $rel ) . '"' : '';
+}
+
+/** Configured slides: array of array( img, url, alt ). */
+function rodolfo_lp_slides() {
+    $slides = array();
+    for ( $i = 1; $i <= 4; $i++ ) {
+        $img = (string) get_option( "rodolfo_lp_slide_{$i}_img", '' );
+        if ( '' === $img ) {
+            continue;
+        }
+        $slides[] = array(
+            'img' => $img,
+            'url' => (string) get_option( "rodolfo_lp_slide_{$i}_url", '' ),
+            'alt' => (string) get_option( "rodolfo_lp_slide_{$i}_alt", '' ),
+        );
+    }
+    return $slides;
+}
+
+/** Does the slider render on this view? */
+function rodolfo_lp_slider_active() {
+    if ( ! rodolfo_is_landing() || ! rodolfo_lp_slides() ) {
+        return false;
+    }
+    $scope = rodolfo_choice( 'rodolfo_lp_slider_scope' );
+    return 'all' === $scope || ( 'front' === $scope && is_front_page() );
+}
+
+/** Shortcode tags this module owns. */
+function rodolfo_lp_shortcodes() {
+    return array( 'cta_buttons', 'cta', 'panel', 'tiles', 'tile' );
+}
+
+/** Does the current singular content use a landing shortcode? */
+function rodolfo_lp_content_uses_shortcodes() {
+    if ( ! is_singular() ) {
+        return false;
+    }
+    $post = get_post();
+    if ( ! $post ) {
+        return false;
+    }
+    foreach ( array( 'cta_buttons', 'panel', 'tiles' ) as $tag ) {
+        if ( has_shortcode( $post->post_content, $tag ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* ---- Wiring ------------------------------------------------------------ */
+
+/** Assets, loaded only where they are used. */
+function rodolfo_lp_assets() {
+    $landing = rodolfo_is_landing();
+    if ( $landing || rodolfo_lp_content_uses_shortcodes() ) {
+        $handle = rodolfo_handle( 'landing' );
+        wp_enqueue_style(
+            $handle,
+            get_template_directory_uri() . '/assets/css/landing' . RODOLFO_ASSET_SUFFIX . '.css',
+            array( rodolfo_handle( 'theme' ) ),
+            RODOLFO_VERSION
+        );
+        $css = ':root{';
+        foreach ( rodolfo_lp_vars() as $var => $value ) {
+            $css .= $var . ':' . $value . ';';
+        }
+        wp_add_inline_style( $handle, $css . '}' );
+    }
+    if ( rodolfo_lp_slider_active() ) {
+        wp_enqueue_script(
+            rodolfo_handle( 'slider' ),
+            get_template_directory_uri() . '/assets/js/slider' . RODOLFO_ASSET_SUFFIX . '.js',
+            array(),
+            RODOLFO_VERSION,
+            array( 'in_footer' => true, 'strategy' => 'defer' )
+        );
+    }
+}
+add_action( 'wp_enqueue_scripts', 'rodolfo_lp_assets', 25 );
+
+/** <html data-skin="landing">: the dark-mode boot script keeps .dark on for it. */
+function rodolfo_lp_html_attr( $output ) {
+    return rodolfo_is_landing() && ! is_admin() ? $output . ' data-skin="landing"' : $output;
+}
+add_filter( 'language_attributes', 'rodolfo_lp_html_attr' );
+
+function rodolfo_lp_body_class( $classes ) {
+    if ( rodolfo_is_landing() ) {
+        $classes[] = RODOLFO_PREFIX . '-landing';
+    }
+    return $classes;
+}
+add_filter( 'body_class', 'rodolfo_lp_body_class' );
+
+/* ---- Template parts ---------------------------------------------------- */
+
+/** Header call-to-action buttons; $context 'bar' (header row) or 'menu' (mobile panel). */
+function rodolfo_lp_header_buttons( $context = 'bar' ) {
+    if ( ! rodolfo_is_landing() ) {
+        return;
+    }
+    $buttons = array(
+        array( get_option( 'rodolfo_lp_btn1_label', '' ), get_option( 'rodolfo_lp_btn1_url', '' ), 'ghost' ),
+        array( get_option( 'rodolfo_lp_btn2_label', '' ), get_option( 'rodolfo_lp_btn2_url', '' ), 'cta' ),
+    );
+    $out = '';
+    foreach ( $buttons as $b ) {
+        if ( '' === trim( (string) $b[0] ) || '' === trim( (string) $b[1] ) ) {
+            continue;
+        }
+        $out .= '<a class="tk-lp-btn tk-lp-btn--' . esc_attr( $b[2] ) . '" href="' . esc_url( $b[1] ) . '"' . rodolfo_lp_rel_attr( $b[1] ) . '>' . esc_html( $b[0] ) . '</a>';
+    }
+    if ( '' !== $out ) {
+        echo '<div class="tk-lp-actions tk-lp-actions--' . esc_attr( $context ) . '">' . $out . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+    }
+}
+
+/** Full-width image slider under the header. */
+function rodolfo_lp_slider() {
+    if ( ! rodolfo_lp_slider_active() ) {
+        return;
+    }
+    $slides   = rodolfo_lp_slides();
+    $count    = count( $slides );
+    $interval = (int) get_option( 'rodolfo_lp_slider_interval', 6 );
+    ?>
+    <section class="tk-hero" aria-roledescription="<?php esc_attr_e( 'carousel', 'rodolfo' ); ?>" aria-label="<?php esc_attr_e( 'Featured', 'rodolfo' ); ?>" data-interval="<?php echo (int) $interval; ?>">
+        <div class="tk-hero-track" tabindex="0">
+            <?php foreach ( $slides as $i => $s ) :
+                $img = '<img src="' . esc_url( $s['img'] ) . '" alt="' . esc_attr( $s['alt'] ) . '" decoding="async"'
+                    . ( 0 === $i ? ' fetchpriority="high"' : ' loading="lazy"' ) . ' />';
+                ?>
+                <div class="tk-hero-slide" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'rodolfo' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: slide number, 2: total */ __( '%1$d of %2$d', 'rodolfo' ), $i + 1, $count ) ); ?>">
+                    <?php if ( '' !== $s['url'] ) : ?>
+                        <a href="<?php echo esc_url( $s['url'] ); ?>"<?php echo rodolfo_lp_rel_attr( $s['url'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>><?php echo $img; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts. ?></a>
+                    <?php else : ?>
+                        <?php echo $img; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts. ?>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <?php if ( $count > 1 ) : ?>
+            <button type="button" class="tk-hero-nav tk-hero-prev" aria-label="<?php esc_attr_e( 'Previous slide', 'rodolfo' ); ?>">&#8249;</button>
+            <button type="button" class="tk-hero-nav tk-hero-next" aria-label="<?php esc_attr_e( 'Next slide', 'rodolfo' ); ?>">&#8250;</button>
+            <div class="tk-hero-dots">
+                <?php for ( $i = 0; $i < $count; $i++ ) : ?>
+                    <button type="button" class="tk-hero-dot" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: slide number */ __( 'Go to slide %d', 'rodolfo' ), $i + 1 ) ); ?>"<?php echo 0 === $i ? ' aria-current="true"' : ''; ?>></button>
+                <?php endfor; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+    <?php
+}
+
+/** 18+ / play-responsibly strip at the foot of the page. */
+function rodolfo_lp_rg_notice() {
+    if ( ! rodolfo_is_landing() || '0' === get_option( 'rodolfo_lp_rg_enabled', '1' ) ) {
+        return;
+    }
+    $text = trim( (string) get_option( 'rodolfo_lp_rg_text', '' ) );
+    $text = '' !== $text ? $text : __( 'Gambling can be addictive. Play responsibly. Only for players aged 18 and over.', 'rodolfo' );
+    $url  = (string) get_option( 'rodolfo_lp_rg_url', '' );
+    ?>
+    <div class="tk-lp-rg" role="note">
+        <span class="tk-lp-rg-age" aria-hidden="true">18+</span>
+        <span class="tk-lp-rg-text"><?php echo esc_html( $text ); ?></span>
+        <?php if ( '' !== $url ) : ?>
+            <a class="tk-lp-rg-link" href="<?php echo esc_url( $url ); ?>" rel="noopener" target="_blank"><?php esc_html_e( 'Get help', 'rodolfo' ); ?></a>
+        <?php endif; ?>
+    </div>
+    <?php
+}
+
+/* ---- Shortcodes -------------------------------------------------------- */
+
+/**
+ * Clean what wpautop leaves inside a container shortcode. $flat (buttons,
+ * tiles: shortcodes only) drops every <p>/<br>; otherwise (panel: prose) only
+ * the unbalanced </p> at the start and <p> at the end are trimmed.
+ */
+function rodolfo_lp_unautop( $content, $flat = false ) {
+    $content = (string) $content;
+    if ( $flat ) {
+        return trim( preg_replace( '#</?p\b[^>]*>|<br\s*/?>#i', '', $content ) );
+    }
+    return trim( preg_replace( array( '#^\s*</p>#i', '#<p>\s*$#i' ), '', $content ) );
+}
+
+function rodolfo_lp_cta_buttons_shortcode( $atts, $content = '' ) {
+    $atts = shortcode_atts( array( 'align' => 'center' ), $atts, 'cta_buttons' );
+    $align = in_array( $atts['align'], array( 'left', 'center', 'right' ), true ) ? $atts['align'] : 'center';
+    return '<div class="tk-lp-buttons tk-lp-buttons--' . esc_attr( $align ) . '">' . do_shortcode( rodolfo_lp_unautop( $content, true ) ) . '</div>';
+}
+
+function rodolfo_lp_cta_shortcode( $atts, $content = '' ) {
+    $atts  = shortcode_atts( array( 'url' => '', 'style' => 'cta' ), $atts, 'cta' );
+    $label = trim( wp_strip_all_tags( (string) $content ) );
+    if ( '' === $label || '' === trim( $atts['url'] ) ) {
+        return '';
+    }
+    $style = in_array( $atts['style'], array( 'cta', 'ghost' ), true ) ? $atts['style'] : 'cta';
+    return '<a class="tk-lp-btn tk-lp-btn--' . esc_attr( $style ) . ' tk-lp-btn--lg" href="' . esc_url( $atts['url'] ) . '"' . rodolfo_lp_rel_attr( $atts['url'] ) . '>' . esc_html( $label ) . '</a>';
+}
+
+function rodolfo_lp_panel_shortcode( $atts, $content = '' ) {
+    $atts  = shortcode_atts( array( 'style' => 'accent', 'title' => '' ), $atts, 'panel' );
+    $style = in_array( $atts['style'], array( 'accent', 'muted', 'gold' ), true ) ? $atts['style'] : 'accent';
+    $title = '' !== trim( $atts['title'] ) ? '<p class="tk-lp-panel-title">' . esc_html( $atts['title'] ) . '</p>' : '';
+    return '<div class="tk-lp-panel tk-lp-panel--' . esc_attr( $style ) . '">' . $title . do_shortcode( rodolfo_lp_unautop( $content ) ) . '</div>';
+}
+
+function rodolfo_lp_tiles_shortcode( $atts, $content = '' ) {
+    $atts = shortcode_atts( array( 'columns' => '4' ), $atts, 'tiles' );
+    $cols = max( 2, min( 6, (int) $atts['columns'] ) );
+    return '<div class="tk-lp-tiles tk-lp-cols-' . (int) $cols . '">' . do_shortcode( rodolfo_lp_unautop( $content, true ) ) . '</div>';
+}
+
+function rodolfo_lp_tile_shortcode( $atts ) {
+    $atts = shortcode_atts( array( 'image' => '', 'url' => '', 'title' => '', 'badge' => '', 'cta' => __( 'Play', 'rodolfo' ) ), $atts, 'tile' );
+    if ( '' === trim( $atts['image'] ) ) {
+        return '';
+    }
+    $inner = '<img src="' . esc_url( $atts['image'] ) . '" alt="' . esc_attr( $atts['title'] ) . '" loading="lazy" decoding="async" />'
+        . ( '' !== trim( $atts['badge'] ) ? '<span class="tk-lp-tile-badge">' . esc_html( $atts['badge'] ) . '</span>' : '' )
+        . ( '' !== trim( $atts['title'] ) ? '<span class="tk-lp-tile-title">' . esc_html( $atts['title'] ) . '</span>' : '' );
+    if ( '' !== trim( $atts['url'] ) ) {
+        $inner .= '<span class="tk-lp-tile-cta" aria-hidden="true">' . esc_html( $atts['cta'] ) . '</span>';
+        return '<a class="tk-lp-tile" href="' . esc_url( $atts['url'] ) . '"' . rodolfo_lp_rel_attr( $atts['url'] ) . '>' . $inner . '</a>';
+    }
+    return '<div class="tk-lp-tile">' . $inner . '</div>';
+}
+
+add_shortcode( 'cta_buttons', 'rodolfo_lp_cta_buttons_shortcode' );
+add_shortcode( 'cta', 'rodolfo_lp_cta_shortcode' );
+add_shortcode( 'panel', 'rodolfo_lp_panel_shortcode' );
+add_shortcode( 'tiles', 'rodolfo_lp_tiles_shortcode' );
+add_shortcode( 'tile', 'rodolfo_lp_tile_shortcode' );

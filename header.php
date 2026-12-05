@@ -7,8 +7,9 @@
         // Dark mode is opt-in: the site starts light unless the visitor has
         // explicitly chosen dark via the toggle. The OS `prefers-color-scheme`
         // setting is deliberately NOT consulted for the initial state — a
-        // stored choice is the only thing that turns dark mode on.
-        if (localStorage.getItem('theme') === 'dark') {
+        // stored choice is the only thing that turns dark mode on. The Landing
+        // layout (data-skin="landing") is a dark skin and always stays dark.
+        if (document.documentElement.getAttribute('data-skin') === 'landing' || localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');
@@ -35,7 +36,13 @@
     </div>
 <?php endif; ?>
 
-<?php $header_layout = function_exists( 'rodolfo_choice' ) ? rodolfo_choice( 'rodolfo_header_layout' ) : 'left'; ?>
+<?php
+$header_layout = function_exists( 'rodolfo_choice' ) ? rodolfo_choice( 'rodolfo_header_layout' ) : 'left';
+$is_landing    = function_exists( 'rodolfo_is_landing' ) && rodolfo_is_landing();
+if ( $is_landing ) {
+    $header_layout = 'landing';
+}
+?>
 <div class="relative z-10 flex flex-col flex-grow">
     <header id="site-header" data-layout="<?php echo esc_attr( $header_layout ); ?>" class="hdr border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md sticky top-0 z-40 transition-colors">
         <div class="hdr-row max-w-[1400px] mx-auto px-4 md:px-8 py-4 flex items-center justify-between gap-8">
@@ -81,6 +88,9 @@
             </nav>
 
             <div class="flex items-center gap-3">
+                <?php if ( $is_landing ) : ?>
+                    <?php rodolfo_lp_header_buttons( 'bar' ); ?>
+                <?php else : ?>
                 <div class="hidden sm:relative sm:flex sm:items-center sm:group/search">
                     <form role="search" method="get" class="search-form flex relative items-center" action="<?php echo esc_url( home_url( '/' ) ); ?>">
                         <?php echo rodolfo_icon( 'search', 'w-4 h-4 absolute left-3 text-slate-400 dark:text-slate-500 group-focus-within/search:text-blue-500 transition-colors' ); ?>
@@ -104,6 +114,7 @@
                     <?php echo rodolfo_icon( 'moon', 'w-5 h-5 block dark:hidden' ); ?>
                     <?php echo rodolfo_icon( 'sun', 'w-5 h-5 hidden dark:block' ); ?>
                 </button>
+                <?php endif; ?>
 
                 <button id="tk-mobile-toggle" class="tk-mobile-toggle p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500" aria-expanded="false" aria-controls="tk-mobile-menu" aria-label="<?php esc_attr_e( 'Menu', 'rodolfo' ); ?>">
                     <span class="tk-menu-open"><?php echo rodolfo_icon( 'menu', 'w-5 h-5' ); ?></span>
@@ -122,6 +133,8 @@
                 <nav class="flex flex-col gap-3 text-sm text-slate-600 dark:text-slate-300 font-medium" aria-label="<?php esc_attr_e( 'Mobile', 'rodolfo' ); ?>">
                     <?php echo rodolfo_primary_nav_links( 'flex flex-col gap-3' ); ?>
                 </nav>
+                <?php if ( $is_landing ) { rodolfo_lp_header_buttons( 'menu' ); } ?>
             </div>
         </div>
     </header>
+    <?php if ( $is_landing ) { rodolfo_lp_slider(); } ?>

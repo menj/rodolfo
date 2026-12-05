@@ -181,6 +181,7 @@
                 <?php endforeach; ?>
             </div>
         </div>
+        <?php if ( function_exists( 'rodolfo_lp_rg_notice' ) ) { rodolfo_lp_rg_notice(); } ?>
     </footer>
 </div><!-- .relative.z-10 -->
 

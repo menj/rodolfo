@@ -152,6 +152,13 @@ foreach ( $js_files as $f ) {
 		rd_check( "$f has a .min.js twin", is_readable( $root . '/' . substr( $f, 0, -3 ) . '.min.js' ) );
 	}
 }
+foreach ( $css_files as $f ) {
+	if ( 0 === strpos( $f, 'assets/css/' ) && substr( $f, -8 ) !== '.min.css' && is_readable( $root . '/' . substr( $f, 0, -4 ) . '.min.css' ) === false ) {
+		rd_check( "$f has a .min.css twin", false );
+	}
+}
+// Tailwind's reset must cover every element, or w-full + padding overflows the viewport.
+rd_check( 'theme.min.css resets box-sizing on every element', strpos( rd_read( 'assets/css/theme.min.css' ), '*,:after,:before{box-sizing:border-box' ) !== false );
 
 // --- No inline JavaScript in PHP -----------------------------------------
 // Allowed: JSON-LD data blocks, and the render-blocking dark-mode snippet in
@@ -306,6 +313,31 @@ rd_check( 'unlist hides pages from get_pages()', strpos( $ul, "add_filter( 'get_
 rd_check( 'unlist hides posts from prev/next links', strpos( $ul, "'get_next_post_where'" ) !== false && strpos( $ul, "'get_previous_post_where'" ) !== false );
 rd_check( 'unlist legacy import runs once', strpos( $ul, "update_option( 'rodolfo_unlist_migrated', '1', false )" ) !== false );
 
+// --- Landing layout -------------------------------------------------------
+$lp     = rd_read( 'inc/landing.php' );
+$lp_css = rd_read( 'assets/css/landing.css' );
+$hdr    = rd_read( 'header.php' );
+rd_check( 'landing module is loaded and optional', in_array( 'landing', $loaded, true ) && in_array( 'landing', $optional_modules, true ) );
+rd_check( 'options screen has a Landing tab', in_array( 'landing', $tab_slugs, true ) );
+rd_check( 'landing CSS loaded only where used', strpos( $lp, 'if ( $landing || rodolfo_lp_content_uses_shortcodes() )' ) !== false );
+rd_check( 'slider JS loaded only where the slider shows', strpos( $lp, 'if ( rodolfo_lp_slider_active() )' ) !== false );
+rd_check( 'landing CSS has a minified twin', is_readable( "$root/assets/css/landing.min.css" ) );
+rd_check( 'header guards every landing call', strpos( $hdr, "function_exists( 'rodolfo_is_landing' ) && rodolfo_is_landing()" ) !== false );
+rd_check( 'landing header hides search, tags, RSS and theme toggle', (bool) preg_match( '#<\?php if \( \$is_landing \) : \?>.*?rodolfo_lp_header_buttons\( \'bar\' \).*?<\?php else : \?>.*?theme-toggle.*?<\?php endif; \?>#s', $hdr ) );
+rd_check( 'landing skin keeps dark mode on from first paint', strpos( $hdr, "getAttribute('data-skin') === 'landing'" ) !== false );
+rd_check( 'landing slider sits under the header', strpos( $hdr, "if ( \$is_landing ) { rodolfo_lp_slider(); }" ) !== false );
+rd_check( 'footer prints the 18+ notice', strpos( rd_read( 'footer.php' ), "rodolfo_lp_rg_notice()" ) !== false );
+rd_check( '18+ notice on by default', strpos( $lp, "'0' === get_option( 'rodolfo_lp_rg_enabled', '1' )" ) !== false );
+rd_check( 'landing markup uses classes, not inline styles', ! preg_match( "/['\"]<[^>]*\\sstyle=/", $lp ) && strpos( $lp, 'tk-lp-cols-' ) !== false );
+rd_check( 'skin rules outrank Tailwind dark utilities via ids', strpos( $lp_css, 'html[data-skin="landing"] #content article' ) !== false && strpos( $lp_css, 'html[data-skin="landing"] body.tk-landing' ) !== false );
+rd_check( 'buttons keep their colour inside .prose', strpos( $lp_css, '.dark .prose a.tk-lp-btn--cta' ) !== false );
+rd_check( 'landing motion respects reduced motion', strpos( $lp_css, '@media (prefers-reduced-motion: reduce)' ) !== false && strpos( rd_read( 'assets/js/slider.js' ), 'prefers-reduced-motion' ) !== false );
+rd_check( 'slider autoplay pauses on hover, focus and hidden tab', strpos( rd_read( 'assets/js/slider.js' ), "'focusin'" ) !== false && strpos( rd_read( 'assets/js/slider.js' ), 'document.hidden' ) !== false );
+rd_check( 'slider is an accessible carousel', strpos( $lp, 'aria-roledescription' ) !== false && strpos( $lp, "esc_attr_e( 'Previous slide'" ) !== false );
+foreach ( array( 'cta_buttons', 'cta', 'panel', 'tiles', 'tile' ) as $tag ) {
+	rd_check( "[$tag] shortcode registered", strpos( $lp, "add_shortcode( '$tag'" ) !== false );
+}
+
 // --- Rebrand tooling -----------------------------------------------------
 $rb = rd_read( 'rebrand-theme.sh' );
 rd_check( 'rebrand script is executable', is_executable( "$root/rebrand-theme.sh" ) );
@@ -334,6 +366,13 @@ function get_theme_mod( $k, $d = false ) { return isset( $GLOBALS['rd_options'][
 function sanitize_hex_color( $c ) { return preg_match( '/^#([A-Fa-f0-9]{3}){1,2}$/', $c ) ? $c : ''; }
 function wp_strip_all_tags( $s ) { return trim( strip_tags( $s ) ); }
 function rodolfo_handle( $slug ) { return RODOLFO_PREFIX . '-' . $slug; }
+function home_url( $p = '' ) { return 'https://example.test' . $p; }
+function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
+function esc_url( $u ) { return htmlspecialchars( (string) $u, ENT_QUOTES ); }
+function esc_attr( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES ); }
+function esc_html( $t ) { return htmlspecialchars( (string) $t ); }
+function shortcode_atts( $pairs, $atts ) { $atts = (array) $atts; $o = array(); foreach ( $pairs as $k => $v ) { $o[ $k ] = array_key_exists( $k, $atts ) ? $atts[ $k ] : $v; } return $o; }
+function do_shortcode( $c ) { return $c; }
 
 require $root . '/inc/settings.php';
 require $root . '/inc/accent.php';
@@ -341,6 +380,7 @@ require $root . '/inc/guest-authors.php';
 require $root . '/inc/endmark.php';
 require $root . '/inc/schema.php';
 require $root . '/inc/footnotes.php';
+require $root . '/inc/landing.php';
 
 // Accent maths.
 rd_check( 'accent defaults to cobalt', '#3d54d6' === rodolfo_accent() );
@@ -413,6 +453,47 @@ $prot = rodolfo_fn_protect( $src, $store );
 rd_check( 'footnotes: pre/code/comments protected', 3 === count( $store ) && false === strpos( $prot, '((x))' ) && false === strpos( $prot, '((z))' ) );
 rd_check( 'footnotes: startnum comment left in place', false !== strpos( $prot, '<!--startnum=4-->' ) );
 rd_check( 'footnotes: protect/restore round-trips', $src === rodolfo_fn_restore( $prot, $store ) );
+
+// Landing layout helpers.
+rd_check( 'landing off by default', false === rodolfo_is_landing() );
+$GLOBALS['rd_options']['rodolfo_site_layout'] = 'landing';
+rd_check( 'landing switch honoured', true === rodolfo_is_landing() );
+$GLOBALS['rd_options']['rodolfo_site_layout'] = 'bogus';
+rd_check( 'unknown site layout falls back to standard', false === rodolfo_is_landing() );
+unset( $GLOBALS['rd_options']['rodolfo_site_layout'] );
+$reg = rodolfo_choice_registry();
+rd_check( 'every scheme choice has colours', array_keys( $reg['rodolfo_lp_scheme'] ) === array_keys( rodolfo_lp_schemes() ) );
+foreach ( rodolfo_lp_schemes() as $name => $sch ) {
+	rd_check( "scheme $name defines all tokens", array( 'bg', 'surface', 'line', 'text', 'muted', 'cta', 'glow' ) === array_keys( $sch ) );
+}
+rd_check( 'ink: dark text on gold', '#111111' === rodolfo_lp_ink( '#f5b301' ) );
+rd_check( 'ink: white text on navy', '#ffffff' === rodolfo_lp_ink( '#1e3a8a' ) );
+rd_check( 'ink: 3-digit hex', '#111111' === rodolfo_lp_ink( '#ff0' ) );
+rd_check( 'ink: garbage falls back', '#111111' === rodolfo_lp_ink( 'nope' ) );
+$vars = rodolfo_lp_vars();
+rd_check( 'landing vars default to Midnight gold', '#f5b301' === $vars['--tk-lp-cta'] && '#111111' === $vars['--tk-lp-cta-ink'] );
+$GLOBALS['rd_options']['rodolfo_lp_cta_color'] = '#1e3a8a';
+$vars = rodolfo_lp_vars();
+rd_check( 'custom CTA colour overrides scheme and flips ink', '#1e3a8a' === $vars['--tk-lp-cta'] && '#ffffff' === $vars['--tk-lp-cta-ink'] );
+unset( $GLOBALS['rd_options']['rodolfo_lp_cta_color'] );
+rd_check( 'interval: 0 is off', 0 === rodolfo_sanitize_lp_interval( '0' ) && 0 === rodolfo_sanitize_lp_interval( -4 ) );
+rd_check( 'interval: clamped to 3-30', 3 === rodolfo_sanitize_lp_interval( 1 ) && 30 === rodolfo_sanitize_lp_interval( 99 ) && 6 === rodolfo_sanitize_lp_interval( '6' ) );
+rd_check( 'rel: internal link untouched', '' === rodolfo_lp_rel( 'https://example.test/page' ) && '' === rodolfo_lp_rel( '/relative' ) );
+rd_check( 'rel: outbound link sponsored by default', 'sponsored nofollow noopener' === rodolfo_lp_rel( 'https://partner.example/join' ) );
+$GLOBALS['rd_options']['rodolfo_lp_sponsored'] = '0';
+rd_check( 'rel: sponsored can be switched off', 'noopener' === rodolfo_lp_rel( 'https://partner.example/join' ) );
+unset( $GLOBALS['rd_options']['rodolfo_lp_sponsored'] );
+rd_check( 'unautop (flat) drops every p and br', '[cta]A[/cta][cta]B[/cta]' === preg_replace( '/\s+/', '', rodolfo_lp_unautop( "</p>\n<p>[cta]A[/cta]<br />\n[cta]B[/cta]</p>\n<p>", true ) ) );
+rd_check( 'unautop (prose) keeps paragraphs', '<p>Text</p>' === rodolfo_lp_unautop( "</p>\n<p>Text</p>\n<p>" ) );
+$btn = rodolfo_lp_cta_shortcode( array( 'url' => 'https://partner.example/a"onmouseover="x' ), '<b>Play</b>' );
+rd_check( '[cta] escapes url and label', false === strpos( $btn, '"onmouseover' ) && false !== strpos( $btn, '>Play</a>' ) && false !== strpos( $btn, 'rel="sponsored nofollow noopener"' ) );
+rd_check( '[cta] without url or label renders nothing', '' === rodolfo_lp_cta_shortcode( array( 'url' => '' ), 'Play' ) && '' === rodolfo_lp_cta_shortcode( array( 'url' => 'https://x.test' ), ' ' ) );
+rd_check( '[cta] unknown style falls back', false !== strpos( rodolfo_lp_cta_shortcode( array( 'url' => '/x', 'style' => 'evil' ), 'Go' ), 'tk-lp-btn--cta' ) );
+rd_check( '[panel] unknown style falls back to accent', false !== strpos( rodolfo_lp_panel_shortcode( array( 'style' => 'x' ), 'Hi' ), 'tk-lp-panel--accent' ) );
+rd_check( '[tiles] columns clamped 2-6', false !== strpos( rodolfo_lp_tiles_shortcode( array( 'columns' => '99' ), '' ), 'tk-lp-cols-6' ) && false !== strpos( rodolfo_lp_tiles_shortcode( array( 'columns' => '1' ), '' ), 'tk-lp-cols-2' ) );
+rd_check( '[tile] without image renders nothing', '' === rodolfo_lp_tile_shortcode( array( 'title' => 'x' ) ) );
+$tile = rodolfo_lp_tile_shortcode( array( 'image' => '/i.jpg', 'url' => '/g', 'title' => '<Slots>', 'badge' => 'Hot' ) );
+rd_check( '[tile] escapes title and links internally without rel', false !== strpos( $tile, '&lt;Slots&gt;' ) && false === strpos( $tile, 'rel=' ) && false !== strpos( $tile, 'tk-lp-tile-badge' ) );
 
 // Schema cleaning keeps 0/false, drops empties.
 $clean = rodolfo_schema_clean( array( 'a' => '', 'b' => null, 'c' => array(), 'd' => 0, 'e' => false, 'f' => array( 'g' => '' ), 'h' => 'x' ) );
