@@ -71,6 +71,7 @@ function rodolfo_llms_posts( $limit, $category = 0 ) {
     $args = array(
         'numberposts'  => (int) $limit,
         'post_status'  => 'publish',
+        'has_password' => false,
         // get_posts() bypasses the unlist module's main-query filter, so exclude explicitly.
         'post__not_in' => function_exists( 'rodolfo_unlisted_ids' ) ? rodolfo_unlisted_ids() : array(),
     );
@@ -132,7 +133,11 @@ function rodolfo_llms_txt_body() {
         $lines[] = '';
         $lines[] = '## ' . $cfg['h']['pages'];
         $lines[] = '';
+        $unlisted = function_exists( 'rodolfo_unlisted_ids' ) ? rodolfo_unlisted_ids() : array();
         foreach ( $pages as $page ) {
+            if ( 'publish' !== $page->post_status || ! empty( $page->post_password ) || in_array( (int) $page->ID, $unlisted, true ) || ( function_exists( 'rodolfo_is_coming_soon' ) && rodolfo_is_coming_soon( $page ) ) ) {
+                continue;
+            }
             $lines[] = $b . ' [' . wp_strip_all_tags( get_the_title( $page->ID ) ) . '](' . get_permalink( $page->ID ) . ')';
         }
     }
@@ -183,6 +188,12 @@ function rodolfo_llms_output() {
     if ( ! apply_filters( 'rodolfo_llms_txt_enabled', true ) ) {
         return;
     }
+    // The plain-permalink fallback runs before template_redirect.
+    if ( ! get_option( 'blog_public' ) || get_option( 'rodolfo_maintenance_mode' ) ) {
+        status_header( 404 );
+        nocache_headers();
+        exit;
+    }
     status_header( 200 );
     header( 'Content-Type: text/plain; charset=utf-8' );
     header( 'X-Robots-Tag: noindex' ); // The file informs AI, it isn't a search result.
@@ -229,7 +240,11 @@ add_action( 'init', 'rodolfo_llms_request_fallback', 20 );
  *       add_filter( 'rodolfo_ai_crawlers_welcome', '__return_false' );
  * No comments or theme names are written, so installs share no fixed signature.
  */
-function rodolfo_ai_robots( $output ) {
+function rodolfo_ai_robots( $output, $public = true ) {
+    // A site that discourages search engines gets no additions at all.
+    if ( ! $public ) {
+        return $output;
+    }
     $traps = "Disallow: /search/\nDisallow: /?s=\nDisallow: /*?s=\n";
 
     // Insert the traps into the generic group.
@@ -239,17 +254,15 @@ function rodolfo_ai_robots( $output ) {
         $output = rtrim( $output ) . "\n\nUser-agent: *\n" . $traps;
     }
 
+    // AI crawlers fall under the generic group. Named "Allow: /" groups would
+    // override wildcard restrictions set by WordPress or plugins, so none are
+    // written; the pointer to llms.txt is enough.
     if ( apply_filters( 'rodolfo_ai_crawlers_welcome', true ) ) {
-        $bots   = array( 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'CCBot' );
-        $output = rtrim( $output ) . "\n";
-        foreach ( $bots as $bot ) {
-            // A named group replaces the generic one, so the traps repeat here.
-            $output .= "\nUser-agent: $bot\nAllow: /\n" . $traps;
-        }
+        $output = rtrim( $output ) . "\n\n# AI crawler guidance (existing rules apply): " . home_url( '/llms.txt' ) . "\n";
     }
     return $output;
 }
-add_filter( 'robots_txt', 'rodolfo_ai_robots' );
+add_filter( 'robots_txt', 'rodolfo_ai_robots', 10, 2 );
 
 /** Never canonical-redirect /llms.txt to /llms.txt/. */
 function rodolfo_llms_no_redirect( $redirect, $requested ) {

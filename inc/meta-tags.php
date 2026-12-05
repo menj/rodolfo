@@ -104,14 +104,19 @@ function rodolfo_meta_description() {
     $desc = '';
     if ( is_singular() ) {
         $post = get_queried_object();
-        if ( $post ) {
-            $desc = (string) get_post_meta( $post->ID, '_theme_meta_description', true );
-            if ( '' === trim( $desc ) && ! empty( $post->post_excerpt ) ) {
-                $desc = $post->post_excerpt;
-            }
-            if ( '' === trim( $desc ) ) {
-                $desc = wp_strip_all_tags( strip_shortcodes( function_exists( 'rodolfo_fn_strip' ) ? rodolfo_fn_strip( $post->post_content ) : $post->post_content ) );
-            }
+        // Metadata can be cached independently of the password form.
+        if ( ! $post || 'publish' !== $post->post_status || ! empty( $post->post_password ) ) {
+            return '';
+        }
+        if ( function_exists( 'rodolfo_is_coming_soon' ) && rodolfo_is_coming_soon( $post ) ) {
+            return '';
+        }
+        $desc = (string) get_post_meta( $post->ID, '_theme_meta_description', true );
+        if ( '' === trim( $desc ) && ! empty( $post->post_excerpt ) ) {
+            $desc = $post->post_excerpt;
+        }
+        if ( '' === trim( $desc ) ) {
+            $desc = wp_strip_all_tags( strip_shortcodes( function_exists( 'rodolfo_fn_strip' ) ? rodolfo_fn_strip( $post->post_content ) : $post->post_content ) );
         }
     } elseif ( is_category() || is_tag() || is_tax() ) {
         $term = get_queried_object();
@@ -156,6 +161,12 @@ function rodolfo_meta_description() {
 
 /** Share image for the current view; the generated card only when its font exists. */
 function rodolfo_meta_image() {
+    if ( is_singular() ) {
+        $post = get_queried_object();
+        if ( ! $post || 'publish' !== $post->post_status || ! empty( $post->post_password ) ) {
+            return '';
+        }
+    }
     if ( is_singular() && has_post_thumbnail() ) {
         $src = wp_get_attachment_image_src( get_post_thumbnail_id(), 'full' );
         if ( $src ) {
@@ -163,7 +174,10 @@ function rodolfo_meta_image() {
         }
     }
     if ( is_singular( 'post' ) && function_exists( 'rodolfo_social_card_url' ) && function_exists( 'rodolfo_social_card_available' ) && rodolfo_social_card_available() ) {
-        return rodolfo_social_card_url( get_queried_object_id() );
+        $card = rodolfo_social_card_url( get_queried_object_id() );
+        if ( $card ) {
+            return $card;
+        }
     }
     $logo_id = get_theme_mod( 'custom_logo' );
     if ( $logo_id ) {
@@ -262,6 +276,18 @@ function rodolfo_meta_tags() {
         return;
     }
     $thin = rodolfo_is_thin_view();
+
+    // Protected, draft and coming-soon views get no canonical, description or
+    // share tags: metadata can be cached independently of the password form.
+    if ( is_singular() ) {
+        $post = get_queried_object();
+        if ( ! $post || 'publish' !== $post->post_status || ! empty( $post->post_password ) ) {
+            return;
+        }
+        if ( function_exists( 'rodolfo_is_coming_soon' ) && rodolfo_is_coming_soon( $post ) ) {
+            return;
+        }
+    }
 
     if ( ! $thin && ! is_404() ) {
         $canonical = function_exists( 'rodolfo_canonical_url' ) ? rodolfo_canonical_url() : '';

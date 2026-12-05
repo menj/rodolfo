@@ -7,7 +7,7 @@
  *
  *   Site level      Organization | Person (#organization), WebSite (#website,
  *                   SearchAction), ImageObject (logo)
- *   Page level      WebPage / AboutPage / ContactPage / FAQPage / CollectionPage /
+ *   Page level      WebPage / AboutPage / ContactPage / CollectionPage /
  *                   ProfilePage / SearchResultsPage (#webpage) with
  *                   primaryImageOfPage, breadcrumb, speakable, relatedLink,
  *                   potentialAction, copyright*
@@ -373,8 +373,6 @@ function rodolfo_schema_graph() {
                 $page_type = 'ContactPage';
             } elseif ( in_array( $slug, array( 'about', 'about-us', 'about-me' ), true ) ) {
                 $page_type = 'AboutPage';
-            } elseif ( in_array( $slug, array( 'faq', 'faqs', 'frequently-asked-questions' ), true ) ) {
-                $page_type = 'FAQPage';
             } elseif ( is_page_template( 'page-sitemap.php' ) ) {
                 $page_type = 'CollectionPage';
             }
@@ -794,13 +792,23 @@ function rodolfo_schema_output() {
     if ( function_exists( 'rodolfo_seo_plugin_active' ) && rodolfo_seo_plugin_active() ) {
         return;
     }
+    if ( is_404() ) {
+        return;
+    }
+    // Protected, draft and coming-soon views describe nothing public.
+    if ( is_singular() ) {
+        $post = get_queried_object();
+        if ( ! $post || 'publish' !== $post->post_status || ! empty( $post->post_password ) ) {
+            return;
+        }
+    }
     $graph = rodolfo_schema_clean( rodolfo_schema_graph() );
     if ( empty( $graph ) ) {
         return;
     }
     $data = array( '@context' => 'https://schema.org', '@graph' => array_values( $graph ) );
     echo "\n<script type=\"application/ld+json\">"
-        . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG )
+        . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
         . "</script>\n";
 }
 add_action( 'wp_head', 'rodolfo_schema_output', 6 );

@@ -599,6 +599,24 @@ if ( '' !== $bash && '' !== $perl ) {
 
 // ======================================================================
 
+// Security hardening regressions (merged from main). Static checks supplement, not replace, WP integration tests.
+$sec_llms = rd_read( 'inc/llms-txt.php' );
+$sec_card = rd_read( 'inc/social-card.php' );
+rd_check( 'RSS full content excludes password-protected posts', strpos( rd_read( 'inc/reading-time.php' ), '! empty( $post->post_password )' ) !== false );
+rd_check( 'metadata excludes protected posts', strpos( rd_read( 'inc/meta-tags.php' ), '! empty( $post->post_password )' ) !== false );
+rd_check( 'schema skips protected posts', strpos( rd_read( 'inc/schema.php' ), '! empty( $post->post_password )' ) !== false );
+rd_check( 'schema JSON is HTML-safe', strpos( rd_read( 'inc/schema.php' ), 'JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT' ) !== false );
+rd_check( 'FAQ/HowTo JSON is HTML-safe', 2 === substr_count( rd_read( 'inc/aeo.php' ), 'JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT' ) );
+rd_check( 'no FAQPage claimed from a page slug alone', strpos( rd_read( 'inc/schema.php' ), "'frequently-asked-questions'" ) === false );
+rd_check( 'social cards use safe bounded HTTP requests', strpos( $sec_card, 'wp_safe_remote_get(' ) !== false && strpos( $sec_card, 'limit_response_size' ) !== false && strpos( $sec_card, 'getimagesizefromstring' ) !== false );
+rd_check( 'social cards exclude protected posts', strpos( $sec_card, '! empty( $post->post_password )' ) !== false );
+rd_check( 'llms.txt excludes protected posts and respects site visibility', strpos( $sec_llms, "'has_password' => false" ) !== false && strpos( $sec_llms, "get_option( 'blog_public' )" ) !== false && strpos( $sec_llms, '! empty( $page->post_password )' ) !== false );
+rd_check( 'AI crawler guidance does not override wildcard robots restrictions', strpos( $sec_llms, 'User-agent: $bot' ) === false && strpos( $sec_llms, "add_filter( 'robots_txt', 'rodolfo_ai_robots', 10, 2 )" ) !== false );
+rd_check( 'related queries override base parameters via array_merge', strpos( rd_read( 'inc/related-posts.php' ), 'new WP_Query( array_merge( $base' ) !== false );
+rd_check( 'settings export excludes Turnstile secret', strpos( rd_read( 'inc/options-actions.php' ), "'rodolfo_turnstile_secret' === \$key" ) !== false );
+rd_check( 'view throttle validates IP and uses a salted hash', strpos( rd_read( 'inc/views.php' ), 'FILTER_VALIDATE_IP' ) !== false && strpos( rd_read( 'inc/views.php' ), 'wp_hash(' ) !== false );
+
+echo "\n";
 echo str_repeat( '=', 48 ) . "\n";
 printf( "Rodolfo tests: %d passed, %d failed\n", $pass, $fail );
 if ( $fail ) {
