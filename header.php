@@ -8,8 +8,12 @@
         // explicitly chosen dark via the toggle. The OS `prefers-color-scheme`
         // setting is deliberately NOT consulted for the initial state — a
         // stored choice is the only thing that turns dark mode on. The Landing
-        // layout (data-skin="landing") is a dark skin and always stays dark.
-        if (document.documentElement.getAttribute('data-skin') === 'landing' || localStorage.getItem('theme') === 'dark') {
+        // layout (data-skin="landing") stays dark, except its light tone
+        // (data-lp-tone="light"), which always stays light.
+        var de = document.documentElement;
+        if (de.getAttribute('data-lp-tone') === 'light') {
+            de.classList.remove('dark');
+        } else if (de.getAttribute('data-skin') === 'landing' || localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');

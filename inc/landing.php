@@ -56,6 +56,8 @@ function rodolfo_lp_schemes() {
         'emerald'  => array( 'bg' => '#05130e', 'surface' => '#0c2119', 'line' => '#1a3b2d', 'text' => '#e6f2ec', 'muted' => '#93b3a4', 'cta' => '#e8b923', 'glow' => '#10b981' ),
         'crimson'  => array( 'bg' => '#13070b', 'surface' => '#211017', 'line' => '#3d1a27', 'text' => '#f4e8ec', 'muted' => '#bf98a5', 'cta' => '#ffc531', 'glow' => '#ef4444' ),
         'royal'    => array( 'bg' => '#090d29', 'surface' => '#111842', 'line' => '#252f6a', 'text' => '#e8ebfb', 'muted' => '#9aa3d6', 'cta' => '#ff8a00', 'glow' => '#3b82f6' ),
+        // Light: white page and header, grey nav, red call to action, blue links/accents.
+        'light'    => array( 'bg' => '#ffffff', 'surface' => '#ffffff', 'line' => '#e5e7eb', 'text' => '#1f2937', 'muted' => '#4a4a4a', 'cta' => '#e11d2e', 'glow' => '#0d5390' ),
     );
 }
 
@@ -231,7 +233,14 @@ add_action( 'wp_enqueue_scripts', 'rodolfo_lp_assets', 25 );
 
 /** <html data-skin="landing">: the dark-mode boot script keeps .dark on for it. */
 function rodolfo_lp_html_attr( $output ) {
-    return rodolfo_is_landing() && ! is_admin() ? $output . ' data-skin="landing"' : $output;
+    if ( ! rodolfo_is_landing() || is_admin() ) {
+        return $output;
+    }
+    $vars  = rodolfo_lp_vars();
+    // A scheme whose page colour wants dark text is a light tone: the skin then
+    // keeps the .dark class off and uses the light rules in landing.css.
+    $tone  = '#111111' === rodolfo_lp_ink( $vars['--tk-lp-bg'] ) ? 'light' : 'dark';
+    return $output . ' data-skin="landing" data-lp-tone="' . $tone . '"';
 }
 add_filter( 'language_attributes', 'rodolfo_lp_html_attr' );
 
