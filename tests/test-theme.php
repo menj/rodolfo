@@ -256,6 +256,7 @@ $internal = array(
 	'rodolfo_lp_preset_v1',       // run-once markers of the Landing preset
 	'rodolfo_lp_preset_slides',
 	'rodolfo_lp_preset_cats',
+	'rodolfo_lp_preset_desc',
 	'rodolfo_ai_',                // prefix of the per-provider API key options (own form, not registered)
 );
 $disabled_files = array( 'inc/donate.php', 'inc/click-to-tweet.php', 'inc/login.php' );

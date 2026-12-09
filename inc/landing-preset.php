@@ -176,6 +176,36 @@ function rodolfo_lpp_categorise() {
     }
 }
 
+/**
+ * Short category descriptions with internal links to sibling categories.
+ * Stored on the category (editable under Posts → Categories); only written
+ * when the description is still empty.
+ */
+function rodolfo_lpp_descriptions() {
+    $texts = apply_filters( 'rodolfo_lp_preset_descriptions', array(
+        'pix'     => array( 'Artigos sobre pagamentos com Pix em cassinos online: depósitos, saques, prazos, limites e taxas.', array( 'bonus', 'jogos' ) ),
+        'bonus'   => array( 'Como funcionam bônus e cashback em cassinos online: requisitos de movimentação, condições e o cálculo das recompensas.', array( 'pix', 'ao-vivo' ) ),
+        'ao-vivo' => array( 'Cassino ao vivo: como as regras, as probabilidades e a vantagem da casa influenciam os resultados.', array( 'jogos', 'bonus' ) ),
+        'jogos'   => array( 'Jogos de cassino online explicados pela matemática: probabilidades, premiações e como interpretar os resultados.', array( 'ao-vivo', 'pix' ) ),
+        'cassino' => array( 'Artigos gerais sobre cassino online.', array( 'pix', 'bonus', 'ao-vivo', 'jogos' ) ),
+    ) );
+    foreach ( $texts as $slug => $row ) {
+        $term = get_term_by( 'slug', $slug, 'category' );
+        if ( ! $term || '' !== trim( (string) $term->description ) ) {
+            continue;
+        }
+        $links = array();
+        foreach ( $row[1] as $other ) {
+            $o = get_term_by( 'slug', $other, 'category' );
+            if ( $o ) {
+                $links[] = '<a href="' . esc_url( get_category_link( $o->term_id ) ) . '">' . esc_html( $o->name ) . '</a>';
+            }
+        }
+        $html = esc_html( $row[0] ) . ( $links ? ' Veja também: ' . implode( ', ', $links ) . '.' : '' );
+        wp_update_term( $term->term_id, 'category', array( 'description' => $html ) );
+    }
+}
+
 function rodolfo_lpp_run() {
     if ( ! function_exists( 'rodolfo_lp_slides' ) || ! apply_filters( 'rodolfo_lp_preset_enabled', true ) ) {
         return;
@@ -198,6 +228,12 @@ function rodolfo_lpp_run() {
         update_option( 'rodolfo_lp_preset_cats', time(), false );
         rodolfo_lpp_categorise();
         rodolfo_lpp_menu_setup();
+    }
+    // Category descriptions with internal links, once (separate marker so sites
+    // that already ran the categories step still get them).
+    if ( ! get_option( 'rodolfo_lp_preset_desc' ) ) {
+        update_option( 'rodolfo_lp_preset_desc', time(), false );
+        rodolfo_lpp_descriptions();
     }
     // Banner slider: imported once. Marked first, so a failed import cannot
     // repeat on every page load; slides can still be added in Theme Options.

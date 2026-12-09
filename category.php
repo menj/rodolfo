@@ -29,11 +29,9 @@ $cat_accent = rodolfo_category_color( $term->term_id );
                     <h1 class="text-5xl font-display font-bold text-slate-900 dark:text-white mb-3 capitalize">
                         <?php single_cat_title(); ?>
                     </h1>
-                    <?php if ( category_description() ) : ?>
-                        <p class="text-xl text-slate-600 dark:text-slate-400 mb-4">
-                            <?php echo esc_html( wp_strip_all_tags( category_description() ) ); ?>
-                        </p>
-                    <?php endif; ?>
+                    <div class="tk-cat-desc text-lg text-slate-600 dark:text-slate-400 mb-4 max-w-3xl">
+                        <?php echo rodolfo_category_intro_html( $term ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the helper. ?>
+                    </div>
                     <div class="flex items-center gap-4">
                         <span class="inline-block px-4 py-2 font-semibold rounded-full text-sm" style="<?php echo esc_attr( rodolfo_category_pill_style( $term->term_id ) ); ?>">
                             <?php

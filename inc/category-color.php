@@ -160,3 +160,43 @@ function rodolfo_category_color_save( $term_id ) {
 }
 add_action( 'edited_category', 'rodolfo_category_color_save', 10, 1 );
 add_action( 'create_category', 'rodolfo_category_color_save', 10, 1 );
+
+
+/**
+ * Intro text for a category archive, as safe HTML with internal links.
+ *
+ * The description saved on the category wins (links allowed). Without one, a
+ * short intro is generated: what the category covers, related categories and
+ * its latest posts, all linked, so the page is never a bare title.
+ *
+ * @param WP_Term $term Category.
+ * @return string HTML (already escaped / kses-filtered).
+ */
+function rodolfo_category_intro_html( $term ) {
+    $stored = trim( (string) $term->description );
+    if ( '' !== $stored ) {
+        return wp_kses_post( wpautop( $stored ) );
+    }
+    $out = '<p>' . esc_html( sprintf(
+        /* translators: %s: category name */
+        __( 'Articles and guides about %s.', 'rodolfo' ),
+        $term->name
+    ) ) . '</p>';
+    $others = get_categories( array( 'exclude' => array( (int) $term->term_id ), 'orderby' => 'count', 'order' => 'DESC', 'hide_empty' => true, 'number' => 4 ) );
+    if ( $others ) {
+        $links = array();
+        foreach ( $others as $o ) {
+            $links[] = '<a href="' . esc_url( get_category_link( $o->term_id ) ) . '">' . esc_html( $o->name ) . '</a>';
+        }
+        $out .= '<p>' . esc_html__( 'Related topics:', 'rodolfo' ) . ' ' . implode( ', ', $links ) . '.</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+    }
+    $ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 3, 'cat' => (int) $term->term_id, 'no_found_rows' => true ) );
+    if ( $ids ) {
+        $links = array();
+        foreach ( $ids as $id ) {
+            $links[] = '<a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a>';
+        }
+        $out .= '<p>' . esc_html__( 'Start with:', 'rodolfo' ) . ' ' . implode( ' · ', $links ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+    }
+    return $out;
+}
