@@ -19,10 +19,10 @@ $cat_accent = rodolfo_category_color( $term->term_id );
 
 <main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-8 md:pt-12 pb-8 md:pb-12">
     <div class="tk-crumbs-wide"><?php if ( function_exists( 'rodolfo_breadcrumbs' ) ) { rodolfo_breadcrumbs(); } ?></div>
-    <div class="mb-16">
+    <div class="tk-arch">
 
-        <div class="mb-16 py-12 border-b border-slate-100 dark:border-slate-800">
-            <span class="block h-1 w-16 rounded-full mb-8" style="background-color:<?php echo esc_attr( $cat_accent ); ?>" aria-hidden="true"></span>
+        <div class="tk-arch-head border-b border-slate-100 dark:border-slate-800">
+            <span class="block h-1 w-16 rounded-full mb-5" style="background-color:<?php echo esc_attr( $cat_accent ); ?>" aria-hidden="true"></span>
             <div class="flex items-start gap-6 mb-6">
                 <div class="text-6xl"><?php echo esc_html( $icon ); ?></div>
                 <div class="flex-grow">
