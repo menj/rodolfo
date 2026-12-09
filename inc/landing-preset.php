@@ -11,7 +11,9 @@
  *   - the banner slider, from the photos shipped in assets/img/landing/
  *     (imported into the Media Library);
  *   - a Primary menu of category links (Thể thao, Nổ hũ, Game bài ...), with
- *     the categories created when they do not exist.
+ *     the categories created when they do not exist;
+ *   - existing posts filed under those categories by title keyword (only
+ *     posts that are still just in Uncategorized), so they show up in the menu.
  *
  * It only fills what is still empty. A value already saved is never replaced,
  * and it runs once (rodolfo_lp_preset_v1). Everything it sets can be edited in
@@ -117,6 +119,53 @@ function rodolfo_lpp_menu_setup() {
     set_theme_mod( 'nav_menu_locations', $locations );
 }
 
+/** Title keywords per menu category (accents and case ignored). */
+function rodolfo_lpp_keywords() {
+    return apply_filters( 'rodolfo_lp_preset_keywords', array(
+        'the-thao'      => array( 'the thao', 'bong da', 'sports', 'sport', 'ty le', 'keo', 'esports' ),
+        'no-hu'         => array( 'no hu', 'slot', 'jackpot' ),
+        'game-bai'      => array( 'game bai', 'poker', 'sic bo', 'bai cao' ),
+        'blackjack'     => array( 'blackjack', 'xi dach' ),
+        'roulette'      => array( 'roulette' ),
+        'baccarat'      => array( 'baccarat' ),
+        'ban-ca'        => array( 'ban ca' ),
+        'xo-so'         => array( 'xo so', 'lottery', 'lo de', 'loto' ),
+        'link-du-phong' => array( 'link vao', 'link du phong', 'duong dan', 'dang nhap', 'dang ky', 'trang chu' ),
+    ) );
+}
+
+/**
+ * File existing posts that sit only in Uncategorized into the menu categories
+ * their titles mention, so the menu is not full of empty pages. Posts that
+ * already have a real category are left alone; nothing is ever removed.
+ */
+function rodolfo_lpp_file_posts() {
+    $default = (int) get_option( 'default_category', 1 );
+    $ids     = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 500, 'no_found_rows' => true ) );
+    foreach ( $ids as $id ) {
+        $cur = wp_get_post_categories( $id );
+        if ( $cur && array_diff( $cur, array( $default ) ) ) {
+            continue;
+        }
+        $title = strtolower( remove_accents( str_replace( array( 'Đ', 'đ' ), 'd', get_the_title( $id ) ) ) );
+        $add   = array();
+        foreach ( rodolfo_lpp_keywords() as $slug => $words ) {
+            foreach ( $words as $w ) {
+                if ( false !== strpos( $title, $w ) ) {
+                    $term = get_term_by( 'slug', $slug, 'category' );
+                    if ( $term ) {
+                        $add[] = (int) $term->term_id;
+                    }
+                    break;
+                }
+            }
+        }
+        if ( $add ) {
+            wp_set_post_categories( $id, $add );
+        }
+    }
+}
+
 function rodolfo_lpp_run() {
     if ( ! function_exists( 'rodolfo_lp_slides' ) || get_option( 'rodolfo_lp_preset_v1' ) || ! apply_filters( 'rodolfo_lp_preset_enabled', true ) ) {
         return;
@@ -146,5 +195,6 @@ function rodolfo_lpp_run() {
     }
 
     rodolfo_lpp_menu_setup();
+    rodolfo_lpp_file_posts();
 }
 add_action( 'init', 'rodolfo_lpp_run', 30 );
