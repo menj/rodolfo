@@ -139,9 +139,10 @@ function rodolfo_lp_slides() {
             'alt' => (string) get_option( "rodolfo_lp_slide_{$i}_alt", '' ),
         );
     }
-    // Never configured (not even cleared): show the banners shipped with the theme,
-    // straight from its folder, so the slider works with no import step.
-    if ( ! $slides && false === get_option( 'rodolfo_lp_slide_1_img', false ) && apply_filters( 'rodolfo_lp_default_slides', true ) ) {
+    // No slides saved: show the banners shipped with the theme, straight from
+    // its folder, so the slider works with no import step. Switch the slider
+    // off with Theme Options → Landing → Slider → Off (or the filter).
+    if ( ! $slides && apply_filters( 'rodolfo_lp_default_slides', true ) ) {
         $base = get_template_directory_uri() . '/assets/img/landing/';
         foreach ( array( 'vegas-strip' => 'Neon casino strip at night', 'slot-floor' => 'Casino floor with slot machines', 'poker-table' => 'Poker table with chips and cards', 'craps-table' => 'Players around a casino table' ) as $file => $alt ) {
             $slides[] = array( 'img' => $base . $file . '.webp', 'id' => 0, 'url' => '', 'alt' => $alt );
@@ -471,7 +472,7 @@ function rodolfo_lp_front_row( $id ) {
         echo '<a class="tk-lp-row-img" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . get_the_post_thumbnail( $id, 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput -- core markup.
     }
     echo '<div class="tk-lp-row-body"><h3><a href="' . esc_url( $url ) . '">' . esc_html( get_the_title( $id ) ) . '</a></h3>';
-    echo '<p>' . esc_html( wp_trim_words( wp_strip_all_tags( get_the_excerpt( $id ) ), 28 ) ) . '</p>';
+    echo '<p>' . esc_html( preg_replace( '/\s*\[(?:…|&hellip;|\.\.\.)\]\s*$/u', '…', wp_trim_words( wp_strip_all_tags( get_the_excerpt( $id ) ), 28 ) ) ) . '</p>';
     echo '<time datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( get_the_date( '', $id ) ) . '</time></div></article>';
 }
 
