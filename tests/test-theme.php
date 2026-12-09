@@ -641,6 +641,10 @@ rd_check( 'unlisting handles post__in precedence', strpos( $ul, "$" . "query->se
 rd_check( 'maintenance precedes response endpoints', strpos( rd_read( 'inc/maintenance.php' ), "'rodolfo_maintenance_mode', 0" ) !== false );
 rd_check( 'ranking cache invalidation uses generation rather than SQL deletion', strpos( rd_read( 'inc/views.php' ), 'wp_generate_uuid4()' ) !== false && strpos( rd_read( 'inc/views.php' ), 'DELETE FROM' ) === false );
 
+rd_check( 'auto image cron respects enabled option', strpos( rd_read( 'inc/auto-image.php' ), "'rodolfo_ai_fill_event', 'rodolfo_ai_run_queued'" ) !== false );
+rd_check( 'auto image workers check real thumbnail', strpos( rd_read( 'inc/auto-image.php' ), 'rodolfo_ai_has_real_thumbnail(' ) !== false );
+rd_check( 'auto image excludes protected posts', strpos( rd_read( 'inc/auto-image.php' ), "'has_password'   => false" ) !== false );
+
 echo "\n";
 echo str_repeat( '=', 48 ) . "\n";
 printf( "Rodolfo tests: %d passed, %d failed\n", $pass, $fail );
