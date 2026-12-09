@@ -196,6 +196,9 @@ function rodolfo_option_sanitizers() {
         'rodolfo_home_content_mode'      => 'rodolfo_sanitize_home_content_mode',
         'rodolfo_header_layout'          => 'rodolfo_sanitize_header_layout',
         'rodolfo_footer_columns'         => 'rodolfo_sanitize_footer_columns',
+        // --- Auto images (inc/auto-image.php; keys are saved by its own form, never registered here)
+        'rodolfo_ai_enabled'             => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_ai_fallback_id'         => 'absint',
         // --- Landing layout (inc/landing.php) ----------------------------------
         'rodolfo_site_layout'            => 'rodolfo_sanitize_site_layout',
         'rodolfo_lp_scheme'              => 'rodolfo_sanitize_lp_scheme',
