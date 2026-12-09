@@ -446,7 +446,7 @@ add_shortcode( 'tile', 'rodolfo_lp_tile_shortcode' );
  * return another number to change how many posts show (default 9).
  */
 function rodolfo_lp_is_front() {
-    return rodolfo_is_landing() && is_front_page() && is_page();
+    return rodolfo_is_landing() && is_front_page() && ( is_page() || ( is_home() && ! is_paged() ) );
 }
 
 function rodolfo_lp_front_intro() {

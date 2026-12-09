@@ -22,6 +22,17 @@ get_header();
 
 $home_layout = function_exists( 'rodolfo_choice' ) ? rodolfo_choice( 'rodolfo_home_layout' ) : 'magazine';
 $is_lead     = ( 'magazine' === $home_layout && is_home() && ! is_paged() );
+
+// Landing layout with a "latest posts" homepage: the same sample-style page as
+// the static front page (buttons, title, posts grouped by category).
+if ( function_exists( 'rodolfo_lp_is_front' ) && rodolfo_lp_is_front() ) {
+    echo '<main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-8 md:pt-12 pb-8 md:pb-12">';
+    rodolfo_lp_front_intro();
+    rodolfo_lp_front_posts();
+    echo '</main>';
+    get_footer();
+    return;
+}
 ?>
 
 <main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-6 md:pt-8 pb-8 md:pb-12">
