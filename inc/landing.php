@@ -56,8 +56,8 @@ function rodolfo_lp_schemes() {
         'emerald'  => array( 'bg' => '#05130e', 'surface' => '#0c2119', 'line' => '#1a3b2d', 'text' => '#e6f2ec', 'muted' => '#93b3a4', 'cta' => '#e8b923', 'glow' => '#10b981' ),
         'crimson'  => array( 'bg' => '#13070b', 'surface' => '#211017', 'line' => '#3d1a27', 'text' => '#f4e8ec', 'muted' => '#bf98a5', 'cta' => '#ffc531', 'glow' => '#ef4444' ),
         'royal'    => array( 'bg' => '#090d29', 'surface' => '#111842', 'line' => '#252f6a', 'text' => '#e8ebfb', 'muted' => '#9aa3d6', 'cta' => '#ff8a00', 'glow' => '#3b82f6' ),
-        // Light: white page and header, grey nav, red call to action, blue links/accents.
-        'light'    => array( 'bg' => '#ffffff', 'surface' => '#ffffff', 'line' => '#e5e7eb', 'text' => '#1f2937', 'muted' => '#4a4a4a', 'cta' => '#e11d2e', 'glow' => '#0d5390' ),
+        // Light: white page and header, grey nav, orange call to action, blue links/accents.
+        'light'    => array( 'bg' => '#ffffff', 'surface' => '#ffffff', 'line' => '#e5e7eb', 'text' => '#1f2937', 'muted' => '#4a4a4a', 'cta' => '#f28b00', 'glow' => '#0d5390' ),
     );
 }
 
@@ -138,6 +138,14 @@ function rodolfo_lp_slides() {
             'url' => (string) get_option( "rodolfo_lp_slide_{$i}_url", '' ),
             'alt' => (string) get_option( "rodolfo_lp_slide_{$i}_alt", '' ),
         );
+    }
+    // Never configured (not even cleared): show the banners shipped with the theme,
+    // straight from its folder, so the slider works with no import step.
+    if ( ! $slides && false === get_option( 'rodolfo_lp_slide_1_img', false ) && apply_filters( 'rodolfo_lp_default_slides', true ) ) {
+        $base = get_template_directory_uri() . '/assets/img/landing/';
+        foreach ( array( 'vegas-strip' => 'Neon casino strip at night', 'slot-floor' => 'Casino floor with slot machines', 'poker-table' => 'Poker table with chips and cards', 'craps-table' => 'Players around a casino table' ) as $file => $alt ) {
+            $slides[] = array( 'img' => $base . $file . '.webp', 'id' => 0, 'url' => '', 'alt' => $alt );
+        }
     }
     return $slides;
 }
@@ -428,30 +436,86 @@ add_shortcode( 'tiles', 'rodolfo_lp_tiles_shortcode' );
 add_shortcode( 'tile', 'rodolfo_lp_tile_shortcode' );
 
 /**
- * Landing front page: the site's latest posts as a wide card grid, printed by
- * page.php under the page content (outside the article, so prose link styles
- * do not leak into the cards). Returns true when something was printed.
- * Turn it off with add_filter( 'rodolfo_lp_front_posts', '__return_zero' );
+ * Landing front page, laid out like a classic affiliate landing page: under the
+ * slider come two wide link buttons and a centred title, then a single column
+ * of articles grouped under their category headings.
+ *
+ * rodolfo_lp_front_intro() prints the buttons and title; rodolfo_lp_front_posts()
+ * prints the article sections. page.php calls both on the front page only.
+ * Turn the sections off with add_filter( 'rodolfo_lp_front_posts', '__return_zero' );
  * return another number to change how many posts show (default 9).
  */
+function rodolfo_lp_is_front() {
+    return rodolfo_is_landing() && is_front_page() && ( is_page() || ( is_home() && ! is_paged() ) );
+}
+
+function rodolfo_lp_front_intro() {
+    if ( ! rodolfo_lp_is_front() ) {
+        return;
+    }
+    echo '<div class="tk-lp-home tk-lp-home--intro">';
+    rodolfo_lp_header_buttons( 'home' );
+    echo '<h1 class="tk-lp-home-title">' . esc_html( get_bloginfo( 'name' ) ) . '</h1>';
+    $tag = trim( (string) get_bloginfo( 'description' ) );
+    if ( '' !== $tag ) {
+        echo '<p class="tk-lp-home-lead">' . esc_html( $tag ) . '</p>';
+    }
+    echo '</div>';
+}
+
+/** One article row: thumbnail left, title, short excerpt, date. */
+function rodolfo_lp_front_row( $id ) {
+    $url = get_permalink( $id );
+    echo '<article class="tk-lp-row">';
+    if ( has_post_thumbnail( $id ) ) {
+        echo '<a class="tk-lp-row-img" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . get_the_post_thumbnail( $id, 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput -- core markup.
+    }
+    echo '<div class="tk-lp-row-body"><h3><a href="' . esc_url( $url ) . '">' . esc_html( get_the_title( $id ) ) . '</a></h3>';
+    echo '<p>' . esc_html( wp_trim_words( wp_strip_all_tags( get_the_excerpt( $id ) ), 28 ) ) . '</p>';
+    echo '<time datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( get_the_date( '', $id ) ) . '</time></div></article>';
+}
+
 function rodolfo_lp_front_posts() {
-    if ( ! rodolfo_is_landing() || ! is_front_page() || ! is_page() ) {
+    if ( ! rodolfo_lp_is_front() ) {
         return false;
     }
     $count = (int) apply_filters( 'rodolfo_lp_front_posts', 9 );
     if ( $count < 1 ) {
         return false;
     }
-    $q = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => min( 24, $count ), 'ignore_sticky_posts' => true, 'no_found_rows' => true ) );
-    if ( ! $q->have_posts() ) {
+    $count = min( 24, $count );
+    $cats  = get_categories( array( 'orderby' => 'count', 'order' => 'DESC', 'hide_empty' => true, 'number' => 4, 'parent' => 0 ) );
+    $out   = '';
+    $shown = 0;
+    ob_start();
+    if ( count( $cats ) >= 2 ) {
+        $per = max( 1, (int) ceil( $count / count( $cats ) ) );
+        foreach ( $cats as $cat ) {
+            $ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => $per, 'cat' => $cat->term_id, 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
+            if ( ! $ids ) {
+                continue;
+            }
+            echo '<h2 class="tk-lp-home-h2"><a href="' . esc_url( get_category_link( $cat->term_id ) ) . '">' . esc_html( $cat->name ) . '</a></h2>';
+            foreach ( $ids as $id ) {
+                rodolfo_lp_front_row( $id );
+                $shown++;
+            }
+        }
+    }
+    if ( ! $shown ) {
+        $ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => $count, 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
+        if ( $ids ) {
+            echo '<h2 class="tk-lp-home-h2">' . esc_html__( 'Latest posts', 'rodolfo' ) . '</h2>';
+            foreach ( $ids as $id ) {
+                rodolfo_lp_front_row( $id );
+                $shown++;
+            }
+        }
+    }
+    $out = ob_get_clean();
+    if ( ! $shown ) {
         return false;
     }
-    echo '<section class="tk-lp-front-posts" aria-labelledby="tk-lp-latest"><h2 id="tk-lp-latest" class="tk-lp-section-title">' . esc_html__( 'Latest posts', 'rodolfo' ) . '</h2><div class="tk-cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">';
-    while ( $q->have_posts() ) {
-        $q->the_post();
-        get_template_part( 'template-parts/content/content-card', null, array( 'heading' => 'h3' ) );
-    }
-    echo '</div></section>';
-    wp_reset_postdata();
+    echo '<div class="tk-lp-home tk-lp-home--posts">' . $out . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
     return true;
 }

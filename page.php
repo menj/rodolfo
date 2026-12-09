@@ -13,6 +13,9 @@
     } else {
         $lp_empty = false;
     }
+    if ( $lp_front ) {
+        rodolfo_lp_front_intro();
+    }
     if ( have_posts() && ! $lp_empty ) :
         while ( have_posts() ) : the_post();
     ?>
@@ -26,9 +29,9 @@
 
             <div class="p-6 md:p-10 lg:p-12">
                 <header class="mb-8 md:mb-12">
-                    <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight<?php echo $lp_front ? ' tk-lp-sr-only' : ''; ?>">
+                    <<?php echo $lp_front ? 'h2' : 'h1'; ?> class="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight<?php echo $lp_front ? ' tk-lp-sr-only' : ''; ?>">
                         <?php the_title(); ?>
-                    </h1>
+                    </<?php echo $lp_front ? 'h2' : 'h1'; ?>>
                 </header>
 
                 <div class="prose prose-slate dark:prose-invert prose-lg md:prose-xl max-w-none 
