@@ -26,7 +26,7 @@
 
             <div class="p-6 md:p-10 lg:p-12">
                 <header class="mb-8 md:mb-12">
-                    <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight">
+                    <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight<?php echo $lp_front ? ' tk-lp-sr-only' : ''; ?>">
                         <?php the_title(); ?>
                     </h1>
                 </header>
