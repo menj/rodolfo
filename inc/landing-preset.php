@@ -111,6 +111,7 @@ function rodolfo_lpp_run() {
         rodolfo_lpp_fill( 'rodolfo_lp_btn2_label', __( 'Join now', 'rodolfo' ) );
         rodolfo_lpp_fill( 'rodolfo_lp_btn2_url', home_url( '/' ) );
         rodolfo_lpp_menu_setup();
+        rodolfo_lpp_fill( 'rodolfo_ai_enabled', '1' ); // posts without an image get one once a stock key is saved.
     }
     // Slides need featured images, which new posts may only get a little later
     // (see inc/auto-image.php): retry at most once an hour until there are some.

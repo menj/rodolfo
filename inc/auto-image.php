@@ -199,6 +199,25 @@ function rodolfo_ai_on_save( $post_id, $post ) {
 add_action( 'save_post', 'rodolfo_ai_on_save', 20, 2 );
 add_action( 'rodolfo_ai_fill_event', 'rodolfo_ai_fill_post' );
 
+/**
+ * Background backfill: a few posts per run, then again 30 seconds later until
+ * none are left (each post is tried once, so this always ends). Started by
+ * saving Settings -> Auto images with filling switched on.
+ */
+function rodolfo_ai_backfill() {
+    if ( ! rodolfo_ai_enabled() ) {
+        return;
+    }
+    foreach ( rodolfo_ai_missing_ids( 3 ) as $id ) {
+        rodolfo_ai_fill_post( $id );
+    }
+    delete_transient( 'rodolfo_lp_preset_slides_try' ); // let the Landing slider pick the new images up.
+    if ( rodolfo_ai_missing_ids( 1 ) ) {
+        wp_schedule_single_event( time() + 30, 'rodolfo_ai_backfill_event' );
+    }
+}
+add_action( 'rodolfo_ai_backfill_event', 'rodolfo_ai_backfill' );
+
 /** Fallback image at display time (front end only, nothing saved). */
 function rodolfo_ai_fallback_thumbnail( $value, $object_id, $meta_key, $single ) {
     if ( '_thumbnail_id' !== $meta_key || is_admin() || null !== $value ) {
@@ -260,6 +279,9 @@ function rodolfo_ai_handle_post() {
         $notice = 'filled-' . $done;
     } else {
         update_option( 'rodolfo_ai_enabled', isset( $_POST['rodolfo_ai_enabled'] ) ? '1' : '0' );
+        if ( isset( $_POST['rodolfo_ai_enabled'] ) && ! wp_next_scheduled( 'rodolfo_ai_backfill_event' ) ) {
+            wp_schedule_single_event( time() + 5, 'rodolfo_ai_backfill_event' ); // fills existing posts on its own.
+        }
         update_option( 'rodolfo_ai_fallback_id', absint( $_POST['rodolfo_ai_fallback_id'] ?? 0 ) );
         // A blank key field keeps the saved key; "clear" removes it.
         foreach ( array( 'pexels', 'pixabay' ) as $p ) {
