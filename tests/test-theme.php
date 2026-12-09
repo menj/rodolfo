@@ -253,6 +253,7 @@ $internal = array(
 	'rodolfo_unlist_migrated',    // one-shot import of the legacy unlist plugin's IDs
 	'rodolfo_social_',            // prefix of the per-platform loop
 	'rodolfo_lp_c_',              // prefix of the custom-colour loop (checked below)
+	'rodolfo_lp_preset_v1',       // run-once marker of the Landing preset
 	'rodolfo_ai_',                // prefix of the per-provider API key options (own form, not registered)
 );
 $disabled_files = array( 'inc/donate.php', 'inc/click-to-tweet.php', 'inc/login.php' );
