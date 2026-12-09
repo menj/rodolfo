@@ -211,7 +211,6 @@ function rodolfo_ai_backfill() {
     foreach ( rodolfo_ai_missing_ids( 3 ) as $id ) {
         rodolfo_ai_fill_post( $id );
     }
-    delete_transient( 'rodolfo_lp_preset_slides_try' ); // let the Landing slider pick the new images up.
     if ( rodolfo_ai_missing_ids( 1 ) ) {
         wp_schedule_single_event( time() + 30, 'rodolfo_ai_backfill_event' );
     }
