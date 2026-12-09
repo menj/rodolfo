@@ -11,7 +11,9 @@
  *     assets/img/landing/ (imported into the Media Library once);
  *   - a Primary menu of the site's own categories that have posts (most
  *     posts first, never Uncategorized). No categories are created and no
- *     posts are moved or edited.
+ *     posts are moved or edited;
+ *   - posts that only sit in the default category sorted into topic categories
+ *     by title keyword (created on demand), then the menu built from them.
  *
  * It only fills what is still empty: a saved value is never replaced. Edit
  * everything in Theme Options → Landing and Appearance → Menus. Return false
@@ -121,6 +123,59 @@ function rodolfo_lpp_slides_setup() {
     return $i > 1;
 }
 
+/**
+ * Category rules: slug => array( name, title keywords ). Keywords are matched
+ * against the lower-cased, accent-free title; the FIRST rule that matches wins,
+ * so order matters. Filterable.
+ */
+function rodolfo_lpp_cat_rules() {
+    return apply_filters( 'rodolfo_lp_preset_cat_rules', array(
+        'pix'     => array( 'Pix', array( 'pix', 'saque', 'deposito', 'pagamento' ) ),
+        'bonus'   => array( 'Bônus', array( 'bonus', 'cashback', 'promocao', 'rodadas gratis' ) ),
+        'ao-vivo' => array( 'Ao vivo', array( 'ao vivo', 'live' ) ),
+        'jogos'   => array( 'Jogos', array( 'probabilidade', 'matematica', 'calculo', 'premiac', 'jogos', 'slot', 'roleta' ) ),
+    ) );
+}
+
+/**
+ * Sort posts that sit only in the default category into the categories above,
+ * by title keyword. A category is created only when a post matches it. Posts
+ * that already have another category are never touched, and nothing is removed
+ * except the default category on the posts that get a better one.
+ */
+function rodolfo_lpp_categorise() {
+    $default = (int) get_option( 'default_category', 1 );
+    // Give the catch-all category a name that fits the site. Only a stock name
+    // is replaced; a name you chose yourself is left alone.
+    $term = get_term( $default, 'category' );
+    if ( $term && ! is_wp_error( $term ) && in_array( $term->name, array( 'Eclectic', 'Uncategorized' ), true ) ) {
+        wp_update_term( $default, 'category', apply_filters( 'rodolfo_lp_preset_default_cat', array( 'name' => 'Cassino', 'slug' => 'cassino' ) ) );
+    }
+    $ids     = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 500, 'no_found_rows' => true ) );
+    foreach ( $ids as $id ) {
+        $cur = wp_get_post_categories( $id );
+        if ( $cur && array_diff( $cur, array( $default ) ) ) {
+            continue;
+        }
+        $title = strtolower( remove_accents( get_the_title( $id ) ) );
+        foreach ( rodolfo_lpp_cat_rules() as $slug => $rule ) {
+            foreach ( $rule[1] as $word ) {
+                if ( false === strpos( $title, $word ) ) {
+                    continue;
+                }
+                $term = term_exists( $slug, 'category' );
+                if ( ! $term ) {
+                    $term = wp_insert_term( $rule[0], 'category', array( 'slug' => $slug ) );
+                }
+                if ( ! is_wp_error( $term ) ) {
+                    wp_set_post_categories( $id, array( (int) ( is_array( $term ) ? $term['term_id'] : $term ) ) );
+                }
+                continue 3;
+            }
+        }
+    }
+}
+
 function rodolfo_lpp_run() {
     if ( ! function_exists( 'rodolfo_lp_slides' ) || ! apply_filters( 'rodolfo_lp_preset_enabled', true ) ) {
         return;
@@ -136,6 +191,13 @@ function rodolfo_lpp_run() {
         rodolfo_lpp_fill( 'rodolfo_lp_btn2_url', home_url( '/' ) );
         rodolfo_lpp_menu_setup();
         rodolfo_lpp_fill( 'rodolfo_ai_enabled', '1' ); // posts without an image get one once a stock key is saved.
+    }
+    // Categories and menu from the posts' own titles, once. A later run is
+    // needed because the first preset run found only the default category.
+    if ( ! get_option( 'rodolfo_lp_preset_cats' ) ) {
+        update_option( 'rodolfo_lp_preset_cats', time(), false );
+        rodolfo_lpp_categorise();
+        rodolfo_lpp_menu_setup();
     }
     // Banner slider: imported once. Marked first, so a failed import cannot
     // repeat on every page load; slides can still be added in Theme Options.
