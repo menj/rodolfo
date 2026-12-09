@@ -428,38 +428,30 @@ add_shortcode( 'tiles', 'rodolfo_lp_tiles_shortcode' );
 add_shortcode( 'tile', 'rodolfo_lp_tile_shortcode' );
 
 /**
- * Landing front page: show the site's latest posts under the page content.
- *
- * A static front page ("Home") is often empty, which would leave a Landing
- * homepage with a slider and nothing else. This appends a grid of the latest
- * posts, using the normal card. Nothing is stored; turn it off with
- * add_filter( 'rodolfo_lp_front_posts', '__return_zero' ), or change the
- * number of posts by returning another number.
+ * Landing front page: the site's latest posts as a wide card grid, printed by
+ * page.php under the page content (outside the article, so prose link styles
+ * do not leak into the cards). Returns true when something was printed.
+ * Turn it off with add_filter( 'rodolfo_lp_front_posts', '__return_zero' );
+ * return another number to change how many posts show (default 9).
  */
-function rodolfo_lp_front_posts_html( $content ) {
-    static $busy = false;
-    if ( $busy || ! rodolfo_is_landing() || is_admin() || ! is_front_page() || ! is_page() || ! in_the_loop() || ! is_main_query() ) {
-        return $content;
+function rodolfo_lp_front_posts() {
+    if ( ! rodolfo_is_landing() || ! is_front_page() || ! is_page() ) {
+        return false;
     }
     $count = (int) apply_filters( 'rodolfo_lp_front_posts', 9 );
     if ( $count < 1 ) {
-        return $content;
+        return false;
     }
-    $busy  = true;
-    $q     = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => min( 24, $count ), 'ignore_sticky_posts' => true, 'no_found_rows' => true ) );
-    $html  = '';
-    if ( $q->have_posts() ) {
-        ob_start();
-        echo '<section class="tk-lp-front-posts not-prose" aria-label="' . esc_attr__( 'Latest posts', 'rodolfo' ) . '"><div class="tk-cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">';
-        while ( $q->have_posts() ) {
-            $q->the_post();
-            get_template_part( 'template-parts/content/content-card', null, array( 'heading' => 'h3' ) );
-        }
-        echo '</div></section>';
-        $html = ob_get_clean();
+    $q = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => min( 24, $count ), 'ignore_sticky_posts' => true, 'no_found_rows' => true ) );
+    if ( ! $q->have_posts() ) {
+        return false;
     }
+    echo '<section class="tk-lp-front-posts" aria-labelledby="tk-lp-latest"><h2 id="tk-lp-latest" class="tk-lp-section-title">' . esc_html__( 'Latest posts', 'rodolfo' ) . '</h2><div class="tk-cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">';
+    while ( $q->have_posts() ) {
+        $q->the_post();
+        get_template_part( 'template-parts/content/content-card', null, array( 'heading' => 'h3' ) );
+    }
+    echo '</div></section>';
     wp_reset_postdata();
-    $busy = false;
-    return $content . $html;
+    return true;
 }
-add_filter( 'the_content', 'rodolfo_lp_front_posts_html', 20 );

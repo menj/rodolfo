@@ -7,8 +7,8 @@
  *
  *   - layout Landing, scheme Light;
  *   - the two header buttons (translatable "Log in" / "Join now");
- *   - the banner slider, from the featured images of the latest posts, each
- *     slide linking to its post (retried hourly until posts have images);
+ *   - the banner slider, from the iGaming photos shipped in
+ *     assets/img/landing/ (imported into the Media Library once);
  *   - a Primary menu of the site's own categories that have posts (most
  *     posts first, never Uncategorized). No categories are created and no
  *     posts are moved or edited.
@@ -68,31 +68,55 @@ function rodolfo_lpp_menu_setup() {
     set_theme_mod( 'nav_menu_locations', $locations );
 }
 
-/** Slider from the latest posts that have a featured image. Returns true when filled. */
+/** Bundled iGaming banners: file => alt text. */
+function rodolfo_lpp_banners() {
+    return array(
+        'vegas-strip.webp' => 'Neon casino strip at night',
+        'slot-floor.webp'  => 'Casino floor with slot machines',
+        'poker-table.webp' => 'Poker table with chips and cards',
+        'craps-table.webp' => 'Players around a casino table',
+    );
+}
+
+/** Copy a bundled banner into the Media Library; returns array( id, url ) or null. */
+function rodolfo_lpp_import( $file, $alt ) {
+    $src = get_template_directory() . '/assets/img/landing/' . $file;
+    if ( ! is_readable( $src ) ) {
+        return null;
+    }
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    $up = wp_upload_bits( $file, null, (string) file_get_contents( $src ) );
+    if ( ! empty( $up['error'] ) ) {
+        return null;
+    }
+    $id = wp_insert_attachment( array(
+        'post_mime_type' => 'image/webp',
+        'post_title'     => sanitize_text_field( $alt ),
+        'post_status'    => 'inherit',
+    ), $up['file'] );
+    if ( ! $id || is_wp_error( $id ) ) {
+        return null;
+    }
+    wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $up['file'] ) );
+    update_post_meta( $id, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
+    return array( (int) $id, $up['url'] );
+}
+
+/** Slider from the bundled iGaming banners, unless slides already exist. */
 function rodolfo_lpp_slides_setup() {
     if ( rodolfo_lp_slides() ) {
         return true;
     }
-    $ids = get_posts( array(
-        'post_type'      => 'post',
-        'post_status'    => 'publish',
-        'fields'         => 'ids',
-        'posts_per_page' => 4,
-        'no_found_rows'  => true,
-        'meta_query'     => array( array( 'key' => '_thumbnail_id', 'compare' => 'EXISTS' ) ),
-    ) );
     $i = 1;
-    foreach ( $ids as $id ) {
-        $thumb = (int) get_post_thumbnail_id( $id );
-        $url   = $thumb ? wp_get_attachment_image_url( $thumb, 'full' ) : '';
-        if ( ! $url ) {
-            continue;
+    foreach ( rodolfo_lpp_banners() as $file => $alt ) {
+        $img = rodolfo_lpp_import( $file, $alt );
+        if ( $img ) {
+            update_option( "rodolfo_lp_slide_{$i}_id", $img[0] );
+            update_option( "rodolfo_lp_slide_{$i}_img", esc_url_raw( $img[1] ) );
+            update_option( "rodolfo_lp_slide_{$i}_alt", sanitize_text_field( $alt ) );
+            $i++;
         }
-        update_option( "rodolfo_lp_slide_{$i}_id", $thumb );
-        update_option( "rodolfo_lp_slide_{$i}_img", esc_url_raw( $url ) );
-        update_option( "rodolfo_lp_slide_{$i}_url", esc_url_raw( get_permalink( $id ) ) );
-        update_option( "rodolfo_lp_slide_{$i}_alt", sanitize_text_field( get_the_title( $id ) ) );
-        $i++;
     }
     return $i > 1;
 }
@@ -113,13 +137,11 @@ function rodolfo_lpp_run() {
         rodolfo_lpp_menu_setup();
         rodolfo_lpp_fill( 'rodolfo_ai_enabled', '1' ); // posts without an image get one once a stock key is saved.
     }
-    // Slides need featured images, which new posts may only get a little later
-    // (see inc/auto-image.php): retry at most once an hour until there are some.
-    if ( ! get_option( 'rodolfo_lp_preset_slides' ) && ! get_transient( 'rodolfo_lp_preset_slides_try' ) ) {
-        set_transient( 'rodolfo_lp_preset_slides_try', 1, HOUR_IN_SECONDS );
-        if ( rodolfo_lpp_slides_setup() ) {
-            update_option( 'rodolfo_lp_preset_slides', time(), false );
-        }
+    // Banner slider: imported once. Marked first, so a failed import cannot
+    // repeat on every page load; slides can still be added in Theme Options.
+    if ( ! get_option( 'rodolfo_lp_preset_slides' ) ) {
+        update_option( 'rodolfo_lp_preset_slides', time(), false );
+        rodolfo_lpp_slides_setup();
     }
 }
 add_action( 'init', 'rodolfo_lpp_run', 30 );

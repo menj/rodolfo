@@ -3,7 +3,17 @@
 <main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-8 md:pt-12 pb-8 md:pb-12">
     <?php if ( function_exists( 'rodolfo_breadcrumbs' ) ) { rodolfo_breadcrumbs(); } ?>
     <?php
-    if ( have_posts() ) :
+    // Landing front page with an empty "Home" page: skip the empty article and
+    // show the latest posts instead (the slider already sits under the header).
+    $lp_front = function_exists( 'rodolfo_lp_front_posts' ) && function_exists( 'rodolfo_is_landing' ) && rodolfo_is_landing() && is_front_page();
+    if ( $lp_front && have_posts() ) {
+        the_post();
+        $lp_empty = '' === trim( wp_strip_all_tags( get_the_content() ) ) && ! has_post_thumbnail();
+        rewind_posts();
+    } else {
+        $lp_empty = false;
+    }
+    if ( have_posts() && ! $lp_empty ) :
         while ( have_posts() ) : the_post();
     ?>
         <article id="post-<?php the_ID(); ?>" <?php post_class('max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-xl md:rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden'); ?>>
@@ -16,7 +26,7 @@
 
             <div class="p-6 md:p-10 lg:p-12">
                 <header class="mb-8 md:mb-12">
-                    <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight">
+                    <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight<?php echo $lp_front ? ' tk-lp-sr-only' : ''; ?>">
                         <?php the_title(); ?>
                     </h1>
                 </header>
@@ -44,6 +54,9 @@
     <?php
         endwhile;
     endif;
+    if ( $lp_front ) {
+        rodolfo_lp_front_posts();
+    }
     ?>
 </main>
 
