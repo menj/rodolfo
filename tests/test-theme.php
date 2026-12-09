@@ -251,6 +251,7 @@ $internal = array(
 	'rodolfo_nav_excluded_pages', // legacy value read once by the nav migration
 	'rodolfo_enable_bctt',        // gate for the disabled click-to-tweet module
 	'rodolfo_unlist_migrated',    // one-shot import of the legacy unlist plugin's IDs
+	'rodolfo_popular_cache_generation', // cache namespace, not a user setting
 	'rodolfo_social_',            // prefix of the per-platform loop
 	'rodolfo_lp_c_',              // prefix of the custom-colour loop (checked below)
 	'rodolfo_lp_preset_v1',       // run-once markers of the Landing preset
@@ -629,6 +630,20 @@ rd_check( 'AI crawler guidance does not override wildcard robots restrictions', 
 rd_check( 'related queries override base parameters via array_merge', strpos( rd_read( 'inc/related-posts.php' ), 'new WP_Query( array_merge( $base' ) !== false );
 rd_check( 'settings export excludes Turnstile secret', strpos( rd_read( 'inc/options-actions.php' ), "'rodolfo_turnstile_secret' === \$key" ) !== false );
 rd_check( 'view throttle validates IP and uses a salted hash', strpos( rd_read( 'inc/views.php' ), 'FILTER_VALIDATE_IP' ) !== false && strpos( rd_read( 'inc/views.php' ), 'wp_hash(' ) !== false );
+
+// Regression checks for malformed imports and visibility/cache invariants.
+rd_check( 'scalar options reject arrays', ! rodolfo_option_value_valid( 'esc_url_raw', array( 'bad' ) ) );
+rd_check( 'unset options remain importable', rodolfo_option_value_valid( 'sanitize_text_field', false ) );
+rd_check( 'footer options reject malformed nesting', ! rodolfo_option_value_valid( 'rodolfo_sanitize_footer_util', array( 'faq' => array( 'order' => array( 1 ) ) ) ) );
+rd_check( 'valid footer options accepted', rodolfo_option_value_valid( 'rodolfo_sanitize_footer_util', array( 'faq' => array( 'show' => true, 'label' => 'FAQ', 'order' => 10 ) ) ) );
+rd_check( 'navigation order rejects nested arrays', ! rodolfo_option_value_valid( 'rodolfo_sanitize_int_map', array( 1 => array( 2 ) ) ) );
+rd_check( 'unlisting handles post__in precedence', strpos( $ul, "$" . "query->set( 'post__in', $" . "included ? $" . "included : array( 0 ) )" ) !== false );
+rd_check( 'maintenance precedes response endpoints', strpos( rd_read( 'inc/maintenance.php' ), "'rodolfo_maintenance_mode', 0" ) !== false );
+rd_check( 'ranking cache invalidation uses generation rather than SQL deletion', strpos( rd_read( 'inc/views.php' ), 'wp_generate_uuid4()' ) !== false && strpos( rd_read( 'inc/views.php' ), 'DELETE FROM' ) === false );
+
+rd_check( 'auto image cron respects enabled option', strpos( rd_read( 'inc/auto-image.php' ), "'rodolfo_ai_fill_event', 'rodolfo_ai_run_queued'" ) !== false );
+rd_check( 'auto image workers check real thumbnail', strpos( rd_read( 'inc/auto-image.php' ), 'rodolfo_ai_has_real_thumbnail(' ) !== false );
+rd_check( 'auto image excludes protected posts', strpos( rd_read( 'inc/auto-image.php' ), "'has_password'   => false" ) !== false );
 
 echo "\n";
 echo str_repeat( '=', 48 ) . "\n";

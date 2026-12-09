@@ -80,14 +80,15 @@ function rodolfo_comment_guard_check( $commentdata ) {
     }
 
     // Honeypot: humans never see the field; bots fill everything.
-    if ( ! empty( $_POST['rodolfo_hp'] ) ) {
+    if ( isset( $_POST['rodolfo_hp'] ) && ( ! is_string( $_POST['rodolfo_hp'] ) || '' !== $_POST['rodolfo_hp'] ) ) {
         rodolfo_comment_guard_reject();
     }
 
     // Time trap: reject submissions faster than any human types. The
     // timestamp is signed so it cannot simply be rewound by the client.
-    $time = isset( $_POST['rodolfo_hp_time'] ) ? (int) $_POST['rodolfo_hp_time'] : 0;
-    $sig  = isset( $_POST['rodolfo_hp_sig'] ) ? (string) wp_unslash( $_POST['rodolfo_hp_sig'] ) : '';
+    $raw_time = $_POST['rodolfo_hp_time'] ?? '';
+    $time = is_string( $raw_time ) && ctype_digit( $raw_time ) ? (int) $raw_time : 0;
+    $sig  = isset( $_POST['rodolfo_hp_sig'] ) && is_string( $_POST['rodolfo_hp_sig'] ) ? wp_unslash( $_POST['rodolfo_hp_sig'] ) : '';
     $min  = (int) apply_filters( 'rodolfo_comment_guard_min_seconds', 3 );
     if ( 0 === $time || ! hash_equals( wp_hash( $time . '|tk-comment-guard' ), $sig ) || ( time() - $time ) < $min ) {
         rodolfo_comment_guard_reject();
@@ -96,17 +97,19 @@ function rodolfo_comment_guard_check( $commentdata ) {
     // Optional Turnstile layer — only when BOTH keys are configured.
     $secret = trim( (string) get_option( 'rodolfo_turnstile_secret' ) );
     if ( '' !== $secret && '' !== trim( (string) get_option( 'rodolfo_turnstile_site' ) ) ) {
-        $token    = isset( $_POST['cf-turnstile-response'] ) ? (string) wp_unslash( $_POST['cf-turnstile-response'] ) : '';
+        $token    = isset( $_POST['cf-turnstile-response'] ) && is_string( $_POST['cf-turnstile-response'] ) ? wp_unslash( $_POST['cf-turnstile-response'] ) : '';
         $verified = false;
-        if ( '' !== $token ) {
+        if ( '' !== $token && strlen( $token ) <= 2048 ) {
             $response = wp_remote_post( 'https://challenges.cloudflare.com/turnstile/v0/siteverify', array(
                 'timeout' => 8,
+                'redirection' => 0,
+                'limit_response_size' => 16384,
                 'body'    => array(
                     'secret'   => $secret,
                     'response' => $token,
                 ),
             ) );
-            if ( ! is_wp_error( $response ) ) {
+            if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
                 $body     = json_decode( (string) wp_remote_retrieve_body( $response ), true );
                 $verified = is_array( $body ) && ! empty( $body['success'] );
             }

@@ -172,4 +172,5 @@ function rodolfo_maintenance_mode() {
         array( 'response' => $status )
     );
 }
-add_action( 'template_redirect', 'rodolfo_maintenance_mode' );
+// Run before other theme endpoints can emit a public response and exit.
+add_action( 'template_redirect', 'rodolfo_maintenance_mode', 0 );
