@@ -255,6 +255,7 @@ $internal = array(
 	'rodolfo_lp_c_',              // prefix of the custom-colour loop (checked below)
 	'rodolfo_lp_preset_v1',       // run-once markers of the Landing preset
 	'rodolfo_lp_preset_slides',
+	'rodolfo_lp_preset_cats',
 	'rodolfo_ai_',                // prefix of the per-provider API key options (own form, not registered)
 );
 $disabled_files = array( 'inc/donate.php', 'inc/click-to-tweet.php', 'inc/login.php' );
@@ -399,6 +400,8 @@ require $root . '/inc/footnotes.php';
 require $root . '/inc/landing.php';
 if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
 require $root . '/inc/auto-image.php';
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
+require $root . '/inc/landing-preset.php';
 require $root . '/inc/icons.php';
 
 // Accent maths.
@@ -489,6 +492,7 @@ rd_check( 'auto image: first <img> src is found', 'https://x.test/a.jpg' === rod
 rd_check( 'auto image: no <img> gives empty string', '' === rodolfo_ai_first_image_url( '<p>text only</p>' ) );
 rd_check( 'auto image: query drops short words and punctuation', 'Best slot games 2026' === rodolfo_ai_query( 'The <b>Best</b> slot, games: of 2026!' ) || 'Best slot games 2026' === rodolfo_ai_query( 'Best slot, games: of 2026!' ) );
 rd_check( 'auto image: query is capped at 6 words', 6 === count( explode( ' ', rodolfo_ai_query( 'one1 two2 three4 four5 five6 six77 seven8 eight9' ) ) ) );
+rd_check( 'preset: every category rule has a name and keywords', count( array_filter( rodolfo_lpp_cat_rules(), function ( $r ) { return is_string( $r[0] ) && $r[0] && is_array( $r[1] ) && $r[1]; } ) ) === count( rodolfo_lpp_cat_rules() ) );
 rd_check( 'ink: dark text on gold', '#111111' === rodolfo_lp_ink( '#f5b301' ) );
 rd_check( 'ink: white text on navy', '#ffffff' === rodolfo_lp_ink( '#1e3a8a' ) );
 rd_check( 'ink: 3-digit hex', '#111111' === rodolfo_lp_ink( '#ff0' ) );
