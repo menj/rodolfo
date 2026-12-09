@@ -35,7 +35,10 @@ function rodolfo_unlist_types() {
 /** Add or remove one ID in the fast-lookup option. */
 function rodolfo_unlist_set( $post_id, $unlist ) {
     $post_id = (int) $post_id;
-    $ids     = rodolfo_unlisted_ids();
+    if ( $post_id <= 0 || ! in_array( get_post_type( $post_id ), rodolfo_unlist_types(), true ) ) {
+        return;
+    }
+    $ids = rodolfo_unlisted_ids();
     if ( $unlist ) {
         update_post_meta( $post_id, RODOLFO_UNLIST_META, '1' );
         $ids[] = $post_id;
@@ -44,6 +47,13 @@ function rodolfo_unlist_set( $post_id, $unlist ) {
         $ids = array_diff( $ids, array( $post_id ) );
     }
     update_option( RODOLFO_UNLIST_OPTION, array_values( array_unique( array_map( 'absint', $ids ) ) ) );
+    // Cached rankings and freshness must reflect changes in public listings.
+    if ( function_exists( 'rodolfo_popular_flush' ) ) {
+        rodolfo_popular_flush();
+    }
+    if ( function_exists( 'rodolfo_site_updated_flush' ) ) {
+        rodolfo_site_updated_flush();
+    }
 }
 
 /** One-time import of IDs saved by the standalone plugin this feature replaces. */
@@ -90,7 +100,7 @@ add_action( 'post_submitbox_misc_actions', 'rodolfo_unlist_checkbox' );
 
 /** Persist the flag from the editor, Quick Edit or Bulk Edit. */
 function rodolfo_unlist_save( $post_id ) {
-    if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+    if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
         return;
     }
     // Bulk Edit: core has already verified the bulk-posts nonce; re-check it here.
@@ -133,16 +143,23 @@ function rodolfo_unlist_exclude( $query ) {
     if ( empty( $ids ) ) {
         return;
     }
+    // WP_Query gives post__in precedence over post__not_in.
+    $included = (array) $query->get( 'post__in' );
+    if ( $included ) {
+        $included = array_values( array_diff( array_map( 'absint', $included ), $ids ) );
+        $query->set( 'post__in', $included ? $included : array( 0 ) );
+    }
     $existing = (array) $query->get( 'post__not_in' );
-    $query->set( 'post__not_in', array_merge( $existing, $ids ) );
+    $query->set( 'post__not_in', array_values( array_unique( array_merge( $existing, $ids ) ) ) );
 }
 add_action( 'pre_get_posts', 'rodolfo_unlist_exclude' );
 
 /** noindex an unlisted post's own single view. */
 function rodolfo_unlist_robots( $robots ) {
     if ( is_singular() && get_post_meta( get_queried_object_id(), RODOLFO_UNLIST_META, true ) ) {
-        $robots['noindex']  = true;
-        $robots['nofollow'] = false;
+        unset( $robots['index'] );
+        $robots['noindex'] = true;
+        // Do not override a more restrictive nofollow policy from core/plugins.
     }
     return $robots;
 }

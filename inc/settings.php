@@ -499,6 +499,42 @@ function rodolfo_sanitize_id_list( $value ) {
     return array_values( array_unique( array_filter( array_map( 'absint', $value ) ) ) );
 }
 
+/** Structured settings have a different input contract from text settings. */
+function rodolfo_array_option_sanitizers() {
+    return array( 'rodolfo_sanitize_id_list', 'rodolfo_sanitize_nav_locations', 'rodolfo_sanitize_int_map', 'rodolfo_sanitize_footer_util' );
+}
+
+/** Reject malformed options without casting arrays to strings or numbers. */
+function rodolfo_option_value_valid( $sanitize, $value ) {
+    if ( null === $value || false === $value ) {
+        return true; // Unset options are exported as false.
+    }
+    if ( ! in_array( $sanitize, rodolfo_array_option_sanitizers(), true ) ) {
+        return is_scalar( $value );
+    }
+    if ( 'rodolfo_sanitize_id_list' === $sanitize && is_scalar( $value ) ) {
+        return true; // Legacy CSV format.
+    }
+    if ( ! is_array( $value ) ) {
+        return false;
+    }
+    foreach ( $value as $entry ) {
+        if ( 'rodolfo_sanitize_footer_util' === $sanitize ) {
+            if ( ! is_array( $entry ) ) {
+                return false;
+            }
+            foreach ( $entry as $field ) {
+                if ( ! is_scalar( $field ) && null !== $field ) {
+                    return false;
+                }
+            }
+        } elseif ( ! is_scalar( $entry ) && null !== $entry ) {
+            return false;
+        }
+    }
+    return true;
+}
+
 function rodolfo_register_settings() {
     foreach ( rodolfo_option_sanitizers() as $opt => $sanitize ) {
         if ( 'scripts' === $sanitize ) {
@@ -507,17 +543,24 @@ function rodolfo_register_settings() {
                 'sanitize_callback' => function ( $value ) use ( $opt ) {
                     // Only users with unfiltered_html may store raw markup;
                     // for anyone else the previous value is kept unchanged.
-                    if ( current_user_can( 'unfiltered_html' ) ) {
+                    if ( current_user_can( 'unfiltered_html' ) && rodolfo_option_value_valid( 'scripts', $value ) ) {
                         return (string) $value;
                     }
                     return (string) get_option( $opt, '' );
                 },
             ) );
         } else {
-            $array_sanitizers = array( 'rodolfo_sanitize_id_list', 'rodolfo_sanitize_nav_locations', 'rodolfo_sanitize_int_map', 'rodolfo_sanitize_footer_util' );
             register_setting( 'rodolfo_options_group', $opt, array(
-                'type'              => in_array( $sanitize, $array_sanitizers, true ) ? 'array' : 'string',
-                'sanitize_callback' => $sanitize,
+                'type'              => in_array( $sanitize, rodolfo_array_option_sanitizers(), true ) ? 'array' : 'string',
+                'sanitize_callback' => function ( $value ) use ( $opt, $sanitize ) {
+                    if ( ! rodolfo_option_value_valid( $sanitize, $value ) ) {
+                        add_settings_error( $opt, 'rodolfo_invalid_value', __( 'An invalid setting was ignored.', 'rodolfo' ) );
+                        return get_option( $opt );
+                    }
+                    // Normalize unset scalar options to a string before core
+                    // sanitizers such as esc_url_raw and sanitize_hex_color.
+                    return call_user_func( $sanitize, $value ?? '' );
+                },
             ) );
         }
     }

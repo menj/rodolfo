@@ -100,9 +100,9 @@ function rodolfo_import_settings() {
         exit;
     }
     $raw = file_get_contents( $tmp );
-    $data = is_string( $raw ) ? json_decode( $raw, true ) : null;
+    $data = is_string( $raw ) ? json_decode( $raw, true, 32 ) : null;
 
-    if ( ! is_array( $data ) ) {
+    if ( ! is_array( $data ) || JSON_ERROR_NONE !== json_last_error() || ! preg_match( '/^\s*\{/', $raw ) ) {
         wp_safe_redirect( add_query_arg( 'rodolfo_notice', 'import_invalid', $redirect ) );
         exit;
     }
@@ -110,7 +110,15 @@ function rodolfo_import_settings() {
     // Imported values are sanitised per key with the same callbacks used by
     // register_setting() — a crafted JSON file must not bypass sanitisation.
     $can_scripts = current_user_can( 'unfiltered_html' );
-    foreach ( rodolfo_option_sanitizers() as $key => $sanitize ) {
+    $sanitizers = rodolfo_option_sanitizers();
+    // Validate the entire import before making any changes.
+    foreach ( $sanitizers as $key => $sanitize ) {
+        if ( array_key_exists( $key, $data ) && ! rodolfo_option_value_valid( $sanitize, $data[ $key ] ) ) {
+            wp_safe_redirect( add_query_arg( 'rodolfo_notice', 'import_invalid', $redirect ) );
+            exit;
+        }
+    }
+    foreach ( $sanitizers as $key => $sanitize ) {
         if ( ! array_key_exists( $key, $data ) ) {
             continue;
         }
@@ -122,7 +130,8 @@ function rodolfo_import_settings() {
             }
             continue;
         }
-        update_option( $key, call_user_func( $sanitize, $data[ $key ] ) );
+        // admin_init registered the sanitizer; update_option invokes it.
+        update_option( $key, $data[ $key ] );
     }
 
     wp_safe_redirect( add_query_arg( 'rodolfo_notice', 'import_ok', $redirect ) );

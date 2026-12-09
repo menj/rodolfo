@@ -154,6 +154,24 @@ function rodolfo_views_text( $post = null ) {
  * @param int    $exclude_id Post ID to skip (e.g. the current post).
  * @return WP_Post[]
  */
+function rodolfo_popular_cache_generation() {
+    return (string) get_option( 'rodolfo_popular_cache_generation', '0' );
+}
+
+/** Keep cached rankings independent of stale transient generations. */
+function rodolfo_popular_cache_key( $type, $scope, $count, $exclude_id ) {
+    return 'rodolfo_' . $type . '_' . md5( rodolfo_popular_cache_generation() . '|' . $scope . '|' . $count . '|' . $exclude_id );
+}
+
+/** Exclude posts whose links should not appear in public rankings. */
+function rodolfo_popular_excluded_ids( $exclude_id ) {
+    $ids = function_exists( 'rodolfo_unlisted_ids' ) ? rodolfo_unlisted_ids() : array();
+    if ( $exclude_id ) {
+        $ids[] = absint( $exclude_id );
+    }
+    return array_values( array_unique( $ids ) );
+}
+
 function rodolfo_popular_posts( $count = 5, $scope = 'all', $exclude_id = 0, $window = 0 ) {
     $count  = max( 1, (int) $count );
     $scope  = in_array( $scope, array( 'week', 'month', 'all' ), true ) ? $scope : 'all';
@@ -163,9 +181,9 @@ function rodolfo_popular_posts( $count = 5, $scope = 'all', $exclude_id = 0, $wi
     // distinct from $scope, which restricts how recently posts were
     // PUBLISHED. The two compose: scope narrows candidates, window ranks.
     if ( $window > 0 ) {
-        return rodolfo_trending_posts( $count, $window, $exclude_id );
+        return rodolfo_trending_posts( $count, $window, $exclude_id, $scope );
     }
-    $cache  = 'rodolfo_popular_' . $scope . '_' . $count . '_' . (int) $exclude_id;
+    $cache  = rodolfo_popular_cache_key( 'popular', $scope, $count, (int) $exclude_id );
     $cached = get_transient( $cache );
     if ( false !== $cached ) {
         return $cached;
@@ -175,6 +193,8 @@ function rodolfo_popular_posts( $count = 5, $scope = 'all', $exclude_id = 0, $wi
         'post_type'      => 'post',
         'post_status'    => 'publish',
         'posts_per_page' => $count,
+        'has_password'   => false,
+        'post__not_in'   => rodolfo_popular_excluded_ids( $exclude_id ),
         'meta_key'       => RODOLFO_VIEWS_META,
         'orderby'        => 'meta_value_num',
         'order'          => 'DESC',
@@ -190,10 +210,6 @@ function rodolfo_popular_posts( $count = 5, $scope = 'all', $exclude_id = 0, $wi
     } elseif ( 'month' === $scope ) {
         $args['date_query'] = array( array( 'after' => '1 month ago' ) );
     }
-    if ( $exclude_id ) {
-        $args['post__not_in'] = array( (int) $exclude_id );
-    }
-
     $posts = get_posts( $args );
     set_transient( $cache, $posts, HOUR_IN_SECONDS );
     return $posts;
@@ -211,26 +227,34 @@ function rodolfo_popular_posts( $count = 5, $scope = 'all', $exclude_id = 0, $wi
  * @param int $exclude_id Post ID to skip.
  * @return WP_Post[]
  */
-function rodolfo_trending_posts( $count = 5, $window = 1, $exclude_id = 0 ) {
+function rodolfo_trending_posts( $count = 5, $window = 1, $exclude_id = 0, $scope = 'all' ) {
     $count  = max( 1, (int) $count );
     $window = max( 1, min( 7, (int) $window ) );
-    $cache  = 'rodolfo_trending_' . $window . '_' . $count . '_' . (int) $exclude_id;
+    $scope  = in_array( $scope, array( 'week', 'month', 'all' ), true ) ? $scope : 'all';
+    $cache  = rodolfo_popular_cache_key( 'trending', $window . '|' . $scope, $count, (int) $exclude_id );
     $cached = get_transient( $cache );
     if ( false !== $cached ) {
         return $cached;
     }
 
-    $candidates = get_posts( array(
+    $args = array(
         'post_type'      => 'post',
         'post_status'    => 'publish',
+        'has_password'   => false,
         'posts_per_page' => 200,
         'fields'         => 'ids',
         'meta_query'     => array( array(
             'key'     => RODOLFO_VIEWS_DAILY_META,
             'compare' => 'EXISTS',
         ) ),
-        'post__not_in'   => $exclude_id ? array( (int) $exclude_id ) : array(),
-    ) );
+        'post__not_in'   => rodolfo_popular_excluded_ids( $exclude_id ),
+    );
+    if ( 'week' === $scope ) {
+        $args['date_query'] = array( array( 'after' => '1 week ago' ) );
+    } elseif ( 'month' === $scope ) {
+        $args['date_query'] = array( array( 'after' => '1 month ago' ) );
+    }
+    $candidates = get_posts( $args );
 
     $scored = array();
     foreach ( $candidates as $id ) {
@@ -249,9 +273,16 @@ function rodolfo_trending_posts( $count = 5, $window = 1, $exclude_id = 0 ) {
 
 /** Flush the popular-posts cache when a post is saved or deleted. */
 function rodolfo_popular_flush() {
-    global $wpdb;
-    // Cheap: transient names all share a prefix.
-    $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_rodolfo_popular_%' OR option_name LIKE '_transient_timeout_rodolfo_popular_%' OR option_name LIKE '_transient_rodolfo_trending_%' OR option_name LIKE '_transient_timeout_rodolfo_trending_%'" );
+    // Works with both database transients and persistent object caches.
+    // Old generations expire naturally instead of bypassing the cache API.
+    update_option( 'rodolfo_popular_cache_generation', wp_generate_uuid4(), false );
 }
 add_action( 'save_post_post', 'rodolfo_popular_flush' );
 add_action( 'deleted_post', 'rodolfo_popular_flush' );
+
+function rodolfo_popular_status_changed( $new_status, $old_status, $post ) {
+    if ( 'post' === $post->post_type && $new_status !== $old_status ) {
+        rodolfo_popular_flush();
+    }
+}
+add_action( 'transition_post_status', 'rodolfo_popular_status_changed', 10, 3 );
