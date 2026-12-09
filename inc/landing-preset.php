@@ -145,6 +145,12 @@ function rodolfo_lpp_cat_rules() {
  */
 function rodolfo_lpp_categorise() {
     $default = (int) get_option( 'default_category', 1 );
+    // Give the catch-all category a name that fits the site. Only a stock name
+    // is replaced; a name you chose yourself is left alone.
+    $term = get_term( $default, 'category' );
+    if ( $term && ! is_wp_error( $term ) && in_array( $term->name, array( 'Eclectic', 'Uncategorized' ), true ) ) {
+        wp_update_term( $default, 'category', apply_filters( 'rodolfo_lp_preset_default_cat', array( 'name' => 'Cassino online', 'slug' => 'cassino-online' ) ) );
+    }
     $ids     = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 500, 'no_found_rows' => true ) );
     foreach ( $ids as $id ) {
         $cur = wp_get_post_categories( $id );
