@@ -439,6 +439,21 @@ html[data-lp-tone="light"] .tk-lp-rg-link { color: #fca5a5; }
 .tk-lp-row-body time { color: var(--tk-lp-muted); font-size: .8rem; }
 @media (max-width: 639px) { .tk-lp-row { flex-direction: column; } .tk-lp-row-img { flex-basis: auto; width: 100%; } }
 
+/* ---- Landing skin: sans-serif headings, CTA comment button --------------------- */
+html[data-skin="landing"] .font-display { font-family: inherit; letter-spacing: -.01em; }
+html[data-skin="landing"] #commentform input[type="submit"],
+html[data-skin="landing"] #commentform button[type="submit"] {
+    background: var(--tk-lp-cta);
+    color: var(--tk-lp-cta-ink);
+    border: 0;
+    border-radius: 6px;
+    font-weight: 700;
+}
+html[data-skin="landing"] #commentform input[type="submit"]:hover,
+html[data-skin="landing"] #commentform button[type="submit"]:hover { background: var(--tk-lp-cta-hi); }
+html[data-lp-tone="light"] #commentform input[type="submit"],
+html[data-lp-tone="light"] #commentform button[type="submit"] { color: #fff; }
+
 /* ---- Motion ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
     .tk-lp-btn, .tk-lp-tile, .tk-lp-tile img, .tk-lp-tile-cta, .tk-hero-dot { transition: none; }

@@ -112,7 +112,7 @@ function rodolfo_render_related_posts() {
     ?>
     <section class="max-w-4xl mx-auto mt-12 md:mt-16" aria-label="<?php esc_attr_e( 'Related articles', 'rodolfo' ); ?>">
         <h2 class="text-2xl font-bold font-display text-slate-900 dark:text-white mb-8"><?php esc_html_e( 'Related articles', 'rodolfo' ); ?></h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div class="tk-rel-grid grid grid-cols-1 sm:grid-cols-3 gap-8">
             <?php foreach ( $related as $rel ) :
                 $cats  = get_the_category( $rel->ID );
                 $accent = ! empty( $cats ) ? rodolfo_category_color( $cats[0]->term_id ) : '';
