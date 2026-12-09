@@ -82,6 +82,7 @@ foreach ( array(
     'endmark',        // end-of-article symbol after the last paragraph
     'footnotes',      // ((note)) footnotes with linked list under the article
     'landing',        // switchable iGaming landing layout, CTA buttons, slider, tiles
+    'auto-image',     // automatic featured images: first content image, stock photo, fallback
     'content-hygiene',// image alt/size, nofollow toggle, comment link rel, meta boxes
 ) as $rodolfo_module ) {
     // A disabled optional module is never even required; templates guard every
