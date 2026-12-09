@@ -137,12 +137,11 @@ function rodolfo_lpp_run() {
         rodolfo_lpp_menu_setup();
         rodolfo_lpp_fill( 'rodolfo_ai_enabled', '1' ); // posts without an image get one once a stock key is saved.
     }
-    // Banner slider: imported once; retried hourly only if the import failed.
-    if ( ! get_option( 'rodolfo_lp_preset_slides' ) && ! get_transient( 'rodolfo_lp_preset_slides_try' ) ) {
-        set_transient( 'rodolfo_lp_preset_slides_try', 1, HOUR_IN_SECONDS );
-        if ( rodolfo_lpp_slides_setup() ) {
-            update_option( 'rodolfo_lp_preset_slides', time(), false );
-        }
+    // Banner slider: imported once. Marked first, so a failed import cannot
+    // repeat on every page load; slides can still be added in Theme Options.
+    if ( ! get_option( 'rodolfo_lp_preset_slides' ) ) {
+        update_option( 'rodolfo_lp_preset_slides', time(), false );
+        rodolfo_lpp_slides_setup();
     }
 }
 add_action( 'init', 'rodolfo_lpp_run', 30 );

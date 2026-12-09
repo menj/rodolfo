@@ -401,10 +401,20 @@ html[data-lp-tone="light"] .tk-lp-panel--muted { background: color-mix(in srgb, 
 html[data-lp-tone="light"] .tk-lp-panel--gold .tk-lp-panel-title { color: var(--tk-lp-cta); }
 html[data-lp-tone="light"] #site-footer { background: #1f2937; border-top-color: #111827; color: #cbd5e1; }
 html[data-lp-tone="light"] #site-footer a { color: #e2e8f0; }
+html[data-lp-tone="light"] #site-footer .text-slate-900,
+html[data-lp-tone="light"] #site-footer .text-2xl { color: #fff; }
 html[data-lp-tone="light"] #site-footer a:hover { color: #fff; }
 html[data-lp-tone="light"] .tk-lp-rg { border-top-color: #374151; }
 html[data-lp-tone="light"] .tk-lp-rg-age { color: #fff; }
 html[data-lp-tone="light"] .tk-lp-rg-link { color: #fca5a5; }
+
+/* ---- Landing front page: latest posts ----------------------------------- */
+.tk-lp-front-posts { margin-top: 2rem; }
+.tk-lp-section-title { margin: 0 0 1.25rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; color: var(--tk-lp-text); }
+html[data-skin="landing"] .tk-lp-front-posts .tk-card { background: var(--tk-lp-surface); border-color: var(--tk-lp-line); }
+html[data-skin="landing"] .tk-lp-front-posts .tk-card h3 { color: var(--tk-lp-text); }
+html[data-skin="landing"] .tk-lp-front-posts .tk-card a { text-decoration: none; }
+html[data-skin="landing"] .tk-lp-front-posts .tk-card:hover h3 { color: var(--tk-lp-cta); }
 
 /* ---- Motion ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
