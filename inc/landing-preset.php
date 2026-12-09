@@ -130,10 +130,10 @@ function rodolfo_lpp_slides_setup() {
  */
 function rodolfo_lpp_cat_rules() {
     return apply_filters( 'rodolfo_lp_preset_cat_rules', array(
-        'pix-e-pagamentos'       => array( 'Pix e pagamentos', array( 'pix', 'saque', 'deposito', 'pagamento' ) ),
-        'bonus-e-cashback'       => array( 'Bônus e cashback', array( 'bonus', 'cashback', 'promocao', 'rodadas gratis' ) ),
-        'cassino-ao-vivo'        => array( 'Cassino ao vivo', array( 'ao vivo', 'live' ) ),
-        'probabilidades-e-jogos' => array( 'Probabilidades e jogos', array( 'probabilidade', 'matematica', 'calculo', 'premiac', 'jogos', 'slot', 'roleta' ) ),
+        'pix'     => array( 'Pix', array( 'pix', 'saque', 'deposito', 'pagamento' ) ),
+        'bonus'   => array( 'Bônus', array( 'bonus', 'cashback', 'promocao', 'rodadas gratis' ) ),
+        'ao-vivo' => array( 'Ao vivo', array( 'ao vivo', 'live' ) ),
+        'jogos'   => array( 'Jogos', array( 'probabilidade', 'matematica', 'calculo', 'premiac', 'jogos', 'slot', 'roleta' ) ),
     ) );
 }
 
@@ -149,7 +149,7 @@ function rodolfo_lpp_categorise() {
     // is replaced; a name you chose yourself is left alone.
     $term = get_term( $default, 'category' );
     if ( $term && ! is_wp_error( $term ) && in_array( $term->name, array( 'Eclectic', 'Uncategorized' ), true ) ) {
-        wp_update_term( $default, 'category', apply_filters( 'rodolfo_lp_preset_default_cat', array( 'name' => 'Cassino online', 'slug' => 'cassino-online' ) ) );
+        wp_update_term( $default, 'category', apply_filters( 'rodolfo_lp_preset_default_cat', array( 'name' => 'Cassino', 'slug' => 'cassino' ) ) );
     }
     $ids     = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => 500, 'no_found_rows' => true ) );
     foreach ( $ids as $id ) {
