@@ -2,19 +2,20 @@
 
 Rodolfo is a modern, developer-friendly WordPress theme designed for high performance, rapid iteration, and clean typography. It utilises modern utility-first CSS and native browser APIs to deliver a premium user experience without bloated dependencies.
 
-**Version:** 2.10.0
+**Version:** 4.0.0 (plus the Unreleased changes in `changelog.md`)
 **Author:** [MENJ](https://github.com/menj)
 **Inspired by:** [Rodolfo Berrios' personal blog](https://rodolfoberrios.com/) — an aesthetic reference, not a technical one (that site runs VuePress, not WordPress). The homage is visual: the "blogging since YEAR" footer line, the minimal nav, and the tag-driven structure.
 
 ## Tech stack & architecture
 
-- **Core CSS layer** (`rodolfo-theme`): the theme's compiled utility/design-token stylesheet. Source `assets/css/input.css` (`@import` + an `@theme` token block); compiled to `assets/css/theme.min.css` via CLI. No config file — CSS-first. Built on Tailwind CSS v4 under the hood (see Development setup for the literal build commands). See below.
-- **UI layer** (`rodolfo-ui`, `assets/lib/ui.*`): the bundled grid/components/utilities + JS (modals, dropdowns, collapse, carousel, tabs, tooltips; Popper included). Vendored locally (MIT; Bootstrap 5.3.8 under the hood). `ui.min.css` enqueues FIRST and is a dependency of the core sheet, so the core Preflight reset wins reset collisions; `ui.bundle.min.js` loads in the footer. ⚠️ The two layers share overlapping resets and utility class names — they are not namespaced; scope UI-layer classes to markup you build against it.
-- **Icons**: [Lucide](https://lucide.dev/) artwork (ISC licence) inlined as SVG server-side via `rodolfo_icon()` in `functions.php` — no CDN request, no icon flash, works without JS.
-- **Typography**: **Inter is bundled** (`assets/fonts/`, OFL) for body text; a **display serif** stack (`--font-display`, applied via `.font-display`) sets hero and post titles for an editorial voice. `inc/fonts.php` emits Inter's `@font-face` + preload with no remote request.
-- **Brand accent**: an owned cobalt-indigo (`#3d54d6`), NOT Tailwind's default blue. `input.css` remaps the `blue-*` colour ramp to the brand so existing utilities recolour on recompile; `style.css` mirrors the same overrides at runtime so it shows without one. Per-category accents (`inc/category-color.php`) layer on top.
-- **Asset suffix**: `RODOLFO_ASSET_SUFFIX` serves un-minified sources under `SCRIPT_DEBUG`, `.min` twins otherwise. Every source asset ships with a `.min` counterpart (`main.js` → `main.min.js`); regenerate the twin after editing a source or nothing changes live.
-- **Feature modules**: `functions.php` requires self-contained modules from `inc/` (SEO, social card, favicon, category colour, TOC, related posts, search palette, tags, click-to-tweet, unlist, AEO blocks, llms.txt, breadcrumbs, login, reading-progress, donate, fonts, setup, views, privacy-embeds, comment-guard) — see §7.
+- **Core CSS** (`assets/css/theme.min.css`): the theme's compiled utility/design-token stylesheet, built with Tailwind CSS v4 and shipped pre-compiled. The source and build toolchain are not part of the 4.0.0 theme (see Development setup). There is no UI library.
+- **Feature CSS/JS**: every feature that needs its own styles or scripts ships them as separate files in `assets/css/` and `assets/js/` (for example `landing.css`, `slider.js`, `landing-admin.js`), enqueued only where needed. No inline `<script>` or `<style>` blocks are printed, apart from the pre-paint dark-mode boot script in `header.php` and CSS custom-property declarations.
+- **Icons**: two inline-SVG sets, rendered server-side by `inc/icons.php` with no CDN request: [Lucide](https://lucide.dev/) line icons (ISC) via `rodolfo_icon()`, and 45 single-colour brand marks in `assets/icons/social/` (Minimalist Social & Platform Icons Pack, GPL; LinkedIn and Scribd are Font Awesome Free, CC BY 4.0) via `rodolfo_social_icon()`. Both take `currentColor`.
+- **Typography**: the native system font stack by default (zero bytes, zero requests). `inc/fonts.php` can serve optional self-hosted WOFF2 subsets from `assets/fonts/` when enabled under Theme Options → Performance.
+- **Brand accent**: an owned cobalt-indigo (`#3d54d6`), NOT Tailwind's default blue, overridable from Customizer → Colors (`inc/accent.php`). Per-category accents (`inc/category-color.php`) layer on top.
+- **Asset suffix**: `RODOLFO_ASSET_SUFFIX` (default `.min`) picks the file every enqueue loads. The 4.0.0 assets ship as `.min` files only; files added since (landing, slider, landing-admin, reading, preferred-source) ship a readable source next to the `.min` twin. Regenerate the twin after editing a source, or nothing changes live.
+- **Feature modules**: `functions.php` requires self-contained modules from `inc/`, in the order listed there. Modules in `RODOLFO_OPTIONAL_MODULES` can be switched off under Theme Options → Features (a disabled module is never loaded) — see §7.
+- **Layouts**: the Standard editorial blog, or the switchable **Landing** layout (`inc/landing.php`, Theme Options → Landing): a dark skin with colour schemes, header call-to-action buttons, a hero slider and content shortcodes. See §9.
 - **Dark mode**: Tailwind `class` strategy, **opt-in**. Light is the default everywhere; the inline `<head>` script adds `.dark` only when `localStorage.theme === 'dark'`, so the OS `prefers-color-scheme` setting is deliberately not consulted (see 3.3.0). The script runs before paint to prevent FOUC.
 
 ## Key developer features
@@ -32,22 +33,22 @@ The theme extends the category taxonomy with a custom `category_icon` term meta 
 ### 2. Customizer API — background media
 
 - Registered via `customize_register` hook.
-- Setting: `rodolfo_background_video` — accepts an `.mp4` URL.
-- Falls back to the static `assets/theme-bg.jpg` when no video is set.
-- Rendered in `header.php` via native `<video autoplay loop muted playsinline>`.
+- Setting: `rodolfo_background_video` — accepts an `.mp4` URL (sanitised with `esc_url_raw`).
+- Rendered in `header.php` via native `<video autoplay loop muted playsinline>`, hidden under `prefers-reduced-motion`. With no video set, no background media loads.
 
 ### 3. Theme Options page
 
-A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in eight tabs (ordered by setup flow):
+A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in nine tabs (ordered by setup flow):
 
 - **General**: copyright line; Sitemap URL override; Site setup (present/missing/empty scaffolding table); maintenance mode (503 Maintenance / 200 Coming soon) with an optional custom headline and message
 - **Navigation**: per-Page placement (header menu / footer row / hidden) and order; built-in footer links (FAQ, Terms of Use, Privacy Policy, Sitemap, RSS) with show/rename/reorder. Shows a warning callout when an assigned WordPress menu is overriding these settings
-- **Content**: post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar (enable, height 2–20px, top/bottom); numbered keyboard nav; footer date stamp (last-post or updated); reading-time estimate; post-series navigation; full-content RSS; social-card style (light default / dark); optional widget sidebar with scope; Donate button (PayPal email or custom URL, currency, label, and automatic placement after posts/pages)
-- **Social Links**: GitHub, Twitter, LinkedIn and eleven other platform URLs, plus an email address (rendered as inline SVG icons in the footer). Entries are `array( label, placeholder, type )`; `type` defaults to `url`, and `email` stores a bare address that `rodolfo_social_href()` renders as a `mailto:` link.
-- **Performance**: disable emojis, oEmbeds, jQuery Migrate
+- **Content**: post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
+- **Landing**: site layout (Standard / Landing); colour scheme as preview cards (Midnight, Emerald, Crimson, Royal, Custom) with seven WordPress colour pickers for the Custom scheme; button colour; two header buttons and the `rel="sponsored"` switch; slider scope, autoplay interval and four slides, each with a Media Library picker; the 18+ responsible-gaming notice. Admin assets: `assets/css/landing-admin.css` and `assets/js/landing-admin.js`, loaded on this screen only.
+- **Social Links**: an icon style (outlined circles, rounded squares, filled circles, icons only) and 46 profile fields — 45 platforms plus email — grouped into Social networks, Messaging & community, Video/music & streaming, Creative & code, Writing & publishing, and Research & authority records. Each field shows its icon, which fills with the accent once a value is set. Entries are `array( label, placeholder, type )` from `rodolfo_social_groups()`; `type` defaults to `url`, and `email` stores a bare address that `rodolfo_social_href()` renders as a `mailto:` link.
+- **Performance**: disable emojis, oEmbeds, jQuery Migrate; inline CSS; WOFF2 fonts; block-library and global-styles dequeue
+- **Features**: per-module off switches for every slug in `RODOLFO_OPTIONAL_MODULES`
 - **Custom Scripts**: header/body/footer script injection — requires the `unfiltered_html` capability
-- **System Info**: theme-scoped diagnostics — Environment, Feature health (GD for social cards, permalinks for virtual routes, SEO-plugin standdown, docs Markdown tier), Active settings (including a menu overriding the Navigation tab), and Utility pages — with a JSON download. Links to Tools → Site Health for general environment checks rather than duplicating them
-- **Documentation**: the theme's `docs/*.md` rendered as HTML, with a sub-nav (Overview / Upgrading / Changelog / Reference)
+- **System Info**: theme-scoped diagnostics — Environment, Feature health, Active settings, Recommendations and Utility pages — with a JSON download. Links to Tools → Site Health for general environment checks rather than duplicating them
 
 Tabs are data-driven: the `$tabs` array drives both the pill nav and the `data-panel` wrappers, and the switcher JS matches them generically, so adding a tab needs no JS changes.
 
@@ -55,9 +56,9 @@ Tabs are data-driven: the `$tabs` array drives both the pill nav and the `data-p
 
 **Navigation precedence.** An assigned WordPress menu in the `primary` or `secondary` location always overrides the per-Page settings above — `rodolfo_primary_nav_links()` only falls back to the Page-driven list when no menu is assigned. The Navigation tab surfaces this explicitly rather than failing silently.
 
-The page uses a modern-minimalist design: a gradient hero header displaying the current theme version (read live from `wp_get_theme()`), pill tabs, rounded panel cards, and a gradient primary button. Styles are inline-enqueued via `rodolfo_admin_enqueue()` and load only on this screen.
+The page uses a modern-minimalist design: a gradient hero header displaying the current theme version (read live from `wp_get_theme()`), pill tabs, rounded panel cards, and a gradient primary button. Styles live in `assets/css/admin.min.css` and the tab switcher in `assets/js/admin.min.js`; both load only on this screen.
 
-Settings registered via `register_setting()` under the `rodolfo_options_group` group, each with a `sanitize_callback`. The option-key→sanitizer map (`rodolfo_option_sanitizers()`) is the single source of truth shared by settings registration, export, import, and reset. Export/Import as JSON and a Reset button are built in.
+Settings registered via `register_setting()` under the `rodolfo_options_group` group, each with a `sanitize_callback`. The option-key→sanitizer map (`rodolfo_option_sanitizers()`) is the single source of truth shared by settings registration, export, import, and reset; per-platform social and per-module disable entries are generated from their lists. Export/Import as JSON and a Reset button are built in. Exports never include the Turnstile secret, and leave out the script fields for users without `unfiltered_html`; imports are capped at 1 MB.
 
 ### 4. Dynamic footer
 
@@ -65,7 +66,8 @@ The footer is composed of a brand block (custom logo or the site's initial in a 
 
 - **© line**: current year plus the footer text override, or the auto-generated "Site Name blogging since YEAR" — the start year is derived from the oldest published post via `get_posts()`, falling back to `wp_date('Y')`.
 - **Legal row**: dot-separated Privacy · Terms · Accessibility · Sitemap · RSS. Privacy resolves via `rodolfo_privacy_page()` — Settings → Privacy first, then a page at `/privacy-policy` or `/privacy` — so it no longer disappears when Settings → Privacy is unset. Terms and Accessibility are ordinary Pages (their old URL options were removed in 2.1.0) — Terms resolves via the `terms` or `terms-of-use` slug, and both can be placed via Theme Options → Navigation; Sitemap uses the Theme Options override or falls back to core's `get_sitemap_url('index')` (`/wp-sitemap.xml`).
-- **Social icons** in circular borders, rendered only for configured URLs.
+- **Social icons**: brand marks from `assets/icons/social/` in the style chosen under Social Links, rendered only for configured profiles, in group order. Profile links open in a new tab with `rel="me noopener noreferrer"` (`rel="me"` lets Mastodon and similar services verify the link); email opens the mail client.
+- **18+ notice**: in the Landing layout, `rodolfo_lp_rg_notice()` prints the responsible-gaming line at the foot of the footer.
 
 ### 5. Reading time
 
@@ -82,18 +84,17 @@ Both buttons on single post pages are fully implemented in `main.js`:
 
 Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the binding rules.
 
-- **`meta-tags.php`** — meta description, Open Graph, Twitter Card on `wp_head` @ 5. `rodolfo_seo_plugin_active()` detects Yoast / Rank Math / AIOSEO / SEOPress / The SEO Framework and self-disables (filterable via `rodolfo_seo_plugin_active`).
-- **`schema.php`** — JSON-LD: `Article` (posts), `WebSite`+`Organization`+`SearchAction` (front page), `BreadcrumbList` (singular). Same SEO-plugin guard.
-- **`social-card.php`** — GD-rendered 1200×630 title card at `?rodolfo_card=<id>`, used as the OG image when a post has no featured image. Uses `assets/fonts/Inter-Bold.ttf` if present, else the GD bitmap font; returns '' (falls back to the site icon) when GD is missing. Cards tint toward their category colour and carry the site logo.
+- **`meta-tags.php`** — canonical, meta description, Open Graph, Twitter Card on `wp_head` @ 5; noindex for thin views through the `wp_robots` filter. Draft, password-protected and coming-soon views get no description, share image or tags at all (metadata can be cached apart from the password form). `rodolfo_seo_plugin_active()` detects Yoast / Rank Math / AIOSEO / SEOPress / The SEO Framework and self-disables (filterable via `rodolfo_seo_plugin_active`).
+- **`schema.php`** — one JSON-LD `@graph` per page (WebSite, Organization or Person, WebPage subtypes, breadcrumbs, articles, content blocks). Skipped on 404s and on draft or password-protected views; encoded with the full `JSON_HEX_*` set so content cannot close the script tag. A page is never typed `FAQPage` from its slug alone — FAQPage comes only from rendered `[faq]` items. Same SEO-plugin guard.
+- **`social-card.php`** — GD-rendered 1200×630 title card at `?rodolfo_card=<id>`, used as the OG image when a post has no featured image. Returns '' (falls back to the site icon) when GD or its font is missing. Cards tint toward their category colour and carry the site logo. Remote avatars are fetched with `wp_safe_remote_get()`, one redirect and a 512 KB cap, and checked with `getimagesizefromstring()`; draft and password-protected posts get no card.
 - **`favicon.php`** — links the bundled `assets/icons/site-icon.*` mark; short-circuits on `has_site_icon()`.
 - **`category-color.php`** — per-category accent. `rodolfo_category_color()` returns the validated `category_color` term meta or an auto colour from `rodolfo_category_palette()` (8 muted hues, filterable) keyed by term ID; `rodolfo_category_pill_style()` returns the tinted-pill inline style. Colour picker on both category term screens, saved via the existing `rodolfo_save_category_icon` nonce.
 - **`toc.php`** — auto table of contents. Filters `the_content` @ 7 to inject stable IDs into `h2`/`h3` and stash TOC markup, shown by `rodolfo_the_toc()` above the article body — only on single posts with ≥3 headings (threshold filterable via `rodolfo_toc_min_headings`). The current section highlights as you read, and on phones the TOC collapses to its heading.
-- **`related-posts.php`** — `rodolfo_get_related_posts()` finds up to 3 posts by shared tags, topping up from shared categories; `rodolfo_render_related_posts()` outputs a card grid on single view (nothing when none).
-- **`fonts.php`** — self-hosted Inter `@font-face` (upright + italic) + preload; bundled TTFs, silent fallback to system stack if removed.
+- **`related-posts.php`** — `rodolfo_get_related_posts()` finds up to 3 posts by shared tags, topping up from shared categories; published, listed, non-password posts only (pins included). `rodolfo_render_related_posts()` outputs a card grid on single view (nothing when none).
+- **`fonts.php`** — system font stack by default; optional self-hosted WOFF2 `@font-face` + preload from `assets/fonts/` when enabled.
 - **`editor.php`** — block editor parity: loads the compiled theme CSS into the editor canvas via `editor-styles`, plus a shim (`assets/css/editor.css`) mapping the editor's wrappers to the front-end type scale, content width and serif headings. Registers `editor-color-palette` from `rodolfo_category_palette()` and `editor-font-sizes` from the front-end scale, and disables gradients.
 - **`reading-time.php`** — word-count reading estimate (code blocks weighted at half rate), the `rodolfo_series` taxonomy with "Part N of M" navigation, and the optional full-content RSS filter.
 - **`sidebar.php`** — optional widget area, off by default and hidden when empty. The theme is a single centred column by design; this exists for sites that need widgets.
-- **`docs.php`** — renders the theme's own `docs/*.md` as HTML inside Theme Options → Documentation. The Markdown files stay the single source of truth (no duplicated HTML copy); output is cached per `filemtime()` so edits appear immediately. Parses with Parsedown (bundled at `vendor/parsedown/`, MIT) when available, preferring any copy a plugin has already loaded — Parsedown's class is global and unguarded, so redeclaring it would be fatal — and falls back to a deliberately minimal renderer if `vendor/` is absent **or Parsedown fails to load** (it is unmaintained, so this is real insurance rather than dead code — see `ssot.md`) — enough to keep the docs readable, not a second full Markdown implementation. Task lists are converted in a post-processing pass, since Parsedown 1.8 does not support them. Output from either engine passes through `rodolfo_docs_kses()` with an explicit allowlist.
 - **`setup.php`** — idempotent scaffolding (never overwrite, never delete): FAQ/Terms/Privacy/Accessibility pages on `after_switch_theme`, re-runnable from Theme Options. Alias-aware via `rodolfo_setup_find_page()`, so an existing `/privacy` or `/terms-of-use` is recognised rather than duplicated. New pages are seeded with block-markup starter content, and existing pages that are still empty are backfilled with it (3.3.1) — never-overwrite applies to non-empty content only; FAQ and Accessibility ship usable skeletons, while Privacy and Terms ship an explicitly-labelled draft outline (not legal advice) pointing at WordPress's own generator at Settings → Privacy. Creates no menus (nav is Page-driven).
 - **`click-to-tweet.php`** — `[bctt]` shortcode (attrs `tweet`/`via`/`url`/`prompt`/`nofollow`) rendering an accented pull-quote with an X intent link + optional UTM tagging; registers only if the Better Click To Tweet plugin isn't already providing `[bctt]`. Handle from the `rodolfo_twitter_handle` option. Also ships as a native editor block (`rodolfo/click-to-tweet`) — a visual quote block with via/prompt controls that renders server-side through the shortcode.
 - **`privacy-embeds.php`** — consent-gated embeds (off by default): YouTube / Vimeo / SoundCloud / Spotify iframes render as a click-to-load placeholder, so no third-party connection happens until the reader presses play. The placeholder is deliberately generic — a provider thumbnail would itself be a third-party request. "Always load X embeds" is remembered in the reader's own browser only. Script-based embeds (X/Twitter) pass through ungated.
@@ -103,20 +104,35 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`unlist.php`** — Publish-box "Unlist this post" toggle; unlisted IDs (`rodolfo_unlisted_posts` option, mirrors `_rodolfo_unlisted` meta) excluded from front-end listing queries via `pre_get_posts`; singular URL stays live with `noindex`. The Posts list table gains an Unlisted column, an \"Unlisted only\" filter, and a quick-edit toggle prefilled with the real state.
 - **`login.php`** — brands wp-login with the Custom Logo (or Site Icon), links it home, tints button/focus with the brand accent.
 - **`breadcrumbs.php`** — `rodolfo_breadcrumbs()`: visible trail on single posts, deferring to Rank Math/Yoast breadcrumb renderers when active (trail always matches plugin schema); own Home › Category › Title fallback.
-- **`llms-txt.php`** — virtual `/llms.txt` (llmstxt.org) Markdown summary for AI crawlers: pages, recent posts, topics. Built live like the `/tags/` route and served on **any permalink structure** (plain permalinks answered via a direct request-path check); unlisted posts never appear in it; `rodolfo_llms_txt_enabled`/`rodolfo_llms_txt` filters; a physical file in the web root takes precedence.
-- **`aeo.php`** — AI-answer (AEO) content blocks: `[answer label]` quick-answer box; `[proof metric label cite cite_label]` verifiable-result callout; `[faqs title]` + `[faq q open]` accessible `<details>` items that also emit **FAQPage JSON-LD** in `wp_footer` from the exact on-page Q/As (only where [faq] rendered; stays on under SEO plugins since their FAQ blocks can't see our shortcodes — suppress via the `rodolfo_faq_jsonld` filter); `[compare a b caption]` table, one `Factor | A | B` row per line.
+- **`llms-txt.php`** — virtual `/llms.txt` (llmstxt.org) Markdown summary for AI crawlers in four layouts: pages, recent posts, topics. Built live like the `/tags/` route and served on **any permalink structure** (plain permalinks answered via a direct request-path check); unlisted, draft, password-protected and coming-soon entries never appear in it, and it answers 404 when the site discourages search engines or is in maintenance mode. The `robots_txt` addition puts search traps in the generic group and a pointer to llms.txt, writes nothing when the site is not public, and adds no named `Allow:` groups that would override wildcard rules; `rodolfo_llms_txt_enabled`/`rodolfo_llms_txt` filters; a physical file in the web root takes precedence.
+- **`aeo.php`** — AI-answer (AEO) content blocks: `[answer label]` quick-answer box; `[proof metric label cite cite_label]` verifiable-result callout; `[faqs title]` + `[faq q open]` accessible `<details>` items that also emit **FAQPage JSON-LD** in `wp_footer` from the exact on-page Q/As (only where [faq] rendered, only on published, non-password singular views; nested shortcodes render once; stays on under SEO plugins since their FAQ blocks can't see our shortcodes — suppress via the `rodolfo_faq_jsonld` filter); `[compare a b caption]` table, one `Factor | A | B` row per line.
 
   **Writing for answer engines — author guidance.** The AEO blocks only work as well as what you put in them:
   - *Comparisons*: pick 3–4 factors readers actually decide on (price, setup time, lock-in, support), not ten trivia rows — answer engines quote small honest tables and skip sprawling ones. Name a winner per factor when there is one; "it depends" rows teach nothing.
   - *FAQs*: source questions from real objections — support tickets, reviews, comment threads, the question a reader asks *before* buying the argument. One crisp answer per `[faq]`, front-loaded: verdict first, reasoning second. Never pad with keyword-bait questions nobody asks; FAQPage JSON-LD amplifies whatever you write, filler included.
   - *`[answer]`*: put the direct answer in the first sentence, scoped and dated where it matters ("As of 2026…"). It exists to be quoted whole.
   - *`[proof]`*: one verifiable number beats three adjectives — cite the source with `cite`/`cite_label` or leave the block out.
-- **`reading-progress.php`** — fixed scroll-fill bar on singular posts/pages; self-contained (own CSS + footer JS). Options `rodolfo_progress_enabled`/`_height`/`_position`.
+- **`reading-progress.php`** — fixed scroll-fill bar on singular posts/pages; script in `assets/js/reading.js`. Options `rodolfo_progress_enabled`/`_height`/`_position`.
+- **`icons.php`** — `rodolfo_icon()` (Lucide line icons) and `rodolfo_social_icon()` / `rodolfo_social_icon_file()`, which inline the brand marks from `assets/icons/social/` (cached per request; keys are checked against `^[a-z0-9-]+$`; `twitter` draws `x.svg`, `wporg` draws `wordpress-profile.svg`; `email` and `website` fall back to Lucide). Footer, Social tab and author cards all use it.
+- **`landing.php`** — the switchable Landing layout, its shortcodes and admin screen assets. See §9.
+- **`footnotes.php`**, **`endmark.php`**, **`guest-authors.php`**, **`preferred-sources.php`**, **`content-hygiene.php`**, **`page-states.php`**, **`views.php`** — see `docs/ssot.md` for their options and data. `views.php` throttles repeat views with a salted `wp_hash()` of a validated IP and the post ID; the user agent is not used.
 - **`donate.php`** — `[donate url label]` shortcode → accented button linking to the owner's gateway URL (`rodolfo_donate_url`/`_label`). Can also place itself automatically: the `rodolfo_donate_auto` option (`posts` / `posts_pages`) appends the button to the content end via `the_content`, no shortcode needed; `rodolfo_donate_button()` is the shared render helper and `rodolfo_donate_auto_block` filters the auto-placed markup. Presentational only; payment processing stays in a dedicated plugin.
 
 ### 8. Test harness
 
-`tests/test-theme.php` runs without WordPress (`php tests/test-theme.php`): static source checks, one per shipped regression. Add a check in the same release a regression is fixed.
+`tests/test-theme.php` runs without WordPress (`php tests/test-theme.php`): static source checks, unit tests of pure helpers under small WordPress stubs, `php -l` on every PHP file, `node --check` on every script, and a dry run of `rebrand-theme.sh` on a temporary copy. Add a check in the same release a regression is fixed. Current count: 834 checks.
+
+### 9. Landing layout (`inc/landing.php`)
+
+Switched on with Theme Options → Landing → Site layout = Landing (`rodolfo_site_layout`). Off by default; the module can also be disabled under Features.
+
+- **Skin**: `html[data-skin="landing"]` (via `language_attributes`) and `body.tk-landing`; the `header.php` boot script forces dark mode. Styles: `assets/css/landing.css`. Colours are CSS variables (`--tk-lp-bg`, `-surface`, `-line`, `-text`, `-muted`, `-cta`, `-glow`, plus derived `-cta-ink`/`-cta-hi`/`-cta-lo`) printed from `rodolfo_lp_vars()`.
+- **Colour schemes**: `rodolfo_lp_schemes()` returns Midnight, Emerald, Crimson and Royal. The Custom scheme reads `rodolfo_lp_c_{bg,surface,line,text,muted,cta,glow}`; an empty or invalid colour falls back to Midnight. `rodolfo_lp_cta_color` overrides the button colour on any scheme, and `rodolfo_lp_ink()` picks dark or white button text by WCAG contrast.
+- **Header**: two buttons (`rodolfo_lp_btn1/2_label/url`) replace search, tags, RSS and the theme toggle; on phones the primary button stays in the bar and both appear in the mobile menu.
+- **Slider**: up to four slides (`rodolfo_lp_slide_{1-4}_img/id/url/alt`), on the front page, every page or off (`rodolfo_lp_slider_scope`), autoplay 0 or 3–30 s (`rodolfo_lp_slider_interval`). Script `assets/js/slider.js`: scroll-snap track, arrows, dots, pause on hover/focus/hidden tab, no autoplay under reduced motion. A slide picked from the Media Library stores its attachment ID and renders through `wp_get_attachment_image()` (responsive `srcset`); a hand-typed URL clears the ID and is used as is. The first slide loads with `fetchpriority="high"`, the rest lazily.
+- **Links**: outbound links from buttons, slides and shortcodes get `rel="sponsored nofollow noopener"` (`rodolfo_lp_sponsored`, default on); internal links get none.
+- **Responsible gaming**: an 18+ notice in the footer (`rodolfo_lp_rg_enabled`, `_text`, `_url`), on by default.
+- **Shortcodes** (work in either layout; `landing.css` loads whenever a post uses them): `[cta_buttons]` with `[cta url style size]` (styles `cta`, `ghost`), `[panel style]` (`accent`, `muted`, `gold`), `[tiles columns]` (2–6) with `[tile image url title badge]`. `rodolfo_lp_unautop()` strips the stray `<p>`/`<br>` wpautop adds around them.
 
 ## Template hierarchy
 
@@ -145,12 +161,12 @@ rodolfo/
 │   ├── breadcrumbs.php           # Breadcrumb trail (defers to Rank Math)
 │   ├── category-color.php        # Per-category accent colour
 │   ├── click-to-tweet.php        # [tweet] pull-quote shortcode
-│   ├── docs.php                  # Renders docs/*.md in Theme Options → Documentation
 │   ├── donate.php                # [donate] button + optional auto-placement
 │   ├── editor.php                # Block editor parity: styles, palette, font sizes
 │   ├── favicon.php               # Site-icon fallback
-│   ├── fonts.php                 # Self-hosted Inter (if present)
-│   ├── icons.php                 # Inline SVG icon library (Lucide, ISC) — loads first
+│   ├── fonts.php                 # System stack; optional self-hosted WOFF2
+│   ├── icons.php                 # Lucide icons + social brand marks — loads first
+│   ├── landing.php               # Landing layout, slider, CTA/panel/tile shortcodes
 │   ├── llms-txt.php              # Virtual /llms.txt (llmstxt.org)
 │   ├── accent.php                # Customizer accent colour
 │   ├── post-display.php          # Per-post display flags
@@ -190,28 +206,27 @@ rodolfo/
 │       └── content-single.php       # Single post article — used by single.php
 └── assets/
     ├── css/
-    │   ├── input.css                # Core CSS source (@import, @theme tokens, @plugin)
-    │   └── theme.min.css            # Compiled core CSS output — enqueued by WordPress
-    ├── lib/                         # UI layer (MIT; Bootstrap 5.3.8) — ui.min.css + ui.bundle.min.js (+ maps)
-    ├── fonts/                       # Inter (OFL) — variable upright+italic TTFs, static bold, OFL.txt
-    ├── icons/                       # site-icon.svg + PNG sizes (favicon fallback)
-    ├── js/
-    │   ├── main.js                  # Source — dark mode, mobile menu, share, bookmark
-    │   └── main.min.js              # Minified twin served live
-    └── theme-bg.jpg                 # Fallback background image
+    │   ├── theme.min.css            # Compiled core CSS — enqueued by WordPress
+    │   ├── extras.min.css, editor.min.css, admin.min.css
+    │   ├── landing.css (+ .min)     # Landing skin and shortcodes
+    │   └── landing-admin.css (+ .min) # Theme Options → Landing: scheme cards, pickers
+    ├── icons/
+    │   ├── site-icon.svg + PNGs     # Favicon fallback
+    │   └── social/                  # 45 brand marks (*.svg) + LICENSE.txt
+    └── js/
+        ├── main.min.js              # Dark mode, mobile menu, share, bookmark
+        ├── reading.js, preferred-source.js, slider.js, landing-admin.js (+ .min twins)
+        └── admin.min.js, resume.min.js, bctt-block.min.js, unlist-quick-edit.min.js
 ```
 
 ## Development setup
 
-Tailwind v4 CLI. To recompile after editing templates or design tokens:
+The 4.0.0 theme ships its compiled assets and no build toolchain: there is no `package.json`, `input.css` or `tailwind.config.js` in the theme. `assets/css/theme.min.css` is the compiled Tailwind v4 output.
 
-1. `npm install` (installs `@tailwindcss/cli`, `@tailwindcss/typography`, `esbuild` from `package.json`)
-2. `npm run build` — compiles `assets/css/input.css` → `assets/css/theme.min.css` (minified). Use `npm run watch` while developing.
-3. `npm run minify:js` — regenerates `assets/js/main.min.js` from `main.js` (keep the `.min` twin in sync; `RODOLFO_ASSET_SUFFIX` serves it live).
-
-There is **no `tailwind.config.js`** — v4 is CSS-first. Class scanning (`@source`) and design tokens (`@theme`: brand colour ramp, `--font-sans`, `--font-display`) live in `input.css`. The `@tailwindcss/typography` plugin is loaded there via `@plugin`.
-
-> **Note:** `style.css` carries plain-CSS rules that the shipped `theme.min.css` predates (skip link, mobile nav, footer utilities, pagination, brand-accent + serif runtime overrides). They are written to survive without a recompile; after `npm run build` picks up the `@theme` tokens, the accent/serif overrides become redundant but remain harmless.
+- **Editing CSS or JS**: edit the readable source where one exists (for example `assets/css/landing.css`, `assets/js/slider.js`), then regenerate its `.min` twin with any minifier. `RODOLFO_ASSET_SUFFIX` serves the `.min` file.
+- **Tailwind utilities**: only classes already compiled into `theme.min.css` are available. New styling belongs in a feature stylesheet (like `landing.css`) rather than new utility classes.
+- **Tests**: run `php tests/test-theme.php` before every commit. It needs PHP 7.4+, and Node.js for the script syntax checks.
+- **Rebranding**: `rebrand-theme.sh` rewrites the `tk-` prefix and theme identity in PHP, CSS, JS and SVG files.
 
 ## Roadmap
 
