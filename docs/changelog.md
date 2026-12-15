@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.0.3]
+
+### Added
+- Central CTA destination under Theme Options → Landing, with an opt-in shared mode, six independent button overrides and explicit shared-destination CTA shortcodes. Existing links stay unchanged by default. Tracking parameters are retained, with HTTP(S) validation and no automatic visitor redirect.
+
 ## [4.0.2]
 
 ### Added

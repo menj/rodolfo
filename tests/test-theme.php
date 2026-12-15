@@ -426,6 +426,26 @@ rd_check( 'landing numeric inputs are bounded', '2400' === rodolfo_sanitize_lp_o
 rd_check( 'landing action radius defaults to 8px', '8px' === rodolfo_lp_navigation_vars()['--tk-lp-home-radius'] );
 rd_check( 'four independent homepage buttons registered', isset( rodolfo_option_sanitizers()['rodolfo_lp_home_btn4_url'] ) );
 
+// Shared destination: opt-in, original links and tracking query preserved.
+$cta_url = 'https://partner.example/path?ref=123&source=site';
+$GLOBALS['rd_options']['rodolfo_lp_cta_destination'] = $cta_url;
+$GLOBALS['rd_options']['rodolfo_lp_btn1_url'] = '/login';
+rd_check( 'shared CTA mode off by default', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+$GLOBALS['rd_options']['rodolfo_lp_cta_shared_enabled'] = '1';
+rd_check( 'shared CTA preserves full query', $cta_url === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+rd_check( 'independent homepage CTA inherits destination', $cta_url === rodolfo_lp_cta_destination( 'rodolfo_lp_home_btn4' ) );
+$GLOBALS['rd_options']['rodolfo_lp_btn1_override'] = '1';
+rd_check( 'individual CTA override wins', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+rd_check( 'shared shortcode uses configured destination', false !== strpos( rodolfo_lp_cta_shortcode( array( 'destination' => 'shared' ), 'Visit' ), esc_url( $cta_url ) ) );
+rd_check( 'explicit shortcode URL stays independent', false !== strpos( rodolfo_lp_cta_shortcode( array( 'url' => '/contact' ), 'Contact' ), 'href="/contact"' ) );
+foreach ( array( 'javascript:alert(1)', '//example.org', 'https://user:pass@example.org', 'https://', 'https://example.org/a b' ) as $bad_url ) {
+    rd_check( 'shared CTA rejects invalid destination ' . $bad_url, '' === rodolfo_sanitize_lp_cta_destination( $bad_url ) );
+}
+$GLOBALS['rd_options']['rodolfo_lp_cta_destination'] = '';
+rd_check( 'empty shared destination does not fall back silently', '' === rodolfo_lp_cta_destination( 'rodolfo_lp_home_btn4' ) && '' === rodolfo_lp_cta_shortcode( array( 'destination' => 'shared' ), 'Visit' ) );
+rd_check( 'overridden button survives empty shared destination', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+unset( $GLOBALS['rd_options']['rodolfo_lp_cta_destination'], $GLOBALS['rd_options']['rodolfo_lp_cta_shared_enabled'], $GLOBALS['rd_options']['rodolfo_lp_btn1_url'], $GLOBALS['rd_options']['rodolfo_lp_btn1_override'] );
+
 // Parallax configuration and scope regression checks.
 require $root . '/inc/parallax.php';
 rd_check( 'parallax landing scope', rodolfo_parallax_scope_matches( 'landing', true ) && ! rodolfo_parallax_scope_matches( 'landing', false ) );

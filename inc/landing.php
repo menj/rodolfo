@@ -337,6 +337,17 @@ add_action( 'admin_enqueue_scripts', 'rodolfo_lp_admin_assets' );
 
 /* ---- Template parts ---------------------------------------------------- */
 
+/** Resolve a header/home CTA destination without changing the stored per-button URL.
+ * Shared mode is opt-in. An explicit per-button override keeps its original link.
+ * An empty shared destination hides inherited buttons rather than guessing a URL.
+ */
+function rodolfo_lp_cta_destination( $option_prefix ) {
+    if ( get_option( 'rodolfo_lp_cta_shared_enabled' ) && ! get_option( $option_prefix . '_override' ) ) {
+        return rodolfo_sanitize_lp_cta_destination( get_option( 'rodolfo_lp_cta_destination', '' ) );
+    }
+    return trim( (string) get_option( $option_prefix . '_url', '' ) );
+}
+
 /** Existing header buttons and independent homepage actions use one renderer. */
 function rodolfo_lp_header_buttons( $context = 'bar' ) {
     if ( ! rodolfo_is_landing() ) {
@@ -359,7 +370,7 @@ function rodolfo_lp_header_buttons( $context = 'bar' ) {
     $out = '';
     for ( $i = 1; $i <= $count; $i++ ) {
         $label = trim( (string) get_option( $prefix . $i . '_label', '' ) );
-        $raw_url = trim( (string) get_option( $prefix . $i . '_url', '' ) );
+        $raw_url = rodolfo_lp_cta_destination( $prefix . $i );
         $url = esc_url( $raw_url, array( 'http', 'https' ) );
         if ( '' === $label || '' === $url ) {
             continue;
@@ -451,13 +462,15 @@ function rodolfo_lp_cta_buttons_shortcode( $atts, $content = '' ) {
 }
 
 function rodolfo_lp_cta_shortcode( $atts, $content = '' ) {
-    $atts  = shortcode_atts( array( 'url' => '', 'style' => 'cta' ), $atts, 'cta' );
+    $atts  = shortcode_atts( array( 'url' => '', 'style' => 'cta', 'destination' => 'individual' ), $atts, 'cta' );
     $label = trim( wp_strip_all_tags( (string) $content ) );
-    if ( '' === $label || '' === trim( $atts['url'] ) ) {
+    $raw_url = 'shared' === $atts['destination'] ? rodolfo_sanitize_lp_cta_destination( get_option( 'rodolfo_lp_cta_destination', '' ) ) : trim( $atts['url'] );
+    $url = esc_url( $raw_url, array( 'http', 'https' ) );
+    if ( '' === $label || '' === $url ) {
         return '';
     }
     $style = in_array( $atts['style'], array( 'cta', 'ghost' ), true ) ? $atts['style'] : 'cta';
-    return '<a class="tk-lp-btn tk-lp-btn--' . esc_attr( $style ) . ' tk-lp-btn--lg" href="' . esc_url( $atts['url'] ) . '"' . rodolfo_lp_rel_attr( $atts['url'] ) . '>' . esc_html( $label ) . '</a>';
+    return '<a class="tk-lp-btn tk-lp-btn--' . esc_attr( $style ) . ' tk-lp-btn--lg" href="' . $url . '"' . rodolfo_lp_rel_attr( $raw_url ) . '>' . esc_html( $label ) . '</a>';
 }
 
 function rodolfo_lp_panel_shortcode( $atts, $content = '' ) {

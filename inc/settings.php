@@ -217,6 +217,10 @@ function rodolfo_option_sanitizers() {
         'rodolfo_lp_c_muted'                 => 'sanitize_hex_color',
         'rodolfo_lp_c_cta'                   => 'sanitize_hex_color',
         'rodolfo_lp_c_glow'                  => 'sanitize_hex_color',
+        'rodolfo_lp_cta_shared_enabled' => 'rodolfo_sanitize_checkbox',
+        'rodolfo_lp_cta_destination'    => 'rodolfo_sanitize_lp_cta_destination',
+        'rodolfo_lp_btn1_override'      => 'rodolfo_sanitize_checkbox',
+        'rodolfo_lp_btn2_override'      => 'rodolfo_sanitize_checkbox',
         'rodolfo_lp_btn1_label'          => 'sanitize_text_field',
         'rodolfo_lp_btn1_url'            => 'esc_url_raw',
         'rodolfo_lp_btn2_label'          => 'sanitize_text_field',
@@ -310,6 +314,7 @@ function rodolfo_option_sanitizers() {
     for ( $i = 1; $i <= 4; $i++ ) {
         $map[ "rodolfo_lp_home_btn{$i}_label" ] = 'sanitize_text_field';
         $map[ "rodolfo_lp_home_btn{$i}_url" ] = 'esc_url_raw';
+        $map[ "rodolfo_lp_home_btn{$i}_override" ] = 'rodolfo_sanitize_checkbox';
         $map[ "rodolfo_lp_home_btn{$i}_color" ] = 'sanitize_hex_color';
     }
     // One disable switch per optional module (Features tab) — generated from
@@ -401,6 +406,22 @@ function rodolfo_sanitize_lp_nav_width_mode( $v ) { return rodolfo_sanitize_choi
 function rodolfo_sanitize_lp_header_scope( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_header_scope', $v ); }
 function rodolfo_sanitize_lp_home_source( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_home_source', $v ); }
 function rodolfo_sanitize_lp_home_mobile( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_home_mobile', $v ); }
+/** Shared CTA destination must be an absolute HTTP(S) URL without credentials. */
+function rodolfo_sanitize_lp_cta_destination( $value ) {
+    if ( ! is_string( $value ) ) {
+        return '';
+    }
+    $value = trim( $value );
+    if ( '' === $value || ! preg_match( '#^https?://#i', $value ) || preg_match( '/[\x00-\x20\x7f\\\\]/', $value ) ) {
+        return '';
+    }
+    $parts = wp_parse_url( $value );
+    if ( ! is_array( $parts ) || empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+        return '';
+    }
+    return esc_url_raw( $value, array( 'http', 'https' ) );
+}
+
 function rodolfo_sanitize_lp_optional_number( $v ) {
     return is_scalar( $v ) && preg_match( '/^\d+$/D', trim( (string) $v ) ) ? (string) min( 2400, (int) $v ) : '';
 }

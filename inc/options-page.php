@@ -684,11 +684,20 @@ function rodolfo_theme_options_page() {
                 rodolfo_opt_select( 'rodolfo_lp_header_scope', __( 'Header button visibility', 'rodolfo' ), __( 'Choose where the two existing header buttons appear.', 'rodolfo' ) );
                 rodolfo_opt_text( 'rodolfo_lp_header_radius', __( 'Header button corner radius (px)', 'rodolfo' ), __( '0–999; blank uses the scheme default.', 'rodolfo' ), '' );
 
+                // ---- Shared CTA destination ----------------------------------------
+                rodolfo_opt_check( 'rodolfo_lp_cta_shared_enabled', __( 'Shared CTA destination', 'rodolfo' ), __( 'Use one destination for all header and below-slider buttons, unless an individual button overrides it. Off by default; existing button links remain unchanged.', 'rodolfo' ), __( 'Use shared destination for CTA buttons', 'rodolfo' ) );
+                rodolfo_opt_open( __( 'CTA destination URL', 'rodolfo' ), __( 'Enter the full HTTP(S) address, including any tracking parameters. Changes apply to inherited buttons. No automatic redirect occurs. If the shared URL is empty or invalid, inherited buttons are hidden.', 'rodolfo' ) );
+                echo '<div class="tk-field"><input type="url" class="regular-text" id="rodolfo_lp_cta_destination" name="rodolfo_lp_cta_destination" value="' . esc_attr( get_option( 'rodolfo_lp_cta_destination', '' ) ) . '" placeholder="https://example.com/?ref=123" /></div>';
+                echo '<p class="description">' . esc_html__( 'Content shortcode: [cta destination="shared"]Your button text[/cta] also uses this URL. Explicit shortcode URLs and slider image links are independent.', 'rodolfo' ) . '</p>';
+                rodolfo_opt_close();
+
                 // ---- Header buttons ------------------------------------------------
-                rodolfo_opt_text( 'rodolfo_lp_btn1_label', __( 'Header button 1 — text', 'rodolfo' ), __( 'Outlined button, for example Log in. Leave text or link blank to hide it.', 'rodolfo' ), __( 'Log in', 'rodolfo' ) );
-                rodolfo_opt_text( 'rodolfo_lp_btn1_url', __( 'Header button 1 — link', 'rodolfo' ), __( 'Full URL.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_text( 'rodolfo_lp_btn1_label', __( 'Header button 1 — text', 'rodolfo' ), __( 'Outlined button, for example Log in. Leave text blank to hide it.', 'rodolfo' ), __( 'Log in', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_btn1_url', __( 'Header button 1 — link', 'rodolfo' ), __( 'Used in individual mode or when overridden below.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_check( 'rodolfo_lp_btn1_override', __( 'Header button 1 destination override', 'rodolfo' ), __( 'Keep this button on its individual URL even when shared mode is enabled.', 'rodolfo' ), __( 'Use individual URL', 'rodolfo' ) );
                 rodolfo_opt_text( 'rodolfo_lp_btn2_label', __( 'Header button 2 — text', 'rodolfo' ), __( 'Filled, glowing button, for example Join now.', 'rodolfo' ), __( 'Join now', 'rodolfo' ) );
-                rodolfo_opt_text( 'rodolfo_lp_btn2_url', __( 'Header button 2 — link', 'rodolfo' ), __( 'Full URL.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_text( 'rodolfo_lp_btn2_url', __( 'Header button 2 — link', 'rodolfo' ), __( 'Used in individual mode or when overridden below.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_check( 'rodolfo_lp_btn2_override', __( 'Header button 2 destination override', 'rodolfo' ), __( 'Keep this button on its individual URL even when shared mode is enabled.', 'rodolfo' ), __( 'Use individual URL', 'rodolfo' ) );
                 rodolfo_opt_check( 'rodolfo_lp_sponsored', __( 'Sponsored links', 'rodolfo' ), __( 'Marks links to other sites from header and homepage buttons, [cta], [tile] and slides as rel="sponsored nofollow", which Google asks for on affiliate and paid links.', 'rodolfo' ), __( 'Mark outbound links as sponsored', 'rodolfo' ), '1' );
 
                 rodolfo_opt_check( 'rodolfo_lp_home_actions', __( 'Below-slider action buttons', 'rodolfo' ), __( 'Show an action row before the homepage title.', 'rodolfo' ), __( 'Below-slider action buttons', 'rodolfo' ), '1' );
@@ -699,11 +708,13 @@ function rodolfo_theme_options_page() {
                 rodolfo_opt_select( 'rodolfo_lp_home_mobile', __( 'Mobile button arrangement', 'rodolfo' ), __( 'Stack buttons or display up to two per row.', 'rodolfo' ) );
                 for ( $rodolfo_i = 1; $rodolfo_i <= 4; $rodolfo_i++ ) {
                     $rodolfo_prefix = "rodolfo_lp_home_btn{$rodolfo_i}_";
-                    rodolfo_opt_open( sprintf( __( 'Homepage button %d', 'rodolfo' ), $rodolfo_i ), __( 'Independent mode only. Leave label or URL blank to hide this button.', 'rodolfo' ) );
+                    rodolfo_opt_open( sprintf( __( 'Homepage button %d', 'rodolfo' ), $rodolfo_i ), __( 'Independent homepage button mode only. Leave the label blank to hide this button. The individual URL is used when shared mode is off or overridden.', 'rodolfo' ) );
                     foreach ( array( 'label' => __( 'Label', 'rodolfo' ), 'url' => __( 'Destination URL', 'rodolfo' ), 'color' => __( 'Optional colour', 'rodolfo' ) ) as $rodolfo_key => $rodolfo_label ) {
                         $rodolfo_opt = $rodolfo_prefix . $rodolfo_key;
                         echo '<div class="tk-field"><label for="' . esc_attr( $rodolfo_opt ) . '">' . esc_html( $rodolfo_label ) . '</label><input type="text" class="' . ( 'color' === $rodolfo_key ? 'tk-color' : 'regular-text' ) . '" id="' . esc_attr( $rodolfo_opt ) . '" name="' . esc_attr( $rodolfo_opt ) . '" value="' . esc_attr( get_option( $rodolfo_opt, '' ) ) . '" /></div>';
                     }
+                    $rodolfo_override = $rodolfo_prefix . 'override';
+                    echo '<div class="tk-toggle-row"><input type="checkbox" id="' . esc_attr( $rodolfo_override ) . '" name="' . esc_attr( $rodolfo_override ) . '" value="1"' . checked( '1', get_option( $rodolfo_override, '' ), false ) . ' /><label for="' . esc_attr( $rodolfo_override ) . '">' . esc_html__( 'Use individual URL instead of shared destination', 'rodolfo' ) . '</label></div>';
                     rodolfo_opt_close();
                 }
 
