@@ -472,7 +472,7 @@ function rodolfo_lp_front_row( $id ) {
         echo '<a class="tk-lp-row-img" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . get_the_post_thumbnail( $id, 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput -- core markup.
     }
     echo '<div class="tk-lp-row-body"><h3><a href="' . esc_url( $url ) . '">' . esc_html( get_the_title( $id ) ) . '</a></h3>';
-    echo '<p>' . esc_html( preg_replace( '/\s*\[(?:…|&hellip;|\.\.\.)\]\s*$/u', '…', wp_trim_words( wp_strip_all_tags( get_the_excerpt( $id ) ), 28 ) ) ) . '</p>';
+    echo '<p class="tk-excerpt">' . rodolfo_link_excerpt( $id, 28 ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- sanitised inline HTML.
     echo '<time datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( get_the_date( '', $id ) ) . '</time></div></article>';
 }
 
