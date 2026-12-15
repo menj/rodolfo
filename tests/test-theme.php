@@ -426,6 +426,17 @@ rd_check( 'landing numeric inputs are bounded', '2400' === rodolfo_sanitize_lp_o
 rd_check( 'landing action radius defaults to 8px', '8px' === rodolfo_lp_navigation_vars()['--tk-lp-home-radius'] );
 rd_check( 'four independent homepage buttons registered', isset( rodolfo_option_sanitizers()['rodolfo_lp_home_btn4_url'] ) );
 
+// Parallax configuration and scope regression checks.
+require $root . '/inc/parallax.php';
+rd_check( 'parallax landing scope', rodolfo_parallax_scope_matches( 'landing', true ) && ! rodolfo_parallax_scope_matches( 'landing', false ) );
+rd_check( 'parallax standard scope', rodolfo_parallax_scope_matches( 'standard', false ) && ! rodolfo_parallax_scope_matches( 'standard', true ) );
+rd_check( 'parallax both scope', rodolfo_parallax_scope_matches( 'both', false ) && rodolfo_parallax_scope_matches( 'both', true ) );
+rd_check( 'parallax defaults to landing and subtle', 'landing' === rodolfo_choice( 'rodolfo_parallax_scope' ) && 'subtle' === rodolfo_choice( 'rodolfo_parallax_intensity' ) );
+rd_check( 'parallax rejects invalid intensity', 'subtle' === rodolfo_sanitize_parallax_intensity( 'invalid' ) );
+rd_check( 'parallax assets are guarded by master switch', strpos( rd_read( 'inc/parallax.php' ), "get_option( 'rodolfo_parallax_enabled' )" ) !== false );
+rd_check( 'parallax CSS honours reduced motion', strpos( rd_read( 'assets/css/parallax.min.css' ), 'prefers-reduced-motion' ) !== false );
+rd_check( 'parallax uses intersection observer and animation frames', strpos( rd_read( 'assets/js/parallax.min.js' ), 'IntersectionObserver' ) !== false && strpos( rd_read( 'assets/js/parallax.min.js' ), 'requestAnimationFrame' ) !== false );
+
 // Accent maths.
 rd_check( 'accent defaults to cobalt', '#3d54d6' === rodolfo_accent() );
 $GLOBALS['rd_options']['mod:rodolfo_accent'] = 'not-a-colour';

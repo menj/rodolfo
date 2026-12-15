@@ -557,6 +557,15 @@ function rodolfo_theme_options_page() {
                 </div>
 
                 <?php
+                // ---- Parallax effects (Content tab) --------------------------------
+                rodolfo_opt_check( 'rodolfo_parallax_enabled', __( 'Parallax effects', 'rodolfo' ), __( 'Optional scroll-driven image movement. Off by default. Respects reduced-motion preferences and never moves text or controls.', 'rodolfo' ), __( 'Enable parallax effects', 'rodolfo' ) );
+                rodolfo_opt_select( 'rodolfo_parallax_scope', __( 'Parallax layout scope', 'rodolfo' ), __( 'Choose which site layouts use the effect.', 'rodolfo' ) );
+                rodolfo_opt_select( 'rodolfo_parallax_intensity', __( 'Parallax intensity', 'rodolfo' ), __( 'Subtle is recommended to limit image cropping.', 'rodolfo' ) );
+                rodolfo_opt_check( 'rodolfo_parallax_hero', __( 'Hero slider parallax', 'rodolfo' ), '', __( 'Animate landing hero images', 'rodolfo' ), '1' );
+                rodolfo_opt_check( 'rodolfo_parallax_featured', __( 'Featured image parallax', 'rodolfo' ), '', __( 'Animate featured story and article cover images', 'rodolfo' ) );
+                rodolfo_opt_check( 'rodolfo_parallax_cards', __( 'Card image parallax', 'rodolfo' ), '', __( 'Animate listing thumbnails', 'rodolfo' ) );
+                rodolfo_opt_check( 'rodolfo_parallax_mobile', __( 'Mobile parallax', 'rodolfo' ), __( 'Off by default; enable for small screens only if desired.', 'rodolfo' ), __( 'Enable on mobile devices', 'rodolfo' ) );
+
                 // ---- Layout & link-equity switches --------------------------------
                 rodolfo_opt_select( 'rodolfo_home_layout', __( 'Homepage layout', 'rodolfo' ), __( 'Stream is a single-column editorial feed, Grid a uniform card grid, Magazine a lead post followed by a grid.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_home_content_mode', __( 'Homepage content depth', 'rodolfo' ), __( 'Full post content shows complete articles. Long excerpts show up to 160 words; card excerpts are short teasers. Both preserve clickable hyperlinks within the excerpt. Manual excerpts take precedence.', 'rodolfo' ) );

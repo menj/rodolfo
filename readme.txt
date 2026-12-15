@@ -4,7 +4,7 @@ Tags: custom-colors, custom-menu, featured-images, threaded-comments, translatio
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,7 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 * Footnotes: write ((a note)) in a post; numbered, linked notes with back-links appear under the article (per-post list style, merged identical notes, ((ref:N))).
 * Unlist: hide any post or page from listings, search, feeds, sitemaps, navigation and prev/next links while its direct URL keeps working (noindex). Publish-box checkbox, Quick Edit, Bulk Edit, list filter.
 * Layout switches (home layout, header layout, footer columns) for per-site variation.
+* Optional scroll parallax (Theme Options → Content): separate hero, featured and card image targets, three intensities, layout scope, mobile opt-in and automatic reduced-motion support. Off by default.
 * Link-aware excerpts preserve safe clickable hyperlinks in manual and automatic teasers, including the landing layout.
 * Landing Navigation & Action Buttons: nested native menus, optional sticky header, independent colours and dimensions, and up to four separately configured homepage buttons. Existing header buttons remain the default homepage source.
 * Landing layout (Theme Options → Landing): switches the site to a dark iGaming skin with four colour schemes and an optional custom button colour, Log in / Join now header buttons, a full-width image slider, an 18+ responsible-gaming notice, and rel="sponsored" on outbound links. Content shortcodes [cta_buttons]/[cta], [panel] and [tiles]/[tile] work in either layout.

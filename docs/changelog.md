@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.0.2]
+
+### Added
+- Optional image parallax with a master switch, separate hero/featured/card targets, three intensities, landing/standard/both scope and mobile opt-in. Uses viewport observation and animation-frame updates; reduced-motion preferences disable the effect. No assets load when disabled or out of scope.
+
 ## [4.0.1]
 
 ### Added
