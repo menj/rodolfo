@@ -160,6 +160,25 @@ foreach ( $css_files as $f ) {
 // Tailwind's reset must cover every element, or w-full + padding overflows the viewport.
 rd_check( 'theme.min.css resets box-sizing on every element', strpos( rd_read( 'assets/css/theme.min.css' ), '*,:after,:before{box-sizing:border-box' ) !== false );
 
+// The utility stylesheet is maintained by hand: missing dark background
+// utilities leave light card backgrounds underneath dark-mode text.
+$rd_theme_css = rd_read( 'assets/css/theme.min.css' );
+$rd_dark_rules = array(
+    '.dark\:bg-slate-900\/60:is(.dark *){background-color:rgba(15,23,42,.6)}',
+    '.dark\:bg-slate-800\/40:is(.dark *){background-color:rgba(30,41,59,.4)}',
+    '.dark\:bg-slate-700:is(.dark *){background-color:#334155}',
+    '.bg-slate-50\/60{background-color:rgba(248,250,252,.6)}',
+    '.dark\:text-slate-700:is(.dark *){color:#334155}',
+    '.dark\:hover\:border-blue-400:hover:is(.dark *){border-color:',
+    '.dark\:active\:bg-slate-700:active:is(.dark *){background-color:#334155}',
+    '.dark\:active\:text-blue-300:active:is(.dark *){color:#93c5fd}',
+    'html.dark .tk-card:hover{border-color:#334155}',
+);
+foreach ( $rd_dark_rules as $rd_rule ) {
+    rd_check( 'colour utility is shipped: ' . $rd_rule, false !== strpos( $rd_theme_css, $rd_rule ) );
+}
+rd_check( 'post cards use the corrected dark surface', false !== strpos( rd_read( 'template-parts/content/content-card.php' ), 'bg-white dark:bg-slate-900/60' ) );
+
 // --- No inline JavaScript in PHP -----------------------------------------
 // Allowed: JSON-LD data blocks, and the render-blocking dark-mode snippet in
 // header.php, which must run before first paint to avoid a light flash.

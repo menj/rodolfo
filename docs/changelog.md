@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.4]
+
+### Fixed
+- Restore missing dark-mode background utilities used by post cards, author panels and avatars. Card titles, excerpts and author metadata remain legible on dark surfaces throughout the shared listing templates.
+- Restore missing dark hover-border, active-state and decorative text utilities, plus the light author-panel surface. Keep card hover borders subdued in dark mode.
+- Add regression checks for the shipped colour rules. Existing card layout, landing settings and CTA behaviour remain unchanged.
+
 ## [4.0.3]
 
 ### Added
