@@ -215,6 +215,23 @@ function rodolfo_option_sanitizers() {
         'rodolfo_lp_btn2_label'          => 'sanitize_text_field',
         'rodolfo_lp_btn2_url'            => 'esc_url_raw',
         'rodolfo_lp_sponsored'           => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_lp_nav_enabled' => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_lp_nav_sticky' => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_lp_home_actions' => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_lp_nav_align' => 'rodolfo_sanitize_lp_nav_align',
+        'rodolfo_lp_nav_width_mode' => 'rodolfo_sanitize_lp_nav_width_mode',
+        'rodolfo_lp_header_scope' => 'rodolfo_sanitize_lp_header_scope',
+        'rodolfo_lp_home_source' => 'rodolfo_sanitize_lp_home_source',
+        'rodolfo_lp_home_mobile' => 'rodolfo_sanitize_lp_home_mobile',
+        'rodolfo_lp_nav_max_width' => 'rodolfo_sanitize_lp_optional_number',
+        'rodolfo_lp_header_radius' => 'rodolfo_sanitize_lp_optional_number',
+        'rodolfo_lp_home_width' => 'rodolfo_sanitize_lp_optional_number',
+        'rodolfo_lp_home_gap' => 'rodolfo_sanitize_lp_optional_number',
+        'rodolfo_lp_home_radius' => 'rodolfo_sanitize_lp_optional_number',
+        'rodolfo_lp_nav_bg' => 'sanitize_hex_color',
+        'rodolfo_lp_nav_text' => 'sanitize_hex_color',
+        'rodolfo_lp_btn1_color' => 'sanitize_hex_color',
+        'rodolfo_lp_btn2_color' => 'sanitize_hex_color',
         'rodolfo_lp_slider_scope'        => 'rodolfo_sanitize_lp_slider_scope',
         'rodolfo_lp_slider_interval'     => 'rodolfo_sanitize_lp_interval',
         'rodolfo_lp_slide_1_img'         => 'esc_url_raw',
@@ -283,6 +300,11 @@ function rodolfo_option_sanitizers() {
         'rodolfo_footer_scripts'         => 'scripts',
     );
 
+    for ( $i = 1; $i <= 4; $i++ ) {
+        $map[ "rodolfo_lp_home_btn{$i}_label" ] = 'sanitize_text_field';
+        $map[ "rodolfo_lp_home_btn{$i}_url" ] = 'esc_url_raw';
+        $map[ "rodolfo_lp_home_btn{$i}_color" ] = 'sanitize_hex_color';
+    }
     // One disable switch per optional module (Features tab) — generated from
     // the whitelist, so a new optional module needs no registry edit here.
     foreach ( RODOLFO_OPTIONAL_MODULES as $slug ) {
@@ -308,6 +330,11 @@ function rodolfo_choice_registry() {
         'rodolfo_site_layout'       => array( 'standard' => __( 'Standard — editorial blog', 'rodolfo' ), 'landing' => __( 'Landing — iGaming skin (dark or light) with header buttons and slider', 'rodolfo' ) ),
         'rodolfo_lp_scheme'         => array( 'midnight' => __( 'Midnight Gold — navy and gold', 'rodolfo' ), 'emerald' => __( 'Emerald Table — felt green and gold', 'rodolfo' ), 'crimson' => __( 'Crimson Vegas — deep red and amber', 'rodolfo' ), 'royal' => __( 'Royal Blue — indigo and orange', 'rodolfo' ), 'light' => __( 'Light — white page, red buttons, blue accents', 'rodolfo' ), 'custom' => __( 'Custom — your own colours', 'rodolfo' ) ),
         'rodolfo_social_style'      => array( 'circle' => __( 'Outlined circles', 'rodolfo' ), 'square' => __( 'Rounded squares', 'rodolfo' ), 'filled' => __( 'Filled circles', 'rodolfo' ), 'plain' => __( 'Icons only', 'rodolfo' ) ),
+        'rodolfo_lp_nav_align' => array( 'left' => __( 'Left', 'rodolfo' ), 'center' => __( 'Centre', 'rodolfo' ), 'right' => __( 'Right', 'rodolfo' ) ),
+        'rodolfo_lp_nav_width_mode' => array( 'contained' => __( 'Contained', 'rodolfo' ), 'full' => __( 'Full width', 'rodolfo' ) ),
+        'rodolfo_lp_header_scope' => array( 'all' => __( 'Every landing-layout page', 'rodolfo' ), 'front' => __( 'Homepage only', 'rodolfo' ), 'off' => __( 'Off', 'rodolfo' ) ),
+        'rodolfo_lp_home_source' => array( 'header' => __( 'Reuse header buttons (existing behaviour)', 'rodolfo' ), 'custom' => __( 'Independent homepage buttons', 'rodolfo' ) ),
+        'rodolfo_lp_home_mobile' => array( 'stack' => __( 'Stacked', 'rodolfo' ), 'pair' => __( 'Two per row', 'rodolfo' ) ),
         'rodolfo_lp_slider_scope'   => array( 'front' => __( 'Front page only', 'rodolfo' ), 'all' => __( 'Every page', 'rodolfo' ), 'off' => __( 'Off', 'rodolfo' ) ),
         'rodolfo_header_layout'     => array( 'left' => __( 'Left — logo left, navigation right', 'rodolfo' ), 'centered' => __( 'Centered — stacked logo and navigation', 'rodolfo' ), 'minimal' => __( 'Minimal — compact single row', 'rodolfo' ) ),
         'rodolfo_footer_columns'    => array( '1' => __( '1 column', 'rodolfo' ), '2' => __( '2 columns', 'rodolfo' ), '3' => __( '3 columns', 'rodolfo' ) ),
@@ -328,6 +355,7 @@ function rodolfo_choice_registry() {
 function rodolfo_choice_default( $option ) {
     $defaults = array(
         'rodolfo_home_layout' => 'magazine', 'rodolfo_home_content_mode' => 'card_excerpt',
+        'rodolfo_lp_nav_align' => 'left', 'rodolfo_lp_nav_width_mode' => 'contained', 'rodolfo_lp_header_scope' => 'all', 'rodolfo_lp_home_source' => 'header', 'rodolfo_lp_home_mobile' => 'stack',
         'rodolfo_header_layout' => 'left', 'rodolfo_footer_columns' => '2',
         'rodolfo_site_layout' => 'standard', 'rodolfo_lp_scheme' => 'midnight', 'rodolfo_lp_slider_scope' => 'front', 'rodolfo_social_style' => 'circle',
         'rodolfo_llms_txt_template' => 'editorial', 'rodolfo_ps_mode' => 'deeplink',
@@ -356,6 +384,14 @@ function rodolfo_sanitize_home_layout( $v )       { return rodolfo_sanitize_choi
 function rodolfo_sanitize_home_content_mode( $v ) { return rodolfo_sanitize_choice( 'rodolfo_home_content_mode', $v ); }
 function rodolfo_sanitize_header_layout( $v )     { return rodolfo_sanitize_choice( 'rodolfo_header_layout', $v ); }
 function rodolfo_sanitize_site_layout( $v )       { return rodolfo_sanitize_choice( 'rodolfo_site_layout', $v ); }
+function rodolfo_sanitize_lp_nav_align( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_nav_align', $v ); }
+function rodolfo_sanitize_lp_nav_width_mode( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_nav_width_mode', $v ); }
+function rodolfo_sanitize_lp_header_scope( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_header_scope', $v ); }
+function rodolfo_sanitize_lp_home_source( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_home_source', $v ); }
+function rodolfo_sanitize_lp_home_mobile( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_home_mobile', $v ); }
+function rodolfo_sanitize_lp_optional_number( $v ) {
+    return is_scalar( $v ) && preg_match( '/^\d+$/D', trim( (string) $v ) ) ? (string) min( 2400, (int) $v ) : '';
+}
 function rodolfo_sanitize_lp_scheme( $v )         { return rodolfo_sanitize_choice( 'rodolfo_lp_scheme', $v ); }
 function rodolfo_sanitize_lp_slider_scope( $v )   { return rodolfo_sanitize_choice( 'rodolfo_lp_slider_scope', $v ); }
 function rodolfo_sanitize_social_style( $v )      { return rodolfo_sanitize_choice( 'rodolfo_social_style', $v ); }
@@ -499,6 +535,42 @@ function rodolfo_sanitize_id_list( $value ) {
     return array_values( array_unique( array_filter( array_map( 'absint', $value ) ) ) );
 }
 
+/** Structured settings have a different input contract from text settings. */
+function rodolfo_array_option_sanitizers() {
+    return array( 'rodolfo_sanitize_id_list', 'rodolfo_sanitize_nav_locations', 'rodolfo_sanitize_int_map', 'rodolfo_sanitize_footer_util' );
+}
+
+/** Reject malformed options without casting arrays to strings or numbers. */
+function rodolfo_option_value_valid( $sanitize, $value ) {
+    if ( null === $value || false === $value ) {
+        return true; // Unset options are exported as false.
+    }
+    if ( ! in_array( $sanitize, rodolfo_array_option_sanitizers(), true ) ) {
+        return is_scalar( $value );
+    }
+    if ( 'rodolfo_sanitize_id_list' === $sanitize && is_scalar( $value ) ) {
+        return true; // Legacy CSV format.
+    }
+    if ( ! is_array( $value ) ) {
+        return false;
+    }
+    foreach ( $value as $entry ) {
+        if ( 'rodolfo_sanitize_footer_util' === $sanitize ) {
+            if ( ! is_array( $entry ) ) {
+                return false;
+            }
+            foreach ( $entry as $field ) {
+                if ( ! is_scalar( $field ) && null !== $field ) {
+                    return false;
+                }
+            }
+        } elseif ( ! is_scalar( $entry ) && null !== $entry ) {
+            return false;
+        }
+    }
+    return true;
+}
+
 function rodolfo_register_settings() {
     foreach ( rodolfo_option_sanitizers() as $opt => $sanitize ) {
         if ( 'scripts' === $sanitize ) {
@@ -507,17 +579,24 @@ function rodolfo_register_settings() {
                 'sanitize_callback' => function ( $value ) use ( $opt ) {
                     // Only users with unfiltered_html may store raw markup;
                     // for anyone else the previous value is kept unchanged.
-                    if ( current_user_can( 'unfiltered_html' ) ) {
+                    if ( current_user_can( 'unfiltered_html' ) && rodolfo_option_value_valid( 'scripts', $value ) ) {
                         return (string) $value;
                     }
                     return (string) get_option( $opt, '' );
                 },
             ) );
         } else {
-            $array_sanitizers = array( 'rodolfo_sanitize_id_list', 'rodolfo_sanitize_nav_locations', 'rodolfo_sanitize_int_map', 'rodolfo_sanitize_footer_util' );
             register_setting( 'rodolfo_options_group', $opt, array(
-                'type'              => in_array( $sanitize, $array_sanitizers, true ) ? 'array' : 'string',
-                'sanitize_callback' => $sanitize,
+                'type'              => in_array( $sanitize, rodolfo_array_option_sanitizers(), true ) ? 'array' : 'string',
+                'sanitize_callback' => function ( $value ) use ( $opt, $sanitize ) {
+                    if ( ! rodolfo_option_value_valid( $sanitize, $value ) ) {
+                        add_settings_error( $opt, 'rodolfo_invalid_value', __( 'An invalid setting was ignored.', 'rodolfo' ) );
+                        return get_option( $opt );
+                    }
+                    // Normalize unset scalar options to a string before core
+                    // sanitizers such as esc_url_raw and sanitize_hex_color.
+                    return call_user_func( $sanitize, $value ?? '' );
+                },
             ) );
         }
     }

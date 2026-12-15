@@ -251,6 +251,7 @@ $internal = array(
 	'rodolfo_nav_excluded_pages', // legacy value read once by the nav migration
 	'rodolfo_enable_bctt',        // gate for the disabled click-to-tweet module
 	'rodolfo_unlist_migrated',    // one-shot import of the legacy unlist plugin's IDs
+	'rodolfo_popular_cache_generation', // cache namespace, not a user setting
 	'rodolfo_social_',            // prefix of the per-platform loop
 	'rodolfo_lp_c_',              // prefix of the custom-colour loop (checked below)
 	'rodolfo_lp_preset_v1',       // run-once markers of the Landing preset
@@ -404,6 +405,26 @@ require $root . '/inc/auto-image.php';
 if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
 require $root . '/inc/landing-preset.php';
 require $root . '/inc/icons.php';
+
+// Link-aware excerpt trimming. These stubs cover the pure helper, not WP KSES.
+function wp_html_split( $html ) {
+    return preg_split( '/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+}
+require $root . '/inc/excerpts.php';
+$link = '<a href="https://example.org/path" rel="sponsored">linked words</a>';
+rd_check( 'excerpt keeps complete link and rel', 'Start ' . $link . '…' === rodolfo_trim_link_excerpt( 'Start ' . $link . ' end', 3 ) );
+rd_check( 'excerpt closes a truncated anchor', 'Start <a href="https://example.org/path" rel="sponsored">linked</a>…' === rodolfo_trim_link_excerpt( 'Start ' . $link . ' end', 2 ) );
+rd_check( 'excerpt does not append links after cutoff', 'Start…' === rodolfo_trim_link_excerpt( 'Start ' . $link, 1 ) );
+rd_check( 'excerpt does not add ellipsis when all text fits', $link === rodolfo_trim_link_excerpt( $link, 2 ) );
+rd_check( 'card links remain independently clickable', false !== strpos( rd_read( 'assets/css/theme.min.css' ), '.tk-excerpt a,.card-full a{position:relative;z-index:2}' ) );
+rd_check( 'listing templates use link-aware excerpts', false !== strpos( rd_read( 'template-parts/content/content-card.php' ), 'rodolfo_link_excerpt(' ) && false !== strpos( rd_read( 'index.php' ), 'rodolfo_link_excerpt(' ) && false !== strpos( rd_read( 'inc/landing.php' ), 'rodolfo_link_excerpt(' ) );
+rd_check( 'landing retains existing header buttons as homepage default', 'header' === rodolfo_choice( 'rodolfo_lp_home_source' ) );
+rd_check( 'landing menu alignment validates input', 'left' === rodolfo_sanitize_lp_nav_align( 'invalid' ) );
+rd_check( 'landing width can be full', 'full' === rodolfo_sanitize_lp_nav_width_mode( 'full' ) );
+rd_check( 'landing optional numbers keep blank distinct from zero', '' === rodolfo_sanitize_lp_optional_number( '' ) && '0' === rodolfo_sanitize_lp_optional_number( '0' ) );
+rd_check( 'landing numeric inputs are bounded', '2400' === rodolfo_sanitize_lp_optional_number( '99999' ) && '' === rodolfo_sanitize_lp_optional_number( 'evil' ) );
+rd_check( 'landing action radius defaults to 8px', '8px' === rodolfo_lp_navigation_vars()['--tk-lp-home-radius'] );
+rd_check( 'four independent homepage buttons registered', isset( rodolfo_option_sanitizers()['rodolfo_lp_home_btn4_url'] ) );
 
 // Accent maths.
 rd_check( 'accent defaults to cobalt', '#3d54d6' === rodolfo_accent() );
@@ -629,6 +650,20 @@ rd_check( 'AI crawler guidance does not override wildcard robots restrictions', 
 rd_check( 'related queries override base parameters via array_merge', strpos( rd_read( 'inc/related-posts.php' ), 'new WP_Query( array_merge( $base' ) !== false );
 rd_check( 'settings export excludes Turnstile secret', strpos( rd_read( 'inc/options-actions.php' ), "'rodolfo_turnstile_secret' === \$key" ) !== false );
 rd_check( 'view throttle validates IP and uses a salted hash', strpos( rd_read( 'inc/views.php' ), 'FILTER_VALIDATE_IP' ) !== false && strpos( rd_read( 'inc/views.php' ), 'wp_hash(' ) !== false );
+
+// Regression checks for malformed imports and visibility/cache invariants.
+rd_check( 'scalar options reject arrays', ! rodolfo_option_value_valid( 'esc_url_raw', array( 'bad' ) ) );
+rd_check( 'unset options remain importable', rodolfo_option_value_valid( 'sanitize_text_field', false ) );
+rd_check( 'footer options reject malformed nesting', ! rodolfo_option_value_valid( 'rodolfo_sanitize_footer_util', array( 'faq' => array( 'order' => array( 1 ) ) ) ) );
+rd_check( 'valid footer options accepted', rodolfo_option_value_valid( 'rodolfo_sanitize_footer_util', array( 'faq' => array( 'show' => true, 'label' => 'FAQ', 'order' => 10 ) ) ) );
+rd_check( 'navigation order rejects nested arrays', ! rodolfo_option_value_valid( 'rodolfo_sanitize_int_map', array( 1 => array( 2 ) ) ) );
+rd_check( 'unlisting handles post__in precedence', strpos( $ul, "$" . "query->set( 'post__in', $" . "included ? $" . "included : array( 0 ) )" ) !== false );
+rd_check( 'maintenance precedes response endpoints', strpos( rd_read( 'inc/maintenance.php' ), "'rodolfo_maintenance_mode', 0" ) !== false );
+rd_check( 'ranking cache invalidation uses generation rather than SQL deletion', strpos( rd_read( 'inc/views.php' ), 'wp_generate_uuid4()' ) !== false && strpos( rd_read( 'inc/views.php' ), 'DELETE FROM' ) === false );
+
+rd_check( 'auto image cron respects enabled option', strpos( rd_read( 'inc/auto-image.php' ), "'rodolfo_ai_fill_event', 'rodolfo_ai_run_queued'" ) !== false );
+rd_check( 'auto image workers check real thumbnail', strpos( rd_read( 'inc/auto-image.php' ), 'rodolfo_ai_has_real_thumbnail(' ) !== false );
+rd_check( 'auto image excludes protected posts', strpos( rd_read( 'inc/auto-image.php' ), "'has_password'   => false" ) !== false );
 
 echo "\n";
 echo str_repeat( '=', 48 ) . "\n";

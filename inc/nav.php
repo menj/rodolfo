@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Primary navigation links — shared by the desktop nav and the mobile panel.
 // Falls back to category links when the primary menu is unassigned OR assigned
 // but empty (an empty menu previously produced a blank nav).
-function rodolfo_primary_nav_links( $menu_class ) {
+function rodolfo_primary_nav_links( $menu_class, $landing = false, $mobile = false ) {
     $html = '';
     if ( has_nav_menu( 'primary' ) ) {
         $html = (string) wp_nav_menu( array(
@@ -22,7 +22,8 @@ function rodolfo_primary_nav_links( $menu_class ) {
             'container'      => false,
             'menu_class'     => $menu_class,
             'fallback_cb'    => false,
-            'depth'          => 1,
+            'depth'          => $landing ? 2 : 1,
+            'menu_id'        => $landing ? ( $mobile ? 'tk-lp-menu-mobile' : 'tk-lp-menu-desktop' ) : '',
             'echo'           => false,
         ) );
     }

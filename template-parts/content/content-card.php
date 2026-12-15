@@ -59,11 +59,11 @@ $topic_terms = ! empty( $post_tags ) ? $post_tags : $categories;
                 <?php // Full post HTML on the homepage: contextual links in the body count as root-domain link equity. ?>
                 <div class="prose card-full relative z-20 text-sm"><?php echo apply_filters( 'the_content', get_the_content( null, false ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- core the_content pipeline. ?></div>
             <?php elseif ( 'long_excerpt' === $card_mode ) : ?>
-                <?php // 150+ words of real body text, trimmed at a word boundary. ?>
-                <div class="text-slate-600 dark:text-slate-300 text-sm"><p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( strip_shortcodes( get_the_content( null, false ) ) ), 160, '…' ) ); ?></p></div>
+                <div class="tk-excerpt text-slate-600 dark:text-slate-300 text-sm"><p><?php echo rodolfo_link_excerpt( null, 160 ); // phpcs:ignore WordPress.Security.EscapeOutput -- sanitised inline HTML. ?></p></div>
             <?php else : ?>
-                <div class="text-slate-600 dark:text-slate-300 text-sm line-clamp-2">
-                    <?php the_excerpt(); ?>
+                <?php $card_excerpt = rodolfo_link_excerpt(); ?>
+                <div class="tk-excerpt text-slate-600 dark:text-slate-300 text-sm<?php echo false === stripos( $card_excerpt, '<a ' ) ? ' line-clamp-2' : ''; ?>">
+                    <p><?php echo $card_excerpt; // phpcs:ignore WordPress.Security.EscapeOutput -- sanitised inline HTML. ?></p>
                 </div>
             <?php endif; ?>
         </div>

@@ -59,8 +59,8 @@ function rodolfo_ai_first_image_url( $html ) {
 function rodolfo_ai_query( $title ) {
     $title = wp_strip_all_tags( (string) $title );
     $title = preg_replace( '/[^\p{L}\p{N}\s]+/u', ' ', $title );
-    $words = array_filter( preg_split( '/\s+/u', trim( $title ) ), function ( $w ) {
-        return mb_strlen( $w ) > 2;
+    $words = array_filter( preg_split( '/\s+/u', trim( (string) $title ) ) ?: array(), function ( $w ) {
+        return ( function_exists( 'mb_strlen' ) ? mb_strlen( $w ) : strlen( $w ) ) > 2;
     } );
     return implode( ' ', array_slice( array_values( $words ), 0, 6 ) );
 }
@@ -76,7 +76,7 @@ function rodolfo_ai_search( $provider, $query ) {
     if ( 'pexels' === $provider ) {
         $res = wp_remote_get(
             add_query_arg( array( 'query' => $query, 'orientation' => 'landscape', 'size' => 'large', 'per_page' => 5 ), 'https://api.pexels.com/v1/search' ),
-            array( 'timeout' => 15, 'headers' => array( 'Authorization' => $key ) )
+            array( 'timeout' => 15, 'redirection' => 0, 'limit_response_size' => 1024 * 1024, 'headers' => array( 'Authorization' => $key ) )
         );
         if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
             return null;
@@ -94,7 +94,7 @@ function rodolfo_ai_search( $provider, $query ) {
     }
     $res = wp_remote_get(
         add_query_arg( array( 'key' => $key, 'q' => $query, 'image_type' => 'photo', 'orientation' => 'horizontal', 'safesearch' => 'true', 'per_page' => 5 ), 'https://pixabay.com/api/' ),
-        array( 'timeout' => 15 )
+        array( 'timeout' => 15, 'redirection' => 0, 'limit_response_size' => 1024 * 1024 )
     );
     if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
         return null;
@@ -135,10 +135,10 @@ function rodolfo_ai_sideload( $url, $post_id, $caption = '' ) {
  */
 function rodolfo_ai_fill_post( $post_id ) {
     $post = get_post( $post_id );
-    if ( ! $post || ! in_array( $post->post_type, rodolfo_ai_post_types(), true ) || 'publish' !== $post->post_status ) {
+    if ( ! $post || ! in_array( $post->post_type, rodolfo_ai_post_types(), true ) || 'publish' !== $post->post_status || ! empty( $post->post_password ) ) {
         return '';
     }
-    if ( has_post_thumbnail( $post_id ) ) {
+    if ( rodolfo_ai_has_real_thumbnail( $post_id ) ) {
         return '';
     }
     update_post_meta( $post_id, RODOLFO_AI_TRIED_META, time() );
@@ -186,10 +186,10 @@ function rodolfo_ai_on_save( $post_id, $post ) {
     if ( ! rodolfo_ai_enabled() || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
         return;
     }
-    if ( ! $post || 'publish' !== $post->post_status || ! in_array( $post->post_type, rodolfo_ai_post_types(), true ) ) {
+    if ( ! $post || 'publish' !== $post->post_status || ! in_array( $post->post_type, rodolfo_ai_post_types(), true ) || ! empty( $post->post_password ) ) {
         return;
     }
-    if ( has_post_thumbnail( $post_id ) || get_post_meta( $post_id, RODOLFO_AI_TRIED_META, true ) ) {
+    if ( rodolfo_ai_has_real_thumbnail( $post_id ) || get_post_meta( $post_id, RODOLFO_AI_TRIED_META, true ) ) {
         return;
     }
     if ( ! wp_next_scheduled( 'rodolfo_ai_fill_event', array( (int) $post_id ) ) ) {
@@ -197,7 +197,13 @@ function rodolfo_ai_on_save( $post_id, $post ) {
     }
 }
 add_action( 'save_post', 'rodolfo_ai_on_save', 20, 2 );
-add_action( 'rodolfo_ai_fill_event', 'rodolfo_ai_fill_post' );
+/** Queued jobs must respect the current setting, not the setting at enqueue time. */
+function rodolfo_ai_run_queued( $post_id ) {
+    if ( rodolfo_ai_enabled() ) {
+        rodolfo_ai_fill_post( $post_id );
+    }
+}
+add_action( 'rodolfo_ai_fill_event', 'rodolfo_ai_run_queued' );
 
 /**
  * Background backfill: a few posts per run, then again 30 seconds later until
@@ -217,9 +223,24 @@ function rodolfo_ai_backfill() {
 }
 add_action( 'rodolfo_ai_backfill_event', 'rodolfo_ai_backfill' );
 
+/** Read real thumbnail metadata without the display-only fallback. */
+function rodolfo_ai_has_real_thumbnail( $post_id ) {
+    $priority = has_filter( 'get_post_metadata', 'rodolfo_ai_fallback_thumbnail' );
+    if ( false !== $priority ) {
+        remove_filter( 'get_post_metadata', 'rodolfo_ai_fallback_thumbnail', $priority );
+    }
+    try {
+        return has_post_thumbnail( $post_id );
+    } finally {
+        if ( false !== $priority ) {
+            add_filter( 'get_post_metadata', 'rodolfo_ai_fallback_thumbnail', $priority, 4 );
+        }
+    }
+}
+
 /** Fallback image at display time (front end only, nothing saved). */
 function rodolfo_ai_fallback_thumbnail( $value, $object_id, $meta_key, $single ) {
-    if ( '_thumbnail_id' !== $meta_key || is_admin() || null !== $value ) {
+    if ( '_thumbnail_id' !== $meta_key || is_admin() || wp_doing_cron() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || null !== $value ) {
         return $value;
     }
     static $busy = false;
@@ -227,7 +248,7 @@ function rodolfo_ai_fallback_thumbnail( $value, $object_id, $meta_key, $single )
         return $value;
     }
     $fallback = absint( get_option( 'rodolfo_ai_fallback_id', 0 ) );
-    if ( ! $fallback || ! in_array( get_post_type( $object_id ), rodolfo_ai_post_types(), true ) ) {
+    if ( ! $fallback || ! wp_attachment_is_image( $fallback ) || ! in_array( get_post_type( $object_id ), rodolfo_ai_post_types(), true ) ) {
         return $value;
     }
     $busy = true;
@@ -249,6 +270,7 @@ function rodolfo_ai_missing_ids( $limit ) {
     return get_posts( array(
         'post_type'      => rodolfo_ai_post_types(),
         'post_status'    => 'publish',
+        'has_password'   => false,
         'fields'         => 'ids',
         'posts_per_page' => (int) $limit,
         'orderby'        => 'date',

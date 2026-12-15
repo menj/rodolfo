@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.0.1]
+
+### Added
+- Link-aware manual and automatic excerpts, including archive cards, search, featured stories and landing rows. Core metadata/feed excerpt behaviour remains unchanged.
+- Landing-only navigation controls for menu alignment, contained/full width, header background and text colours, and sticky behaviour. Native two-level menus support hover and keyboard focus on desktop and nested links on mobile.
+- Independent homepage action buttons (up to four), with separate labels, URLs, colours, row width, spacing, radius and mobile arrangement. Existing installations reuse their header buttons until independent mode is selected. Existing outbound-link qualification remains in effect.
+
+### Fixed
+- Prevent stretched article-title overlays from intercepting visible links in excerpts; avoid nested anchors in the featured story.
+
 ## [Unreleased]
 
 ### Added

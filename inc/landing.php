@@ -108,6 +108,48 @@ function rodolfo_lp_vars() {
     return $vars;
 }
 
+/** Landing-only dimensions and colours; defaults preserve existing layouts. */
+function rodolfo_lp_nav_number( $key, $default, $min, $max ) {
+    $value = rodolfo_sanitize_lp_optional_number( get_option( 'rodolfo_lp_' . $key, '' ) );
+    return '' === $value ? $default : max( $min, min( $max, (int) $value ) );
+}
+
+function rodolfo_lp_navigation_vars() {
+    $vars = array();
+    $align = array( 'left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end' );
+    $vars['--tk-lp-nav-align'] = $align[ rodolfo_choice( 'rodolfo_lp_nav_align' ) ];
+    $max = rodolfo_lp_nav_number( 'nav_max_width', 0, 0, 2400 );
+    if ( 'full' === rodolfo_choice( 'rodolfo_lp_nav_width_mode' ) ) {
+        $vars['--tk-lp-nav-width'] = '100%';
+    } elseif ( $max > 0 ) {
+        $vars['--tk-lp-nav-width'] = max( 640, $max ) . 'px';
+    }
+    foreach ( array( 'bg', 'text' ) as $key ) {
+        $color = sanitize_hex_color( (string) get_option( 'rodolfo_lp_nav_' . $key, '' ) );
+        if ( $color ) {
+            $vars['--tk-lp-nav-' . $key] = $color;
+        }
+    }
+    $radius = rodolfo_lp_nav_number( 'header_radius', null, 0, 999 );
+    if ( null !== $radius ) {
+        $vars['--tk-lp-header-radius'] = $radius . 'px';
+    }
+    $vars['--tk-lp-home-width'] = rodolfo_lp_nav_number( 'home_width', 765, 240, 2400 ) . 'px';
+    $vars['--tk-lp-home-gap'] = rodolfo_lp_nav_number( 'home_gap', 24, 0, 64 ) . 'px';
+    $vars['--tk-lp-home-radius'] = rodolfo_lp_nav_number( 'home_radius', 8, 0, 999 ) . 'px';
+    foreach ( array( 'header' => 2, 'home' => 4 ) as $context => $count ) {
+        for ( $i = 1; $i <= $count; $i++ ) {
+            $key = 'header' === $context ? "rodolfo_lp_btn{$i}_color" : "rodolfo_lp_home_btn{$i}_color";
+            $color = sanitize_hex_color( (string) get_option( $key, '' ) );
+            if ( $color ) {
+                $vars[ "--tk-lp-{$context}-{$i}-bg" ] = $color;
+                $vars[ "--tk-lp-{$context}-{$i}-ink" ] = rodolfo_lp_ink( $color );
+            }
+        }
+    }
+    return $vars;
+}
+
 /** rel for a link: sponsored + nofollow when it leaves the site and the option is on. */
 function rodolfo_lp_rel( $url ) {
     $host = wp_parse_url( (string) $url, PHP_URL_HOST );
@@ -223,7 +265,7 @@ function rodolfo_lp_assets() {
             RODOLFO_VERSION
         );
         $css = ':root{';
-        foreach ( rodolfo_lp_vars() as $var => $value ) {
+        foreach ( array_merge( rodolfo_lp_vars(), rodolfo_lp_navigation_vars() ) as $var => $value ) {
             $css .= $var . ':' . $value . ';';
         }
         wp_add_inline_style( $handle, $css . '}' );
@@ -295,24 +337,40 @@ add_action( 'admin_enqueue_scripts', 'rodolfo_lp_admin_assets' );
 
 /* ---- Template parts ---------------------------------------------------- */
 
-/** Header call-to-action buttons; $context 'bar' (header row) or 'menu' (mobile panel). */
+/** Existing header buttons and independent homepage actions use one renderer. */
 function rodolfo_lp_header_buttons( $context = 'bar' ) {
     if ( ! rodolfo_is_landing() ) {
         return;
     }
-    $buttons = array(
-        array( get_option( 'rodolfo_lp_btn1_label', '' ), get_option( 'rodolfo_lp_btn1_url', '' ), 'ghost' ),
-        array( get_option( 'rodolfo_lp_btn2_label', '' ), get_option( 'rodolfo_lp_btn2_url', '' ), 'cta' ),
-    );
+    $home = 'home' === $context;
+    if ( $home ) {
+        if ( ! rodolfo_lp_is_front() || '0' === (string) get_option( 'rodolfo_lp_home_actions', '1' ) ) {
+            return;
+        }
+    } else {
+        $scope = rodolfo_choice( 'rodolfo_lp_header_scope' );
+        if ( 'off' === $scope || ( 'front' === $scope && ! is_front_page() ) ) {
+            return;
+        }
+    }
+    $custom = $home && 'custom' === rodolfo_choice( 'rodolfo_lp_home_source' );
+    $prefix = $custom ? 'rodolfo_lp_home_btn' : 'rodolfo_lp_btn';
+    $count = $custom ? 4 : 2;
     $out = '';
-    foreach ( $buttons as $b ) {
-        if ( '' === trim( (string) $b[0] ) || '' === trim( (string) $b[1] ) ) {
+    for ( $i = 1; $i <= $count; $i++ ) {
+        $label = trim( (string) get_option( $prefix . $i . '_label', '' ) );
+        $raw_url = trim( (string) get_option( $prefix . $i . '_url', '' ) );
+        $url = esc_url( $raw_url, array( 'http', 'https' ) );
+        if ( '' === $label || '' === $url ) {
             continue;
         }
-        $out .= '<a class="tk-lp-btn tk-lp-btn--' . esc_attr( $b[2] ) . '" href="' . esc_url( $b[1] ) . '"' . rodolfo_lp_rel_attr( $b[1] ) . '>' . esc_html( $b[0] ) . '</a>';
+        $style = ! $home && 1 === $i ? 'ghost' : 'cta';
+        $key = $custom ? 'home' : 'header';
+        $out .= '<a class="tk-lp-btn tk-lp-btn--' . esc_attr( $style ) . ' tk-lp-action-' . esc_attr( $key ) . '-' . (int) $i . '" href="' . $url . '"' . rodolfo_lp_rel_attr( $raw_url ) . '>' . esc_html( $label ) . '</a>';
     }
     if ( '' !== $out ) {
-        echo '<div class="tk-lp-actions tk-lp-actions--' . esc_attr( $context ) . '">' . $out . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+        $mobile = $home ? ' tk-lp-home-mobile-' . rodolfo_choice( 'rodolfo_lp_home_mobile' ) : '';
+        echo '<div class="tk-lp-actions tk-lp-actions--' . esc_attr( $context . $mobile ) . '">' . $out . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
     }
 }
 
@@ -472,7 +530,7 @@ function rodolfo_lp_front_row( $id ) {
         echo '<a class="tk-lp-row-img" href="' . esc_url( $url ) . '" tabindex="-1" aria-hidden="true">' . get_the_post_thumbnail( $id, 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput -- core markup.
     }
     echo '<div class="tk-lp-row-body"><h3><a href="' . esc_url( $url ) . '">' . esc_html( get_the_title( $id ) ) . '</a></h3>';
-    echo '<p>' . esc_html( preg_replace( '/\s*\[(?:…|&hellip;|\.\.\.)\]\s*$/u', '…', wp_trim_words( wp_strip_all_tags( get_the_excerpt( $id ) ), 28 ) ) ) . '</p>';
+    echo '<p class="tk-excerpt">' . rodolfo_link_excerpt( $id, 28 ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- sanitised inline HTML.
     echo '<time datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( get_the_date( '', $id ) ) . '</time></div></article>';
 }
 
