@@ -1,0 +1,1 @@
+.tk-parallax-active{overflow:hidden}.tk-parallax-image{translate:0 var(--tk-parallax-y,0px);scale:var(--tk-parallax-scale,1);transition-property:none!important;transform-origin:center center}@media(prefers-reduced-motion:reduce){.tk-parallax-image{translate:none!important;scale:none!important}}

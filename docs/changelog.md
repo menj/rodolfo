@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.0.4]
+
+### Fixed
+- Restore missing dark-mode background utilities used by post cards, author panels and avatars. Card titles, excerpts and author metadata remain legible on dark surfaces throughout the shared listing templates.
+- Restore missing dark hover-border, active-state and decorative text utilities, plus the light author-panel surface. Keep card hover borders subdued in dark mode.
+- Add regression checks for the shipped colour rules. Existing card layout, landing settings and CTA behaviour remain unchanged.
+
+## [4.0.3]
+
+### Added
+- Central CTA destination under Theme Options → Landing, with an opt-in shared mode, six independent button overrides and explicit shared-destination CTA shortcodes. Existing links stay unchanged by default. Tracking parameters are retained, with HTTP(S) validation and no automatic visitor redirect.
+
+## [4.0.2]
+
+### Added
+- Optional image parallax with a master switch, separate hero/featured/card targets, three intensities, landing/standard/both scope and mobile opt-in. Uses viewport observation and animation-frame updates; reduced-motion preferences disable the effect. No assets load when disabled or out of scope.
+
 ## [4.0.1]
 
 ### Added

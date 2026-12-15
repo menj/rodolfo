@@ -160,6 +160,25 @@ foreach ( $css_files as $f ) {
 // Tailwind's reset must cover every element, or w-full + padding overflows the viewport.
 rd_check( 'theme.min.css resets box-sizing on every element', strpos( rd_read( 'assets/css/theme.min.css' ), '*,:after,:before{box-sizing:border-box' ) !== false );
 
+// The utility stylesheet is maintained by hand: missing dark background
+// utilities leave light card backgrounds underneath dark-mode text.
+$rd_theme_css = rd_read( 'assets/css/theme.min.css' );
+$rd_dark_rules = array(
+    '.dark\:bg-slate-900\/60:is(.dark *){background-color:rgba(15,23,42,.6)}',
+    '.dark\:bg-slate-800\/40:is(.dark *){background-color:rgba(30,41,59,.4)}',
+    '.dark\:bg-slate-700:is(.dark *){background-color:#334155}',
+    '.bg-slate-50\/60{background-color:rgba(248,250,252,.6)}',
+    '.dark\:text-slate-700:is(.dark *){color:#334155}',
+    '.dark\:hover\:border-blue-400:hover:is(.dark *){border-color:',
+    '.dark\:active\:bg-slate-700:active:is(.dark *){background-color:#334155}',
+    '.dark\:active\:text-blue-300:active:is(.dark *){color:#93c5fd}',
+    'html.dark .tk-card:hover{border-color:#334155}',
+);
+foreach ( $rd_dark_rules as $rd_rule ) {
+    rd_check( 'colour utility is shipped: ' . $rd_rule, false !== strpos( $rd_theme_css, $rd_rule ) );
+}
+rd_check( 'post cards use the corrected dark surface', false !== strpos( rd_read( 'template-parts/content/content-card.php' ), 'bg-white dark:bg-slate-900/60' ) );
+
 // --- No inline JavaScript in PHP -----------------------------------------
 // Allowed: JSON-LD data blocks, and the render-blocking dark-mode snippet in
 // header.php, which must run before first paint to avoid a light flash.
@@ -425,6 +444,37 @@ rd_check( 'landing optional numbers keep blank distinct from zero', '' === rodol
 rd_check( 'landing numeric inputs are bounded', '2400' === rodolfo_sanitize_lp_optional_number( '99999' ) && '' === rodolfo_sanitize_lp_optional_number( 'evil' ) );
 rd_check( 'landing action radius defaults to 8px', '8px' === rodolfo_lp_navigation_vars()['--tk-lp-home-radius'] );
 rd_check( 'four independent homepage buttons registered', isset( rodolfo_option_sanitizers()['rodolfo_lp_home_btn4_url'] ) );
+
+// Shared destination: opt-in, original links and tracking query preserved.
+$cta_url = 'https://partner.example/path?ref=123&source=site';
+$GLOBALS['rd_options']['rodolfo_lp_cta_destination'] = $cta_url;
+$GLOBALS['rd_options']['rodolfo_lp_btn1_url'] = '/login';
+rd_check( 'shared CTA mode off by default', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+$GLOBALS['rd_options']['rodolfo_lp_cta_shared_enabled'] = '1';
+rd_check( 'shared CTA preserves full query', $cta_url === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+rd_check( 'independent homepage CTA inherits destination', $cta_url === rodolfo_lp_cta_destination( 'rodolfo_lp_home_btn4' ) );
+$GLOBALS['rd_options']['rodolfo_lp_btn1_override'] = '1';
+rd_check( 'individual CTA override wins', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+rd_check( 'shared shortcode uses configured destination', false !== strpos( rodolfo_lp_cta_shortcode( array( 'destination' => 'shared' ), 'Visit' ), esc_url( $cta_url ) ) );
+rd_check( 'explicit shortcode URL stays independent', false !== strpos( rodolfo_lp_cta_shortcode( array( 'url' => '/contact' ), 'Contact' ), 'href="/contact"' ) );
+foreach ( array( 'javascript:alert(1)', '//example.org', 'https://user:pass@example.org', 'https://', 'https://example.org/a b' ) as $bad_url ) {
+    rd_check( 'shared CTA rejects invalid destination ' . $bad_url, '' === rodolfo_sanitize_lp_cta_destination( $bad_url ) );
+}
+$GLOBALS['rd_options']['rodolfo_lp_cta_destination'] = '';
+rd_check( 'empty shared destination does not fall back silently', '' === rodolfo_lp_cta_destination( 'rodolfo_lp_home_btn4' ) && '' === rodolfo_lp_cta_shortcode( array( 'destination' => 'shared' ), 'Visit' ) );
+rd_check( 'overridden button survives empty shared destination', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+unset( $GLOBALS['rd_options']['rodolfo_lp_cta_destination'], $GLOBALS['rd_options']['rodolfo_lp_cta_shared_enabled'], $GLOBALS['rd_options']['rodolfo_lp_btn1_url'], $GLOBALS['rd_options']['rodolfo_lp_btn1_override'] );
+
+// Parallax configuration and scope regression checks.
+require $root . '/inc/parallax.php';
+rd_check( 'parallax landing scope', rodolfo_parallax_scope_matches( 'landing', true ) && ! rodolfo_parallax_scope_matches( 'landing', false ) );
+rd_check( 'parallax standard scope', rodolfo_parallax_scope_matches( 'standard', false ) && ! rodolfo_parallax_scope_matches( 'standard', true ) );
+rd_check( 'parallax both scope', rodolfo_parallax_scope_matches( 'both', false ) && rodolfo_parallax_scope_matches( 'both', true ) );
+rd_check( 'parallax defaults to landing and subtle', 'landing' === rodolfo_choice( 'rodolfo_parallax_scope' ) && 'subtle' === rodolfo_choice( 'rodolfo_parallax_intensity' ) );
+rd_check( 'parallax rejects invalid intensity', 'subtle' === rodolfo_sanitize_parallax_intensity( 'invalid' ) );
+rd_check( 'parallax assets are guarded by master switch', strpos( rd_read( 'inc/parallax.php' ), "get_option( 'rodolfo_parallax_enabled' )" ) !== false );
+rd_check( 'parallax CSS honours reduced motion', strpos( rd_read( 'assets/css/parallax.min.css' ), 'prefers-reduced-motion' ) !== false );
+rd_check( 'parallax uses intersection observer and animation frames', strpos( rd_read( 'assets/js/parallax.min.js' ), 'IntersectionObserver' ) !== false && strpos( rd_read( 'assets/js/parallax.min.js' ), 'requestAnimationFrame' ) !== false );
 
 // Accent maths.
 rd_check( 'accent defaults to cobalt', '#3d54d6' === rodolfo_accent() );

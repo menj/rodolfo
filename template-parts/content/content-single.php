@@ -21,7 +21,7 @@ $rodolfo_width   = $rodolfo_display['full_width'] ? 'max-w-none' : 'max-w-4xl';
 <article id="post-<?php the_ID(); ?>" <?php post_class( $rodolfo_width . ' mx-auto bg-white dark:bg-slate-900 rounded-xl md:rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden' ); ?>>
 
     <?php if ( has_post_thumbnail() && ! $rodolfo_display['hide_featured'] ) : ?>
-        <div class="w-full aspect-[21/9] md:aspect-[2.5/1] overflow-hidden relative">
+        <div class="tk-parallax-featured w-full aspect-[21/9] md:aspect-[2.5/1] overflow-hidden relative">
             <?php the_post_thumbnail( 'full', array( 'class' => 'w-full h-full object-cover', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async' ) ); // LCP image — never lazy-load ?>
         </div>
     <?php endif; ?>

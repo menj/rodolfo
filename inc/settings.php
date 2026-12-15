@@ -192,6 +192,13 @@ function rodolfo_option_sanitizers() {
         'rodolfo_nav_order'              => 'rodolfo_sanitize_int_map',
         'rodolfo_footer_util'            => 'rodolfo_sanitize_footer_util',
         // --- Layout & link-equity switches ---------------------------------
+        'rodolfo_parallax_enabled' => 'rodolfo_sanitize_checkbox',
+        'rodolfo_parallax_hero' => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_parallax_featured' => 'rodolfo_sanitize_checkbox',
+        'rodolfo_parallax_cards' => 'rodolfo_sanitize_checkbox',
+        'rodolfo_parallax_mobile' => 'rodolfo_sanitize_checkbox',
+        'rodolfo_parallax_scope' => 'rodolfo_sanitize_parallax_scope',
+        'rodolfo_parallax_intensity' => 'rodolfo_sanitize_parallax_intensity',
         'rodolfo_home_layout'            => 'rodolfo_sanitize_home_layout',
         'rodolfo_home_content_mode'      => 'rodolfo_sanitize_home_content_mode',
         'rodolfo_header_layout'          => 'rodolfo_sanitize_header_layout',
@@ -210,6 +217,10 @@ function rodolfo_option_sanitizers() {
         'rodolfo_lp_c_muted'                 => 'sanitize_hex_color',
         'rodolfo_lp_c_cta'                   => 'sanitize_hex_color',
         'rodolfo_lp_c_glow'                  => 'sanitize_hex_color',
+        'rodolfo_lp_cta_shared_enabled' => 'rodolfo_sanitize_checkbox',
+        'rodolfo_lp_cta_destination'    => 'rodolfo_sanitize_lp_cta_destination',
+        'rodolfo_lp_btn1_override'      => 'rodolfo_sanitize_checkbox',
+        'rodolfo_lp_btn2_override'      => 'rodolfo_sanitize_checkbox',
         'rodolfo_lp_btn1_label'          => 'sanitize_text_field',
         'rodolfo_lp_btn1_url'            => 'esc_url_raw',
         'rodolfo_lp_btn2_label'          => 'sanitize_text_field',
@@ -303,6 +314,7 @@ function rodolfo_option_sanitizers() {
     for ( $i = 1; $i <= 4; $i++ ) {
         $map[ "rodolfo_lp_home_btn{$i}_label" ] = 'sanitize_text_field';
         $map[ "rodolfo_lp_home_btn{$i}_url" ] = 'esc_url_raw';
+        $map[ "rodolfo_lp_home_btn{$i}_override" ] = 'rodolfo_sanitize_checkbox';
         $map[ "rodolfo_lp_home_btn{$i}_color" ] = 'sanitize_hex_color';
     }
     // One disable switch per optional module (Features tab) — generated from
@@ -325,6 +337,8 @@ function rodolfo_option_sanitizers() {
  */
 function rodolfo_choice_registry() {
     return array(
+        'rodolfo_parallax_scope' => array( 'landing' => __( 'Landing only', 'rodolfo' ), 'standard' => __( 'Standard only', 'rodolfo' ), 'both' => __( 'Both layouts', 'rodolfo' ) ),
+        'rodolfo_parallax_intensity' => array( 'subtle' => __( 'Subtle', 'rodolfo' ), 'medium' => __( 'Medium', 'rodolfo' ), 'strong' => __( 'Strong', 'rodolfo' ) ),
         'rodolfo_home_layout'       => array( 'stream' => __( 'Stream — single-column editorial feed', 'rodolfo' ), 'grid' => __( 'Grid — uniform 2/3-column cards', 'rodolfo' ), 'magazine' => __( 'Magazine — lead post + grid', 'rodolfo' ) ),
         'rodolfo_home_content_mode' => array( 'card_excerpt' => __( 'Card excerpt (short)', 'rodolfo' ), 'long_excerpt' => __( 'Long excerpt (150+ words)', 'rodolfo' ), 'full' => __( 'Full post content', 'rodolfo' ) ),
         'rodolfo_site_layout'       => array( 'standard' => __( 'Standard — editorial blog', 'rodolfo' ), 'landing' => __( 'Landing — iGaming skin (dark or light) with header buttons and slider', 'rodolfo' ) ),
@@ -354,6 +368,7 @@ function rodolfo_choice_registry() {
 
 function rodolfo_choice_default( $option ) {
     $defaults = array(
+        'rodolfo_parallax_scope' => 'landing', 'rodolfo_parallax_intensity' => 'subtle',
         'rodolfo_home_layout' => 'magazine', 'rodolfo_home_content_mode' => 'card_excerpt',
         'rodolfo_lp_nav_align' => 'left', 'rodolfo_lp_nav_width_mode' => 'contained', 'rodolfo_lp_header_scope' => 'all', 'rodolfo_lp_home_source' => 'header', 'rodolfo_lp_home_mobile' => 'stack',
         'rodolfo_header_layout' => 'left', 'rodolfo_footer_columns' => '2',
@@ -380,6 +395,8 @@ function rodolfo_sanitize_choice( $option, $value ) {
     $value    = (string) $value;
     return isset( $registry[ $option ][ $value ] ) ? $value : rodolfo_choice_default( $option );
 }
+function rodolfo_sanitize_parallax_scope( $v ) { return rodolfo_sanitize_choice( 'rodolfo_parallax_scope', $v ); }
+function rodolfo_sanitize_parallax_intensity( $v ) { return rodolfo_sanitize_choice( 'rodolfo_parallax_intensity', $v ); }
 function rodolfo_sanitize_home_layout( $v )       { return rodolfo_sanitize_choice( 'rodolfo_home_layout', $v ); }
 function rodolfo_sanitize_home_content_mode( $v ) { return rodolfo_sanitize_choice( 'rodolfo_home_content_mode', $v ); }
 function rodolfo_sanitize_header_layout( $v )     { return rodolfo_sanitize_choice( 'rodolfo_header_layout', $v ); }
@@ -389,6 +406,22 @@ function rodolfo_sanitize_lp_nav_width_mode( $v ) { return rodolfo_sanitize_choi
 function rodolfo_sanitize_lp_header_scope( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_header_scope', $v ); }
 function rodolfo_sanitize_lp_home_source( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_home_source', $v ); }
 function rodolfo_sanitize_lp_home_mobile( $v ) { return rodolfo_sanitize_choice( 'rodolfo_lp_home_mobile', $v ); }
+/** Shared CTA destination must be an absolute HTTP(S) URL without credentials. */
+function rodolfo_sanitize_lp_cta_destination( $value ) {
+    if ( ! is_string( $value ) ) {
+        return '';
+    }
+    $value = trim( $value );
+    if ( '' === $value || ! preg_match( '#^https?://#i', $value ) || preg_match( '/[\x00-\x20\x7f\\\\]/', $value ) ) {
+        return '';
+    }
+    $parts = wp_parse_url( $value );
+    if ( ! is_array( $parts ) || empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+        return '';
+    }
+    return esc_url_raw( $value, array( 'http', 'https' ) );
+}
+
 function rodolfo_sanitize_lp_optional_number( $v ) {
     return is_scalar( $v ) && preg_match( '/^\d+$/D', trim( (string) $v ) ) ? (string) min( 2400, (int) $v ) : '';
 }

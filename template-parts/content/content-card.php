@@ -27,7 +27,7 @@ $topic_terms = ! empty( $post_tags ) ? $post_tags : $categories;
 ?>
 <div class="tk-card relative flex flex-col h-full group cursor-pointer focus-within:ring-2 focus-within:ring-blue-500 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 overflow-hidden">
 
-        <div class="overflow-hidden rounded-lg aspect-[16/10] bg-slate-100 dark:bg-slate-800 mb-4 relative">
+        <div class="tk-parallax-card overflow-hidden rounded-lg aspect-[16/10] bg-slate-100 dark:bg-slate-800 mb-4 relative">
             <?php if ( ! empty( $categories ) ) : ?>
                 <span class="absolute left-0 top-0 h-1 w-full z-10" style="background-color:<?php echo esc_attr( rodolfo_category_color( $categories[0]->term_id ) ); ?>" aria-hidden="true"></span>
             <?php endif; ?>

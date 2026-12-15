@@ -86,6 +86,7 @@ foreach ( array(
     'auto-image',     // automatic featured images: first content image, stock photo, fallback
     'content-hygiene',// image alt/size, nofollow toggle, comment link rel, meta boxes
     'excerpts',       // safe link-aware editorial listing excerpts
+    'parallax',       // opt-in, motion-aware image effects
 ) as $rodolfo_module ) {
     // A disabled optional module is never even required; templates guard every
     // optional helper with function_exists.
