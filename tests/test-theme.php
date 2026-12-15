@@ -406,6 +406,26 @@ if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) {
 require $root . '/inc/landing-preset.php';
 require $root . '/inc/icons.php';
 
+// Link-aware excerpt trimming. These stubs cover the pure helper, not WP KSES.
+function wp_html_split( $html ) {
+    return preg_split( '/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+}
+require $root . '/inc/excerpts.php';
+$link = '<a href="https://example.org/path" rel="sponsored">linked words</a>';
+rd_check( 'excerpt keeps complete link and rel', 'Start ' . $link . '…' === rodolfo_trim_link_excerpt( 'Start ' . $link . ' end', 3 ) );
+rd_check( 'excerpt closes a truncated anchor', 'Start <a href="https://example.org/path" rel="sponsored">linked</a>…' === rodolfo_trim_link_excerpt( 'Start ' . $link . ' end', 2 ) );
+rd_check( 'excerpt does not append links after cutoff', 'Start…' === rodolfo_trim_link_excerpt( 'Start ' . $link, 1 ) );
+rd_check( 'excerpt does not add ellipsis when all text fits', $link === rodolfo_trim_link_excerpt( $link, 2 ) );
+rd_check( 'card links remain independently clickable', false !== strpos( rd_read( 'assets/css/theme.min.css' ), '.tk-excerpt a,.card-full a{position:relative;z-index:2}' ) );
+rd_check( 'listing templates use link-aware excerpts', false !== strpos( rd_read( 'template-parts/content/content-card.php' ), 'rodolfo_link_excerpt(' ) && false !== strpos( rd_read( 'index.php' ), 'rodolfo_link_excerpt(' ) && false !== strpos( rd_read( 'inc/landing.php' ), 'rodolfo_link_excerpt(' ) );
+rd_check( 'landing retains existing header buttons as homepage default', 'header' === rodolfo_choice( 'rodolfo_lp_home_source' ) );
+rd_check( 'landing menu alignment validates input', 'left' === rodolfo_sanitize_lp_nav_align( 'invalid' ) );
+rd_check( 'landing width can be full', 'full' === rodolfo_sanitize_lp_nav_width_mode( 'full' ) );
+rd_check( 'landing optional numbers keep blank distinct from zero', '' === rodolfo_sanitize_lp_optional_number( '' ) && '0' === rodolfo_sanitize_lp_optional_number( '0' ) );
+rd_check( 'landing numeric inputs are bounded', '2400' === rodolfo_sanitize_lp_optional_number( '99999' ) && '' === rodolfo_sanitize_lp_optional_number( 'evil' ) );
+rd_check( 'landing action radius defaults to 8px', '8px' === rodolfo_lp_navigation_vars()['--tk-lp-home-radius'] );
+rd_check( 'four independent homepage buttons registered', isset( rodolfo_option_sanitizers()['rodolfo_lp_home_btn4_url'] ) );
+
 // Accent maths.
 rd_check( 'accent defaults to cobalt', '#3d54d6' === rodolfo_accent() );
 $GLOBALS['rd_options']['mod:rodolfo_accent'] = 'not-a-colour';
