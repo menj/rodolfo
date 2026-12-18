@@ -160,6 +160,25 @@ foreach ( $css_files as $f ) {
 // Tailwind's reset must cover every element, or w-full + padding overflows the viewport.
 rd_check( 'theme.min.css resets box-sizing on every element', strpos( rd_read( 'assets/css/theme.min.css' ), '*,:after,:before{box-sizing:border-box' ) !== false );
 
+// The utility stylesheet is maintained by hand: missing dark background
+// utilities leave light card backgrounds underneath dark-mode text.
+$rd_theme_css = rd_read( 'assets/css/theme.min.css' );
+$rd_dark_rules = array(
+    '.dark\:bg-slate-900\/60:is(.dark *){background-color:rgba(15,23,42,.6)}',
+    '.dark\:bg-slate-800\/40:is(.dark *){background-color:rgba(30,41,59,.4)}',
+    '.dark\:bg-slate-700:is(.dark *){background-color:#334155}',
+    '.bg-slate-50\/60{background-color:rgba(248,250,252,.6)}',
+    '.dark\:text-slate-700:is(.dark *){color:#334155}',
+    '.dark\:hover\:border-blue-400:hover:is(.dark *){border-color:',
+    '.dark\:active\:bg-slate-700:active:is(.dark *){background-color:#334155}',
+    '.dark\:active\:text-blue-300:active:is(.dark *){color:#93c5fd}',
+    'html.dark .tk-card:hover{border-color:#334155}',
+);
+foreach ( $rd_dark_rules as $rd_rule ) {
+    rd_check( 'colour utility is shipped: ' . $rd_rule, false !== strpos( $rd_theme_css, $rd_rule ) );
+}
+rd_check( 'post cards use the corrected dark surface', false !== strpos( rd_read( 'template-parts/content/content-card.php' ), 'bg-white dark:bg-slate-900/60' ) );
+
 // --- No inline JavaScript in PHP -----------------------------------------
 // Allowed: JSON-LD data blocks, and the render-blocking dark-mode snippet in
 // header.php, which must run before first paint to avoid a light flash.
@@ -251,8 +270,16 @@ $internal = array(
 	'rodolfo_nav_excluded_pages', // legacy value read once by the nav migration
 	'rodolfo_enable_bctt',        // gate for the disabled click-to-tweet module
 	'rodolfo_unlist_migrated',    // one-shot import of the legacy unlist plugin's IDs
+	'rodolfo_popular_cache_generation', // cache namespace, not a user setting
 	'rodolfo_social_',            // prefix of the per-platform loop
 	'rodolfo_lp_c_',              // prefix of the custom-colour loop (checked below)
+	'rodolfo_lp_preset_v1',       // run-once markers of the Landing preset
+	'rodolfo_lp_preset_slides',
+	'rodolfo_lp_preset_cats',
+	'rodolfo_lp_preset_desc',
+	'rodolfo_lp_',                // prefix of computed rodolfo_lp_* reads (each key registered separately)
+	'rodolfo_lp_nav_',            // prefix of computed landing-nav colour reads
+	'rodolfo_ai_',                // prefix of the per-provider API key options (own form, not registered)
 );
 $disabled_files = array( 'inc/donate.php', 'inc/click-to-tweet.php', 'inc/login.php' );
 foreach ( $php_files as $f ) {
@@ -394,7 +421,62 @@ require $root . '/inc/endmark.php';
 require $root . '/inc/schema.php';
 require $root . '/inc/footnotes.php';
 require $root . '/inc/landing.php';
+if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
+require $root . '/inc/auto-image.php';
+if ( ! function_exists( 'apply_filters' ) ) { function apply_filters( $t, $v ) { return $v; } }
+require $root . '/inc/landing-preset.php';
 require $root . '/inc/icons.php';
+
+// Link-aware excerpt trimming. These stubs cover the pure helper, not WP KSES.
+function wp_html_split( $html ) {
+    return preg_split( '/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+}
+require $root . '/inc/excerpts.php';
+$link = '<a href="https://example.org/path" rel="sponsored">linked words</a>';
+rd_check( 'excerpt keeps complete link and rel', 'Start ' . $link . '…' === rodolfo_trim_link_excerpt( 'Start ' . $link . ' end', 3 ) );
+rd_check( 'excerpt closes a truncated anchor', 'Start <a href="https://example.org/path" rel="sponsored">linked</a>…' === rodolfo_trim_link_excerpt( 'Start ' . $link . ' end', 2 ) );
+rd_check( 'excerpt does not append links after cutoff', 'Start…' === rodolfo_trim_link_excerpt( 'Start ' . $link, 1 ) );
+rd_check( 'excerpt does not add ellipsis when all text fits', $link === rodolfo_trim_link_excerpt( $link, 2 ) );
+rd_check( 'card links remain independently clickable', false !== strpos( rd_read( 'assets/css/theme.min.css' ), '.tk-excerpt a,.card-full a{position:relative;z-index:2}' ) );
+rd_check( 'listing templates use link-aware excerpts', false !== strpos( rd_read( 'template-parts/content/content-card.php' ), 'rodolfo_link_excerpt(' ) && false !== strpos( rd_read( 'index.php' ), 'rodolfo_link_excerpt(' ) && false !== strpos( rd_read( 'inc/landing.php' ), 'rodolfo_link_excerpt(' ) );
+rd_check( 'landing retains existing header buttons as homepage default', 'header' === rodolfo_choice( 'rodolfo_lp_home_source' ) );
+rd_check( 'landing menu alignment validates input', 'left' === rodolfo_sanitize_lp_nav_align( 'invalid' ) );
+rd_check( 'landing width can be full', 'full' === rodolfo_sanitize_lp_nav_width_mode( 'full' ) );
+rd_check( 'landing optional numbers keep blank distinct from zero', '' === rodolfo_sanitize_lp_optional_number( '' ) && '0' === rodolfo_sanitize_lp_optional_number( '0' ) );
+rd_check( 'landing numeric inputs are bounded', '2400' === rodolfo_sanitize_lp_optional_number( '99999' ) && '' === rodolfo_sanitize_lp_optional_number( 'evil' ) );
+rd_check( 'landing action radius defaults to 8px', '8px' === rodolfo_lp_navigation_vars()['--tk-lp-home-radius'] );
+rd_check( 'four independent homepage buttons registered', isset( rodolfo_option_sanitizers()['rodolfo_lp_home_btn4_url'] ) );
+
+// Shared destination: opt-in, original links and tracking query preserved.
+$cta_url = 'https://partner.example/path?ref=123&source=site';
+$GLOBALS['rd_options']['rodolfo_lp_cta_destination'] = $cta_url;
+$GLOBALS['rd_options']['rodolfo_lp_btn1_url'] = '/login';
+rd_check( 'shared CTA mode off by default', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+$GLOBALS['rd_options']['rodolfo_lp_cta_shared_enabled'] = '1';
+rd_check( 'shared CTA preserves full query', $cta_url === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+rd_check( 'independent homepage CTA inherits destination', $cta_url === rodolfo_lp_cta_destination( 'rodolfo_lp_home_btn4' ) );
+$GLOBALS['rd_options']['rodolfo_lp_btn1_override'] = '1';
+rd_check( 'individual CTA override wins', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+rd_check( 'shared shortcode uses configured destination', false !== strpos( rodolfo_lp_cta_shortcode( array( 'destination' => 'shared' ), 'Visit' ), esc_url( $cta_url ) ) );
+rd_check( 'explicit shortcode URL stays independent', false !== strpos( rodolfo_lp_cta_shortcode( array( 'url' => '/contact' ), 'Contact' ), 'href="/contact"' ) );
+foreach ( array( 'javascript:alert(1)', '//example.org', 'https://user:pass@example.org', 'https://', 'https://example.org/a b' ) as $bad_url ) {
+    rd_check( 'shared CTA rejects invalid destination ' . $bad_url, '' === rodolfo_sanitize_lp_cta_destination( $bad_url ) );
+}
+$GLOBALS['rd_options']['rodolfo_lp_cta_destination'] = '';
+rd_check( 'empty shared destination does not fall back silently', '' === rodolfo_lp_cta_destination( 'rodolfo_lp_home_btn4' ) && '' === rodolfo_lp_cta_shortcode( array( 'destination' => 'shared' ), 'Visit' ) );
+rd_check( 'overridden button survives empty shared destination', '/login' === rodolfo_lp_cta_destination( 'rodolfo_lp_btn1' ) );
+unset( $GLOBALS['rd_options']['rodolfo_lp_cta_destination'], $GLOBALS['rd_options']['rodolfo_lp_cta_shared_enabled'], $GLOBALS['rd_options']['rodolfo_lp_btn1_url'], $GLOBALS['rd_options']['rodolfo_lp_btn1_override'] );
+
+// Parallax configuration and scope regression checks.
+require $root . '/inc/parallax.php';
+rd_check( 'parallax landing scope', rodolfo_parallax_scope_matches( 'landing', true ) && ! rodolfo_parallax_scope_matches( 'landing', false ) );
+rd_check( 'parallax standard scope', rodolfo_parallax_scope_matches( 'standard', false ) && ! rodolfo_parallax_scope_matches( 'standard', true ) );
+rd_check( 'parallax both scope', rodolfo_parallax_scope_matches( 'both', false ) && rodolfo_parallax_scope_matches( 'both', true ) );
+rd_check( 'parallax defaults to landing and subtle', 'landing' === rodolfo_choice( 'rodolfo_parallax_scope' ) && 'subtle' === rodolfo_choice( 'rodolfo_parallax_intensity' ) );
+rd_check( 'parallax rejects invalid intensity', 'subtle' === rodolfo_sanitize_parallax_intensity( 'invalid' ) );
+rd_check( 'parallax assets are guarded by master switch', strpos( rd_read( 'inc/parallax.php' ), "get_option( 'rodolfo_parallax_enabled' )" ) !== false );
+rd_check( 'parallax CSS honours reduced motion', strpos( rd_read( 'assets/css/parallax.min.css' ), 'prefers-reduced-motion' ) !== false );
+rd_check( 'parallax uses intersection observer and animation frames', strpos( rd_read( 'assets/js/parallax.min.js' ), 'IntersectionObserver' ) !== false && strpos( rd_read( 'assets/js/parallax.min.js' ), 'requestAnimationFrame' ) !== false );
 
 // Accent maths.
 rd_check( 'accent defaults to cobalt', '#3d54d6' === rodolfo_accent() );
@@ -480,6 +562,11 @@ rd_check( 'every scheme choice has colours (plus Custom)', array_keys( $reg['rod
 foreach ( rodolfo_lp_schemes() as $name => $sch ) {
 	rd_check( "scheme $name defines all tokens", array( 'bg', 'surface', 'line', 'text', 'muted', 'cta', 'glow' ) === array_keys( $sch ) );
 }
+rd_check( 'auto image: first <img> src is found', 'https://x.test/a.jpg' === rodolfo_ai_first_image_url( '<p>hi</p><img class="a" src="https://x.test/a.jpg" alt=""><img src="b.jpg">' ) );
+rd_check( 'auto image: no <img> gives empty string', '' === rodolfo_ai_first_image_url( '<p>text only</p>' ) );
+rd_check( 'auto image: query drops short words and punctuation', 'Best slot games 2026' === rodolfo_ai_query( 'The <b>Best</b> slot, games: of 2026!' ) || 'Best slot games 2026' === rodolfo_ai_query( 'Best slot, games: of 2026!' ) );
+rd_check( 'auto image: query is capped at 6 words', 6 === count( explode( ' ', rodolfo_ai_query( 'one1 two2 three4 four5 five6 six77 seven8 eight9' ) ) ) );
+rd_check( 'preset: every category rule has a name and keywords', count( array_filter( rodolfo_lpp_cat_rules(), function ( $r ) { return is_string( $r[0] ) && $r[0] && is_array( $r[1] ) && $r[1]; } ) ) === count( rodolfo_lpp_cat_rules() ) );
 rd_check( 'ink: dark text on gold', '#111111' === rodolfo_lp_ink( '#f5b301' ) );
 rd_check( 'ink: white text on navy', '#ffffff' === rodolfo_lp_ink( '#1e3a8a' ) );
 rd_check( 'ink: 3-digit hex', '#111111' === rodolfo_lp_ink( '#ff0' ) );
@@ -615,6 +702,20 @@ rd_check( 'AI crawler guidance does not override wildcard robots restrictions', 
 rd_check( 'related queries override base parameters via array_merge', strpos( rd_read( 'inc/related-posts.php' ), 'new WP_Query( array_merge( $base' ) !== false );
 rd_check( 'settings export excludes Turnstile secret', strpos( rd_read( 'inc/options-actions.php' ), "'rodolfo_turnstile_secret' === \$key" ) !== false );
 rd_check( 'view throttle validates IP and uses a salted hash', strpos( rd_read( 'inc/views.php' ), 'FILTER_VALIDATE_IP' ) !== false && strpos( rd_read( 'inc/views.php' ), 'wp_hash(' ) !== false );
+
+// Regression checks for malformed imports and visibility/cache invariants.
+rd_check( 'scalar options reject arrays', ! rodolfo_option_value_valid( 'esc_url_raw', array( 'bad' ) ) );
+rd_check( 'unset options remain importable', rodolfo_option_value_valid( 'sanitize_text_field', false ) );
+rd_check( 'footer options reject malformed nesting', ! rodolfo_option_value_valid( 'rodolfo_sanitize_footer_util', array( 'faq' => array( 'order' => array( 1 ) ) ) ) );
+rd_check( 'valid footer options accepted', rodolfo_option_value_valid( 'rodolfo_sanitize_footer_util', array( 'faq' => array( 'show' => true, 'label' => 'FAQ', 'order' => 10 ) ) ) );
+rd_check( 'navigation order rejects nested arrays', ! rodolfo_option_value_valid( 'rodolfo_sanitize_int_map', array( 1 => array( 2 ) ) ) );
+rd_check( 'unlisting handles post__in precedence', strpos( $ul, "$" . "query->set( 'post__in', $" . "included ? $" . "included : array( 0 ) )" ) !== false );
+rd_check( 'maintenance precedes response endpoints', strpos( rd_read( 'inc/maintenance.php' ), "'rodolfo_maintenance_mode', 0" ) !== false );
+rd_check( 'ranking cache invalidation uses generation rather than SQL deletion', strpos( rd_read( 'inc/views.php' ), 'wp_generate_uuid4()' ) !== false && strpos( rd_read( 'inc/views.php' ), 'DELETE FROM' ) === false );
+
+rd_check( 'auto image cron respects enabled option', strpos( rd_read( 'inc/auto-image.php' ), "'rodolfo_ai_fill_event', 'rodolfo_ai_run_queued'" ) !== false );
+rd_check( 'auto image workers check real thumbnail', strpos( rd_read( 'inc/auto-image.php' ), 'rodolfo_ai_has_real_thumbnail(' ) !== false );
+rd_check( 'auto image excludes protected posts', strpos( rd_read( 'inc/auto-image.php' ), "'has_password'   => false" ) !== false );
 
 echo "\n";
 echo str_repeat( '=', 48 ) . "\n";

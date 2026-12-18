@@ -8,8 +8,12 @@
         // explicitly chosen dark via the toggle. The OS `prefers-color-scheme`
         // setting is deliberately NOT consulted for the initial state — a
         // stored choice is the only thing that turns dark mode on. The Landing
-        // layout (data-skin="landing") is a dark skin and always stays dark.
-        if (document.documentElement.getAttribute('data-skin') === 'landing' || localStorage.getItem('theme') === 'dark') {
+        // layout (data-skin="landing") stays dark, except its light tone
+        // (data-lp-tone="light"), which always stays light.
+        var de = document.documentElement;
+        if (de.getAttribute('data-lp-tone') === 'light') {
+            de.classList.remove('dark');
+        } else if (de.getAttribute('data-skin') === 'landing' || localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');
@@ -39,12 +43,14 @@
 <?php
 $header_layout = function_exists( 'rodolfo_choice' ) ? rodolfo_choice( 'rodolfo_header_layout' ) : 'left';
 $is_landing    = function_exists( 'rodolfo_is_landing' ) && rodolfo_is_landing();
+$landing_nav   = ! $is_landing || '0' !== (string) get_option( 'rodolfo_lp_nav_enabled', '1' );
+$header_sticky = ! $is_landing || '0' !== (string) get_option( 'rodolfo_lp_nav_sticky', '1' );
 if ( $is_landing ) {
     $header_layout = 'landing';
 }
 ?>
 <div class="relative z-10 flex flex-col flex-grow">
-    <header id="site-header" data-layout="<?php echo esc_attr( $header_layout ); ?>" class="hdr border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md sticky top-0 z-40 transition-colors">
+    <header id="site-header" data-layout="<?php echo esc_attr( $header_layout ); ?>" class="hdr border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md <?php echo $header_sticky ? 'sticky top-0' : 'relative'; ?> z-40 transition-colors">
         <div class="hdr-row max-w-[1400px] mx-auto px-4 md:px-8 py-4 flex items-center justify-between gap-8">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="no-underline" rel="home">
                 <div class="flex items-center gap-3 group cursor-pointer flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1">
@@ -83,9 +89,11 @@ if ( $is_landing ) {
                 </div>
             </a>
 
-            <nav class="hidden md:flex items-center gap-4 text-sm text-slate-600 dark:text-slate-300 font-medium flex-grow" aria-label="<?php esc_attr_e( 'Primary', 'rodolfo' ); ?>">
-                <?php echo rodolfo_primary_nav_links( 'flex items-center gap-4' ); ?>
+            <?php if ( $landing_nav ) : ?>
+            <nav class="hidden md:flex items-center gap-4 text-sm text-slate-600 dark:text-slate-300 font-medium flex-grow<?php echo $is_landing ? ' tk-lp-desktop-nav' : ''; ?>" aria-label="<?php esc_attr_e( 'Primary', 'rodolfo' ); ?>">
+                <?php echo rodolfo_primary_nav_links( $is_landing ? 'tk-lp-nav-list' : 'flex items-center gap-4', $is_landing ); ?>
             </nav>
+            <?php endif; ?>
 
             <div class="flex items-center gap-3">
                 <?php if ( $is_landing ) : ?>
@@ -130,9 +138,11 @@ if ( $is_landing ) {
                     <?php echo rodolfo_icon( 'search', 'w-4 h-4 absolute left-3 text-slate-400 dark:text-slate-500' ); ?>
                     <input type="search" class="pl-9 h-9 w-full rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 transition-all text-sm dark:text-white dark:placeholder:text-slate-500 outline-none" placeholder="<?php esc_attr_e( 'Search…', 'rodolfo' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>" name="s" aria-label="<?php esc_attr_e( 'Search', 'rodolfo' ); ?>" />
                 </form>
+                <?php if ( $landing_nav ) : ?>
                 <nav class="flex flex-col gap-3 text-sm text-slate-600 dark:text-slate-300 font-medium" aria-label="<?php esc_attr_e( 'Mobile', 'rodolfo' ); ?>">
-                    <?php echo rodolfo_primary_nav_links( 'flex flex-col gap-3' ); ?>
+                    <?php echo rodolfo_primary_nav_links( $is_landing ? 'tk-lp-nav-list' : 'flex flex-col gap-3', $is_landing, true ); ?>
                 </nav>
+                <?php endif; ?>
                 <?php if ( $is_landing ) { rodolfo_lp_header_buttons( 'menu' ); } ?>
             </div>
         </div>

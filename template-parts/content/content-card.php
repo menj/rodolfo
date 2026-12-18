@@ -27,7 +27,7 @@ $topic_terms = ! empty( $post_tags ) ? $post_tags : $categories;
 ?>
 <div class="tk-card relative flex flex-col h-full group cursor-pointer focus-within:ring-2 focus-within:ring-blue-500 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 overflow-hidden">
 
-        <div class="overflow-hidden rounded-lg aspect-[16/10] bg-slate-100 dark:bg-slate-800 mb-4 relative">
+        <div class="tk-parallax-card overflow-hidden rounded-lg aspect-[16/10] bg-slate-100 dark:bg-slate-800 mb-4 relative">
             <?php if ( ! empty( $categories ) ) : ?>
                 <span class="absolute left-0 top-0 h-1 w-full z-10" style="background-color:<?php echo esc_attr( rodolfo_category_color( $categories[0]->term_id ) ); ?>" aria-hidden="true"></span>
             <?php endif; ?>
@@ -59,11 +59,11 @@ $topic_terms = ! empty( $post_tags ) ? $post_tags : $categories;
                 <?php // Full post HTML on the homepage: contextual links in the body count as root-domain link equity. ?>
                 <div class="prose card-full relative z-20 text-sm"><?php echo apply_filters( 'the_content', get_the_content( null, false ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- core the_content pipeline. ?></div>
             <?php elseif ( 'long_excerpt' === $card_mode ) : ?>
-                <?php // 150+ words of real body text, trimmed at a word boundary. ?>
-                <div class="text-slate-600 dark:text-slate-300 text-sm"><p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( strip_shortcodes( get_the_content( null, false ) ) ), 160, '…' ) ); ?></p></div>
+                <div class="tk-excerpt text-slate-600 dark:text-slate-300 text-sm"><p><?php echo rodolfo_link_excerpt( null, 160 ); // phpcs:ignore WordPress.Security.EscapeOutput -- sanitised inline HTML. ?></p></div>
             <?php else : ?>
-                <div class="text-slate-600 dark:text-slate-300 text-sm line-clamp-2">
-                    <?php the_excerpt(); ?>
+                <?php $card_excerpt = rodolfo_link_excerpt(); ?>
+                <div class="tk-excerpt text-slate-600 dark:text-slate-300 text-sm<?php echo false === stripos( $card_excerpt, '<a ' ) ? ' line-clamp-2' : ''; ?>">
+                    <p><?php echo $card_excerpt; // phpcs:ignore WordPress.Security.EscapeOutput -- sanitised inline HTML. ?></p>
                 </div>
             <?php endif; ?>
         </div>

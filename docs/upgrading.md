@@ -237,7 +237,14 @@ phases gain a `✓` on the heading.
 
 ## Migration history
 
-## Upgrading to the next release (Unreleased changes)
+## Upgrading to 4.0.1 – 4.0.4: preset, auto images, CTA destination, parallax
+
+- **Landing starter preset (4.0.1).** On the first request after updating, `inc/landing-preset.php` fills every Landing setting that is still empty. A site that never saved the layout switch is moved to the **Landing layout with the Light scheme**. It also renames the default category, moves posts that sit only in it into keyword categories, and builds a Primary menu. Saved settings are not replaced. To keep a site exactly as it was, add `add_filter( 'rodolfo_lp_preset_enabled', '__return_false' );` to a child theme or mu-plugin **before** updating.
+- **Automatic featured images.** Posts without a featured image get one after publishing. Put stock-photo keys in `wp-config.php` (`RODOLFO_PEXELS_KEY`, `RODOLFO_PIXABAY_KEY`) rather than in the database if you share exports. Turn the feature off under Settings → Auto images.
+- **CTA destination (4.0.3)** and **parallax (4.0.2)** are off by default; nothing changes until you switch them on.
+- **4.0.4** restores missing dark-mode utilities; no action needed.
+
+## Upgrading to 4.0.1: Landing, social icons, security
 
 No action is required; nothing turns on by itself. Points to check:
 

@@ -22,6 +22,17 @@ get_header();
 
 $home_layout = function_exists( 'rodolfo_choice' ) ? rodolfo_choice( 'rodolfo_home_layout' ) : 'magazine';
 $is_lead     = ( 'magazine' === $home_layout && is_home() && ! is_paged() );
+
+// Landing layout with a "latest posts" homepage: the same sample-style page as
+// the static front page (buttons, title, posts grouped by category).
+if ( function_exists( 'rodolfo_lp_is_front' ) && rodolfo_lp_is_front() ) {
+    echo '<main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-8 md:pt-12 pb-8 md:pb-12">';
+    rodolfo_lp_front_intro();
+    rodolfo_lp_front_posts();
+    echo '</main>';
+    get_footer();
+    return;
+}
 ?>
 
 <main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-6 md:pt-8 pb-8 md:pb-12">
@@ -49,7 +60,7 @@ $is_lead     = ( 'magazine' === $home_layout && is_home() && ! is_paged() );
             $cat_name   = ! empty( $categories ) ? $categories[0]->name : __( 'Uncategorized', 'rodolfo' );
             ?>
         <!-- Featured story: the first post of the MAIN query (no secondary query, so pagination stays exact). -->
-        <a href="<?php the_permalink(); ?>" class="group block mb-10 md:mb-12 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl">
+        <div class="group block relative mb-10 md:mb-12 focus-within:ring-2 focus-within:ring-blue-500 rounded-xl">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center">
                 <div class="tk-hero-cover overflow-hidden rounded-xl aspect-[16/10] bg-slate-100 dark:bg-slate-800 relative">
                     <?php if ( ! empty( $categories ) ) : ?>
@@ -69,9 +80,10 @@ $is_lead     = ( 'magazine' === $home_layout && is_home() && ! is_paged() );
                         <span class="text-xs text-slate-500 dark:text-slate-400 font-medium"><?php echo esc_html( get_the_date() ); ?></span>
                     </div>
                     <h2 class="text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-[1.12]">
-                        <?php the_title(); ?>
+                        <a href="<?php the_permalink(); ?>" class="tk-card-link"><?php the_title(); ?></a>
                     </h2>
-                    <p class="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3"><?php echo esc_html( get_the_excerpt() ); ?></p>
+                    <?php $lead_excerpt = rodolfo_link_excerpt(); ?>
+                    <p class="tk-excerpt text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed<?php echo false === stripos( $lead_excerpt, '<a ' ) ? ' line-clamp-3' : ''; ?>"><?php echo $lead_excerpt; // phpcs:ignore WordPress.Security.EscapeOutput -- sanitised inline HTML. ?></p>
                     <div class="mt-4 flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
                         <?php if ( ! ( function_exists( 'rodolfo_has_guest_author' ) && rodolfo_has_guest_author() ) ) echo get_avatar( get_the_author_meta( 'ID' ), 28, '', get_the_author(), array( 'class' => 'w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800' ) ); ?>
                         <span class="font-medium text-slate-700 dark:text-slate-300"><?php echo esc_html( get_the_author() ); ?></span>
@@ -83,7 +95,7 @@ $is_lead     = ( 'magazine' === $home_layout && is_home() && ! is_paged() );
                     </div>
                 </div>
             </div>
-        </a>
+        </div>
         <?php endif; ?>
 
         <?php if ( have_posts() ) : ?>

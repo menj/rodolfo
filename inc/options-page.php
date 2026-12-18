@@ -557,9 +557,18 @@ function rodolfo_theme_options_page() {
                 </div>
 
                 <?php
+                // ---- Parallax effects (Content tab) --------------------------------
+                rodolfo_opt_check( 'rodolfo_parallax_enabled', __( 'Parallax effects', 'rodolfo' ), __( 'Optional scroll-driven image movement. Off by default. Respects reduced-motion preferences and never moves text or controls.', 'rodolfo' ), __( 'Enable parallax effects', 'rodolfo' ) );
+                rodolfo_opt_select( 'rodolfo_parallax_scope', __( 'Parallax layout scope', 'rodolfo' ), __( 'Choose which site layouts use the effect.', 'rodolfo' ) );
+                rodolfo_opt_select( 'rodolfo_parallax_intensity', __( 'Parallax intensity', 'rodolfo' ), __( 'Subtle is recommended to limit image cropping.', 'rodolfo' ) );
+                rodolfo_opt_check( 'rodolfo_parallax_hero', __( 'Hero slider parallax', 'rodolfo' ), '', __( 'Animate landing hero images', 'rodolfo' ), '1' );
+                rodolfo_opt_check( 'rodolfo_parallax_featured', __( 'Featured image parallax', 'rodolfo' ), '', __( 'Animate featured story and article cover images', 'rodolfo' ) );
+                rodolfo_opt_check( 'rodolfo_parallax_cards', __( 'Card image parallax', 'rodolfo' ), '', __( 'Animate listing thumbnails', 'rodolfo' ) );
+                rodolfo_opt_check( 'rodolfo_parallax_mobile', __( 'Mobile parallax', 'rodolfo' ), __( 'Off by default; enable for small screens only if desired.', 'rodolfo' ), __( 'Enable on mobile devices', 'rodolfo' ) );
+
                 // ---- Layout & link-equity switches --------------------------------
                 rodolfo_opt_select( 'rodolfo_home_layout', __( 'Homepage layout', 'rodolfo' ), __( 'Stream is a single-column editorial feed, Grid a uniform card grid, Magazine a lead post followed by a grid.', 'rodolfo' ) );
-                rodolfo_opt_select( 'rodolfo_home_content_mode', __( 'Homepage content depth', 'rodolfo' ), __( 'Full post content puts complete articles (and any contextual links in them) on the homepage; long excerpt shows 150+ words; card excerpt is the short teaser.', 'rodolfo' ) );
+                rodolfo_opt_select( 'rodolfo_home_content_mode', __( 'Homepage content depth', 'rodolfo' ), __( 'Full post content shows complete articles. Long excerpts show up to 160 words; card excerpts are short teasers. Both preserve clickable hyperlinks within the excerpt. Manual excerpts take precedence.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_header_layout', __( 'Header layout', 'rodolfo' ), __( 'Arrangement of logo and navigation.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_footer_columns', __( 'Footer columns', 'rodolfo' ), __( 'Number of footer columns. Copyright text is set under General; the footer carries no theme attribution.', 'rodolfo' ) );
 
@@ -660,12 +669,54 @@ function rodolfo_theme_options_page() {
                 echo '<div class="tk-field"><input type="text" class="tk-color" id="rodolfo_lp_cta_color" name="rodolfo_lp_cta_color" value="' . esc_attr( get_option( 'rodolfo_lp_cta_color', '' ) ) . '" /></div>';
                 rodolfo_opt_close();
 
+                rodolfo_opt_open( __( 'Navigation & Action Buttons', 'rodolfo' ), __( 'Landing only. Assign the Primary menu in Appearance → Menus; nested items become desktop dropdowns and indented mobile links.', 'rodolfo' ) );
+                rodolfo_opt_close();
+                rodolfo_opt_check( 'rodolfo_lp_nav_enabled', __( 'Show primary navigation', 'rodolfo' ), __( 'Display the native WordPress menu beside the logo.', 'rodolfo' ), __( 'Show primary navigation', 'rodolfo' ), '1' );
+                rodolfo_opt_check( 'rodolfo_lp_nav_sticky', __( 'Sticky header', 'rodolfo' ), __( 'Keep the header visible while scrolling.', 'rodolfo' ), __( 'Sticky header', 'rodolfo' ), '1' );
+                rodolfo_opt_select( 'rodolfo_lp_nav_align', __( 'Menu alignment', 'rodolfo' ), __( 'Align the desktop navigation within the available space.', 'rodolfo' ) );
+                rodolfo_opt_select( 'rodolfo_lp_nav_width_mode', __( 'Header width', 'rodolfo' ), __( 'Contained or full-width navigation row.', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_nav_max_width', __( 'Contained maximum width (px)', 'rodolfo' ), __( '640–2400; 0 or blank uses the scheme default.', 'rodolfo' ), '1400' );
+                foreach ( array( 'rodolfo_lp_nav_bg' => __( 'Header background', 'rodolfo' ), 'rodolfo_lp_nav_text' => __( 'Navigation text colour', 'rodolfo' ), 'rodolfo_lp_btn1_color' => __( 'Header button 1 colour', 'rodolfo' ), 'rodolfo_lp_btn2_color' => __( 'Header button 2 colour', 'rodolfo' ) ) as $rodolfo_opt => $rodolfo_label ) {
+                    rodolfo_opt_open( $rodolfo_label, __( 'Leave empty to use the active scheme.', 'rodolfo' ) );
+                    echo '<input type="text" class="tk-color" id="' . esc_attr( $rodolfo_opt ) . '" name="' . esc_attr( $rodolfo_opt ) . '" value="' . esc_attr( get_option( $rodolfo_opt, '' ) ) . '" />';
+                    rodolfo_opt_close();
+                }
+                rodolfo_opt_select( 'rodolfo_lp_header_scope', __( 'Header button visibility', 'rodolfo' ), __( 'Choose where the two existing header buttons appear.', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_header_radius', __( 'Header button corner radius (px)', 'rodolfo' ), __( '0–999; blank uses the scheme default.', 'rodolfo' ), '' );
+
+                // ---- Shared CTA destination ----------------------------------------
+                rodolfo_opt_check( 'rodolfo_lp_cta_shared_enabled', __( 'Shared CTA destination', 'rodolfo' ), __( 'Use one destination for all header and below-slider buttons, unless an individual button overrides it. Off by default; existing button links remain unchanged.', 'rodolfo' ), __( 'Use shared destination for CTA buttons', 'rodolfo' ) );
+                rodolfo_opt_open( __( 'CTA destination URL', 'rodolfo' ), __( 'Enter the full HTTP(S) address, including any tracking parameters. Changes apply to inherited buttons. No automatic redirect occurs. If the shared URL is empty or invalid, inherited buttons are hidden.', 'rodolfo' ) );
+                echo '<div class="tk-field"><input type="url" class="regular-text" id="rodolfo_lp_cta_destination" name="rodolfo_lp_cta_destination" value="' . esc_attr( get_option( 'rodolfo_lp_cta_destination', '' ) ) . '" placeholder="https://example.com/?ref=123" /></div>';
+                echo '<p class="description">' . esc_html__( 'Content shortcode: [cta destination="shared"]Your button text[/cta] also uses this URL. Explicit shortcode URLs and slider image links are independent.', 'rodolfo' ) . '</p>';
+                rodolfo_opt_close();
+
                 // ---- Header buttons ------------------------------------------------
-                rodolfo_opt_text( 'rodolfo_lp_btn1_label', __( 'Header button 1 — text', 'rodolfo' ), __( 'Outlined button, for example Log in. Leave text or link blank to hide it.', 'rodolfo' ), __( 'Log in', 'rodolfo' ) );
-                rodolfo_opt_text( 'rodolfo_lp_btn1_url', __( 'Header button 1 — link', 'rodolfo' ), __( 'Full URL.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_text( 'rodolfo_lp_btn1_label', __( 'Header button 1 — text', 'rodolfo' ), __( 'Outlined button, for example Log in. Leave text blank to hide it.', 'rodolfo' ), __( 'Log in', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_btn1_url', __( 'Header button 1 — link', 'rodolfo' ), __( 'Used in individual mode or when overridden below.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_check( 'rodolfo_lp_btn1_override', __( 'Header button 1 destination override', 'rodolfo' ), __( 'Keep this button on its individual URL even when shared mode is enabled.', 'rodolfo' ), __( 'Use individual URL', 'rodolfo' ) );
                 rodolfo_opt_text( 'rodolfo_lp_btn2_label', __( 'Header button 2 — text', 'rodolfo' ), __( 'Filled, glowing button, for example Join now.', 'rodolfo' ), __( 'Join now', 'rodolfo' ) );
-                rodolfo_opt_text( 'rodolfo_lp_btn2_url', __( 'Header button 2 — link', 'rodolfo' ), __( 'Full URL.', 'rodolfo' ), 'https://' );
-                rodolfo_opt_check( 'rodolfo_lp_sponsored', __( 'Sponsored links', 'rodolfo' ), __( 'Marks links to other sites from header buttons, [cta], [tile] and slides as rel="sponsored nofollow", which Google asks for on affiliate and paid links.', 'rodolfo' ), __( 'Mark outbound links as sponsored', 'rodolfo' ), '1' );
+                rodolfo_opt_text( 'rodolfo_lp_btn2_url', __( 'Header button 2 — link', 'rodolfo' ), __( 'Used in individual mode or when overridden below.', 'rodolfo' ), 'https://' );
+                rodolfo_opt_check( 'rodolfo_lp_btn2_override', __( 'Header button 2 destination override', 'rodolfo' ), __( 'Keep this button on its individual URL even when shared mode is enabled.', 'rodolfo' ), __( 'Use individual URL', 'rodolfo' ) );
+                rodolfo_opt_check( 'rodolfo_lp_sponsored', __( 'Sponsored links', 'rodolfo' ), __( 'Marks links to other sites from header and homepage buttons, [cta], [tile] and slides as rel="sponsored nofollow", which Google asks for on affiliate and paid links.', 'rodolfo' ), __( 'Mark outbound links as sponsored', 'rodolfo' ), '1' );
+
+                rodolfo_opt_check( 'rodolfo_lp_home_actions', __( 'Below-slider action buttons', 'rodolfo' ), __( 'Show an action row before the homepage title.', 'rodolfo' ), __( 'Below-slider action buttons', 'rodolfo' ), '1' );
+                rodolfo_opt_select( 'rodolfo_lp_home_source', __( 'Homepage button source', 'rodolfo' ), __( 'Reuse the existing header buttons or configure up to four independent links.', 'rodolfo' ) );
+                rodolfo_opt_text( 'rodolfo_lp_home_width', __( 'Action row maximum width (px)', 'rodolfo' ), __( '240–2400; default 765.', 'rodolfo' ), '765' );
+                rodolfo_opt_text( 'rodolfo_lp_home_gap', __( 'Button spacing (px)', 'rodolfo' ), __( '0–64; default 24.', 'rodolfo' ), '24' );
+                rodolfo_opt_text( 'rodolfo_lp_home_radius', __( 'Button corner radius (px)', 'rodolfo' ), __( '0–999; default 8.', 'rodolfo' ), '8' );
+                rodolfo_opt_select( 'rodolfo_lp_home_mobile', __( 'Mobile button arrangement', 'rodolfo' ), __( 'Stack buttons or display up to two per row.', 'rodolfo' ) );
+                for ( $rodolfo_i = 1; $rodolfo_i <= 4; $rodolfo_i++ ) {
+                    $rodolfo_prefix = "rodolfo_lp_home_btn{$rodolfo_i}_";
+                    rodolfo_opt_open( sprintf( __( 'Homepage button %d', 'rodolfo' ), $rodolfo_i ), __( 'Independent homepage button mode only. Leave the label blank to hide this button. The individual URL is used when shared mode is off or overridden.', 'rodolfo' ) );
+                    foreach ( array( 'label' => __( 'Label', 'rodolfo' ), 'url' => __( 'Destination URL', 'rodolfo' ), 'color' => __( 'Optional colour', 'rodolfo' ) ) as $rodolfo_key => $rodolfo_label ) {
+                        $rodolfo_opt = $rodolfo_prefix . $rodolfo_key;
+                        echo '<div class="tk-field"><label for="' . esc_attr( $rodolfo_opt ) . '">' . esc_html( $rodolfo_label ) . '</label><input type="text" class="' . ( 'color' === $rodolfo_key ? 'tk-color' : 'regular-text' ) . '" id="' . esc_attr( $rodolfo_opt ) . '" name="' . esc_attr( $rodolfo_opt ) . '" value="' . esc_attr( get_option( $rodolfo_opt, '' ) ) . '" /></div>';
+                    }
+                    $rodolfo_override = $rodolfo_prefix . 'override';
+                    echo '<div class="tk-toggle-row"><input type="checkbox" id="' . esc_attr( $rodolfo_override ) . '" name="' . esc_attr( $rodolfo_override ) . '" value="1"' . checked( '1', get_option( $rodolfo_override, '' ), false ) . ' /><label for="' . esc_attr( $rodolfo_override ) . '">' . esc_html__( 'Use individual URL instead of shared destination', 'rodolfo' ) . '</label></div>';
+                    rodolfo_opt_close();
+                }
 
                 // ---- Slider ----------------------------------------------------------
                 rodolfo_opt_select( 'rodolfo_lp_slider_scope', __( 'Slider', 'rodolfo' ), __( 'Full-width image slider under the header. Shows only when at least one slide has an image.', 'rodolfo' ) );

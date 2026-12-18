@@ -1,8 +1,30 @@
 # Changelog
 
-## [Unreleased]
+## [4.0.4]
+
+### Fixed
+- Restore missing dark-mode background utilities used by post cards, author panels and avatars. Card titles, excerpts and author metadata remain legible on dark surfaces throughout the shared listing templates.
+- Restore missing dark hover-border, active-state and decorative text utilities, plus the light author-panel surface. Keep card hover borders subdued in dark mode.
+- Add regression checks for the shipped colour rules. Existing card layout, landing settings and CTA behaviour remain unchanged.
+
+## [4.0.3]
 
 ### Added
+- Central CTA destination under Theme Options → Landing, with an opt-in shared mode, six independent button overrides and explicit shared-destination CTA shortcodes. Existing links stay unchanged by default. Tracking parameters are retained, with HTTP(S) validation and no automatic visitor redirect.
+
+## [4.0.2]
+
+### Added
+- Optional image parallax with a master switch, separate hero/featured/card targets, three intensities, landing/standard/both scope and mobile opt-in. Uses viewport observation and animation-frame updates; reduced-motion preferences disable the effect. No assets load when disabled or out of scope.
+
+## [4.0.1]
+
+Includes the Landing layout, social icons pack and security hardening that were merged to main before this tag.
+
+### Added
+- **Landing starter preset** (`inc/landing-preset.php`). On the first request after install or update it fills empty Landing settings (layout Landing, Light scheme, header buttons, slider from stock photos in `assets/img/landing/`), files posts that only sit in the default category into keyword categories, and builds a Primary menu. Saved values are never replaced; `rodolfo_lp_preset_enabled` turns it off.
+- **Light scheme** for the Landing layout (white page, red buttons, blue accents) and stock iGaming banners with `assets/img/landing/CREDITS.txt`.
+- **Automatic featured images** (`inc/auto-image.php`, Settings → Auto images): first content image, else a Pexels/Pixabay photo, else a display-time fallback. Runs in WP-Cron; keys from the database or `RODOLFO_PEXELS_KEY` / `RODOLFO_PIXABAY_KEY`.
 - **Landing layout** (`inc/landing.php`, Theme Options → Landing, off by default). Switches the site to a dark skin built for gaming and promotion sites: four colour schemes (Midnight, Emerald, Crimson, Royal), two header call-to-action buttons that replace search, tags, RSS and the theme toggle, a full-width hero slider (front page, every page or off; 0 or 3–30 s autoplay that pauses on hover, focus and hidden tabs and never runs under reduced motion), an 18+ responsible-gaming notice in the footer (on by default), and `rel="sponsored nofollow noopener"` on outbound links (on by default). Styles in `assets/css/landing.css`, slider in `assets/js/slider.js`; both load only where used. The module can be disabled under Features.
 - **Content shortcodes** that work in either layout: `[cta_buttons]` with `[cta url style size]`, `[panel style]`, and `[tiles columns]` with `[tile image url title badge]`. `rodolfo_lp_unautop()` removes the stray paragraphs wpautop adds around them.
 - **Slide image picker.** Each slide has a Media Library button, a thumbnail preview and Remove. Library images store their attachment ID (`rodolfo_lp_slide_N_id`) and render through `wp_get_attachment_image()` with `srcset`; the image's alt text fills an empty alt field. A hand-typed URL clears the ID and still works, also without JavaScript. The first slide loads with `fetchpriority="high"`, the rest lazily.
@@ -10,6 +32,9 @@
 - **Social & platform icons pack.** 45 single-colour brand marks in `assets/icons/social/`, inlined by the new `rodolfo_social_icon()` so they take `currentColor` and cost no request. Footer platforms grow from 15 to 46 (45 plus email), including Bluesky, Mastodon, Discord, Signal, Spotify, Substack, ORCID, ISNI, VIAF, Wikidata and OCLC. Existing option keys are unchanged.
 - **Footer icon style** (`rodolfo_social_style`): outlined circles (default, as before), rounded squares, filled circles, or icons only.
 - **Credits** section in `readme.txt` and `assets/icons/social/LICENSE.txt` (LinkedIn and Scribd icons are Font Awesome Free, CC BY 4.0).
+- Link-aware manual and automatic excerpts, including archive cards, search, featured stories and landing rows. Core metadata/feed excerpt behaviour remains unchanged.
+- Landing-only navigation controls for menu alignment, contained/full width, header background and text colours, and sticky behaviour. Native two-level menus support hover and keyboard focus on desktop and nested links on mobile.
+- Independent homepage action buttons (up to four), with separate labels, URLs, colours, row width, spacing, radius and mobile arrangement. Existing installations reuse their header buttons until independent mode is selected. Existing outbound-link qualification remains in effect.
 
 ### Changed
 - **Social Links tab** is grouped into six sections in a two-column grid; each field shows its icon, which fills with the accent once a value is set. Per-platform sanitizers are generated from `rodolfo_social_groups()`.
@@ -21,6 +46,7 @@
 ### Fixed
 - **Horizontal overflow on phones.** The core stylesheet's box-sizing reset skipped ordinary elements, so full-width containers with side padding overflowed the viewport.
 - **`SCRIPT_DEBUG` loaded missing files.** Enqueues now always use `RODOLFO_ASSET_SUFFIX`, and every new asset ships a readable source and a `.min` twin.
+- Prevent stretched article-title overlays from intercepting visible links in excerpts; avoid nested anchors in the featured story.
 
 ### Security
 Merged from the security-hardening pull request on `main`, applied to the current code:

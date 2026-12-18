@@ -4,7 +4,7 @@ Tags: custom-colors, custom-menu, featured-images, threaded-comments, translatio
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,10 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 * Footnotes: write ((a note)) in a post; numbered, linked notes with back-links appear under the article (per-post list style, merged identical notes, ((ref:N))).
 * Unlist: hide any post or page from listings, search, feeds, sitemaps, navigation and prev/next links while its direct URL keeps working (noindex). Publish-box checkbox, Quick Edit, Bulk Edit, list filter.
 * Layout switches (home layout, header layout, footer columns) for per-site variation.
+* Optional scroll parallax (Theme Options → Content): separate hero, featured and card image targets, three intensities, layout scope, mobile opt-in and automatic reduced-motion support. Off by default.
+* Link-aware excerpts preserve safe clickable hyperlinks in manual and automatic teasers, including the landing layout.
+* Shared CTA destination (Theme Options → Landing): opt in to one HTTP(S) destination for header and homepage action buttons, with individual button overrides and an optional [cta destination="shared"] shortcode. Tracking parameters are retained; no automatic redirect is used.
+* Landing Navigation & Action Buttons: nested native menus, optional sticky header, independent colours and dimensions, and up to four separately configured homepage buttons. Existing header buttons remain the default homepage source.
 * Landing layout (Theme Options → Landing): switches the site to a dark iGaming skin with four colour schemes and an optional custom button colour, Log in / Join now header buttons, a full-width image slider, an 18+ responsible-gaming notice, and rel="sponsored" on outbound links. Content shortcodes [cta_buttons]/[cta], [panel] and [tiles]/[tile] work in either layout.
 * Social links for 45 platforms (social networks, messaging, video and music, creative, publishing, and research identifiers such as ORCID, ISNI, VIAF and Wikidata), drawn as minimalist single-colour brand marks with four footer styles.
 
@@ -34,7 +38,19 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 
 == Changelog ==
 
-= Unreleased =
+= 4.0.4 =
+* Fix: restored missing dark-mode background, hover-border and text utilities for cards, author panels and avatars.
+
+= 4.0.3 =
+* New: optional shared CTA destination for all Landing buttons, with per-button overrides. Off by default.
+
+= 4.0.2 =
+* New: optional image parallax (hero, featured, cards) with intensity, scope and mobile settings. Respects reduced motion.
+
+= 4.0.1 =
+* New: Landing starter preset fills empty Landing settings once (layout, Light scheme, buttons, slider, menu). Turn off with the rodolfo_lp_preset_enabled filter.
+* New: automatic featured images from the post content, Pexels/Pixabay, or a fallback (Settings → Auto images).
+* New: link-aware excerpts; Landing navigation controls; up to four homepage action buttons.
 * New: Landing layout (Theme Options → Landing) with colour schemes, header buttons, a hero slider, an 18+ notice and rel="sponsored" on outbound links. Off by default.
 * New: [cta_buttons]/[cta], [panel] and [tiles]/[tile] content shortcodes, usable in either layout.
 * New: Media Library picker for slide images (responsive srcset when picked from the library).

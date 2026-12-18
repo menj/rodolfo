@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Primary navigation links — shared by the desktop nav and the mobile panel.
 // Falls back to category links when the primary menu is unassigned OR assigned
 // but empty (an empty menu previously produced a blank nav).
-function rodolfo_primary_nav_links( $menu_class ) {
+function rodolfo_primary_nav_links( $menu_class, $landing = false, $mobile = false ) {
     $html = '';
     if ( has_nav_menu( 'primary' ) ) {
         $html = (string) wp_nav_menu( array(
@@ -22,7 +22,8 @@ function rodolfo_primary_nav_links( $menu_class ) {
             'container'      => false,
             'menu_class'     => $menu_class,
             'fallback_cb'    => false,
-            'depth'          => 1,
+            'depth'          => $landing ? 2 : 1,
+            'menu_id'        => $landing ? ( $mobile ? 'tk-lp-menu-mobile' : 'tk-lp-menu-desktop' ) : '',
             'echo'           => false,
         ) );
     }
@@ -31,7 +32,11 @@ function rodolfo_primary_nav_links( $menu_class ) {
         // here on its own, EXCEPT pages the owner flags (in Theme Options) to live
         // only in the secondary/footer nav. No menu to build, no hardcoded links.
         $link_class = 'hover:text-blue-600 dark:hover:text-blue-400 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1';
+        $lp_front_id = ( function_exists( 'rodolfo_is_landing' ) && rodolfo_is_landing() && 'page' === get_option( 'show_on_front' ) ) ? (int) get_option( 'page_on_front' ) : 0;
         foreach ( rodolfo_primary_nav_pages() as $page ) {
+            if ( $lp_front_id && (int) $page->ID === $lp_front_id ) {
+                continue; // the logo already links home.
+            }
             $html .= '<a href="' . esc_url( get_permalink( $page->ID ) ) . '" class="' . esc_attr( $link_class ) . '">' . esc_html( get_the_title( $page->ID ) ) . '</a>';
         }
     }

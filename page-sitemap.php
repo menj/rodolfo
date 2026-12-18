@@ -22,82 +22,94 @@ $sitemap_posts = (int) apply_filters( 'rodolfo_sitemap_recent_posts', 100 );
 <main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-8 md:pt-12 pb-8 md:pb-12">
     <?php if ( function_exists( 'rodolfo_breadcrumbs' ) ) { rodolfo_breadcrumbs(); } ?>
 
-    <article id="post-<?php the_ID(); ?>" <?php post_class( 'max-w-4xl mx-auto' ); ?>>
-        <header class="mb-10">
-            <h1 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white leading-tight"><?php the_title(); ?></h1>
-            <p class="mt-3 text-slate-600 dark:text-slate-300">
+    <article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-sm' ); ?>>
+        <header class="tk-sm-head">
+            <h1 class="tk-sm-title"><?php the_title(); ?></h1>
+            <p class="tk-sm-lead">
                 <?php
                 printf(
                     /* translators: %s: link to the XML sitemap */
                     esc_html__( 'Every page, topic and recent article on this site. Search engines can also read the %s.', 'rodolfo' ),
-                    '<a class="text-blue-600 dark:text-blue-400 hover:underline" href="' . esc_url( function_exists( 'get_sitemap_url' ) ? get_sitemap_url( 'index' ) : home_url( '/wp-sitemap.xml' ) ) . '">' . esc_html__( 'XML sitemap', 'rodolfo' ) . '</a>'
+                    '<a href="' . esc_url( function_exists( 'get_sitemap_url' ) ? get_sitemap_url( 'index' ) : home_url( '/wp-sitemap.xml' ) ) . '">' . esc_html__( 'XML sitemap', 'rodolfo' ) . '</a>'
                 );
                 ?>
             </p>
         </header>
 
         <?php
-        $pages = get_pages( array( 'sort_column' => 'menu_order,post_title', 'post_status' => 'publish' ) );
+        $front_id = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+        $pages    = get_pages( array( 'sort_column' => 'menu_order,post_title', 'post_status' => 'publish', 'exclude' => $front_id ? array( $front_id ) : array() ) );
+        $cats     = get_categories( array( 'orderby' => 'name', 'hide_empty' => true ) );
         ?>
-        <section id="pages" class="mb-10" aria-labelledby="pages-heading">
-            <h2 id="pages-heading" class="text-xl font-bold text-slate-900 dark:text-white mb-4"><?php esc_html_e( 'Pages', 'rodolfo' ); ?></h2>
-            <ul class="space-y-2 list-none pl-0">
-                <li><a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"><?php esc_html_e( 'Home', 'rodolfo' ); ?></a></li>
-                <?php foreach ( $pages as $sm_page ) : ?>
-                    <?php
-                    // Skip pages that must not be indexed (coming-soon stubs).
-                    if ( function_exists( 'rodolfo_is_coming_soon' ) && rodolfo_is_coming_soon( $sm_page ) ) {
-                        continue;
-                    }
-                    $depth = count( get_post_ancestors( $sm_page ) );
-                    ?>
-                    <li<?php echo $depth ? ' style="padding-left:' . (int) ( $depth * 1.25 * 16 ) . 'px"' : ''; ?>>
-                        <a href="<?php echo esc_url( get_permalink( $sm_page ) ); ?>" class="text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"><?php echo esc_html( get_the_title( $sm_page ) ); ?></a>
-                    </li>
-                <?php endforeach; ?>
-                <?php if ( function_exists( 'rodolfo_tags_url' ) ) : ?>
-                    <li><a href="<?php echo esc_url( rodolfo_tags_url() ); ?>" class="text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"><?php esc_html_e( 'All tags', 'rodolfo' ); ?></a></li>
-                <?php endif; ?>
-            </ul>
-        </section>
+        <div class="tk-sm-top">
+            <section id="pages" class="tk-sm-card" aria-labelledby="pages-heading">
+                <h2 id="pages-heading" class="tk-sm-h2"><?php esc_html_e( 'Pages', 'rodolfo' ); ?></h2>
+                <ul class="tk-sm-list">
+                    <li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'rodolfo' ); ?></a></li>
+                    <?php foreach ( $pages as $sm_page ) : ?>
+                        <?php
+                        // Skip pages that must not be indexed (coming-soon stubs).
+                        if ( function_exists( 'rodolfo_is_coming_soon' ) && rodolfo_is_coming_soon( $sm_page ) ) {
+                            continue;
+                        }
+                        $depth = count( get_post_ancestors( $sm_page ) );
+                        ?>
+                        <li<?php echo $depth ? ' style="padding-left:' . (int) ( $depth * 1.25 * 16 ) . 'px"' : ''; ?>><a href="<?php echo esc_url( get_permalink( $sm_page ) ); ?>"><?php echo esc_html( get_the_title( $sm_page ) ); ?></a></li>
+                    <?php endforeach; ?>
+                    <?php if ( function_exists( 'rodolfo_tags_url' ) ) : ?>
+                        <li><a href="<?php echo esc_url( rodolfo_tags_url() ); ?>"><?php esc_html_e( 'All tags', 'rodolfo' ); ?></a></li>
+                    <?php endif; ?>
+                </ul>
+            </section>
 
-        <?php $cats = get_categories( array( 'orderby' => 'name', 'hide_empty' => true ) ); ?>
-        <?php if ( $cats ) : ?>
-        <section id="categories" class="mb-10" aria-labelledby="categories-heading">
-            <h2 id="categories-heading" class="text-xl font-bold text-slate-900 dark:text-white mb-4"><?php esc_html_e( 'Categories', 'rodolfo' ); ?></h2>
-            <ul class="space-y-2 list-none pl-0">
-                <?php foreach ( $cats as $sm_cat ) : ?>
-                    <li<?php echo $sm_cat->parent ? ' style="padding-left:1.25rem"' : ''; ?>>
-                        <a href="<?php echo esc_url( get_category_link( $sm_cat->term_id ) ); ?>" class="text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"><?php echo esc_html( $sm_cat->name ); ?></a>
-                        <span class="text-sm text-slate-500 dark:text-slate-400">(<?php echo (int) $sm_cat->count; ?>)</span>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </section>
-        <?php endif; ?>
+            <?php if ( $cats ) : ?>
+            <section id="categories" class="tk-sm-card" aria-labelledby="categories-heading">
+                <h2 id="categories-heading" class="tk-sm-h2"><?php esc_html_e( 'Categories', 'rodolfo' ); ?></h2>
+                <ul class="tk-sm-chips">
+                    <?php foreach ( $cats as $sm_cat ) : ?>
+                        <li><a href="<?php echo esc_url( get_category_link( $sm_cat->term_id ) ); ?>"><?php echo esc_html( $sm_cat->name ); ?> <span><?php echo (int) $sm_cat->count; ?></span></a></li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+            <?php endif; ?>
+        </div>
 
-        <?php
-        $recent = get_posts( array(
-            'numberposts'         => $sitemap_posts,
-            'post_status'         => 'publish',
-            'ignore_sticky_posts' => true,
-            'no_found_rows'       => true,
-            'suppress_filters'    => false,
-        ) );
-        ?>
-        <?php if ( $recent ) : ?>
-        <section id="posts" class="mb-10" aria-labelledby="posts-heading">
-            <h2 id="posts-heading" class="text-xl font-bold text-slate-900 dark:text-white mb-4"><?php esc_html_e( 'Recent posts', 'rodolfo' ); ?></h2>
-            <ul class="space-y-2 list-none pl-0">
-                <?php foreach ( $recent as $sm_post ) : ?>
-                    <li>
-                        <a href="<?php echo esc_url( get_permalink( $sm_post ) ); ?>" class="text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"><?php echo esc_html( get_the_title( $sm_post ) ); ?></a>
-                        <time class="text-sm text-slate-500 dark:text-slate-400" datetime="<?php echo esc_attr( get_the_date( 'c', $sm_post ) ); ?>">&middot; <?php echo esc_html( get_the_date( '', $sm_post ) ); ?></time>
-                    </li>
+        <section id="posts" class="tk-sm-posts" aria-labelledby="posts-heading">
+            <h2 id="posts-heading" class="tk-sm-h2 tk-sm-h2--big"><?php esc_html_e( 'Articles', 'rodolfo' ); ?></h2>
+            <?php
+            // Articles grouped under their category; without categories, one flat list.
+            $groups = array();
+            foreach ( $cats as $sm_cat ) {
+                $ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'numberposts' => $sitemap_posts, 'cat' => $sm_cat->term_id, 'ignore_sticky_posts' => true, 'no_found_rows' => true ) );
+                if ( $ids ) {
+                    $groups[] = array( $sm_cat, $ids );
+                }
+            }
+            if ( ! $groups ) {
+                $ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'numberposts' => $sitemap_posts, 'ignore_sticky_posts' => true, 'no_found_rows' => true ) );
+                if ( $ids ) {
+                    $groups[] = array( null, $ids );
+                }
+            }
+            ?>
+            <div class="tk-sm-groups">
+                <?php foreach ( $groups as $group ) : ?>
+                    <div class="tk-sm-card">
+                        <?php if ( $group[0] ) : ?>
+                            <h3 class="tk-sm-h3"><a href="<?php echo esc_url( get_category_link( $group[0]->term_id ) ); ?>"><?php echo esc_html( $group[0]->name ); ?></a></h3>
+                        <?php endif; ?>
+                        <ul class="tk-sm-list tk-sm-list--posts">
+                            <?php foreach ( $group[1] as $sm_id ) : ?>
+                                <li>
+                                    <a href="<?php echo esc_url( get_permalink( $sm_id ) ); ?>"><?php echo esc_html( get_the_title( $sm_id ) ); ?></a>
+                                    <time datetime="<?php echo esc_attr( get_the_date( 'c', $sm_id ) ); ?>"><?php echo esc_html( get_the_date( '', $sm_id ) ); ?></time>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
                 <?php endforeach; ?>
-            </ul>
+            </div>
         </section>
-        <?php endif; ?>
     </article>
 </main>
 

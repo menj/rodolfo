@@ -2,7 +2,7 @@
 
 Rodolfo is a modern, developer-friendly WordPress theme designed for high performance, rapid iteration, and clean typography. It utilises modern utility-first CSS and native browser APIs to deliver a premium user experience without bloated dependencies.
 
-**Version:** 4.0.0 (plus the Unreleased changes in `changelog.md`)
+**Version:** 4.0.4
 **Author:** [MENJ](https://github.com/menj)
 **Inspired by:** [Rodolfo Berrios' personal blog](https://rodolfoberrios.com/) — an aesthetic reference, not a technical one (that site runs VuePress, not WordPress). The homage is visual: the "blogging since YEAR" footer line, the minimal nav, and the tag-driven structure.
 
@@ -115,6 +115,11 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`reading-progress.php`** — fixed scroll-fill bar on singular posts/pages; script in `assets/js/reading.js`. Options `rodolfo_progress_enabled`/`_height`/`_position`.
 - **`icons.php`** — `rodolfo_icon()` (Lucide line icons) and `rodolfo_social_icon()` / `rodolfo_social_icon_file()`, which inline the brand marks from `assets/icons/social/` (cached per request; keys are checked against `^[a-z0-9-]+$`; `twitter` draws `x.svg`, `wporg` draws `wordpress-profile.svg`; `email` and `website` fall back to Lucide). Footer, Social tab and author cards all use it.
 - **`landing.php`** — the switchable Landing layout, its shortcodes and admin screen assets. See §9.
+- **`landing-preset.php`** — one-time Landing starter. On the first request after install or update it fills any **empty** Landing setting (layout Landing, Light scheme, Log in / Join now buttons, slider from the stock photos in `assets/img/landing/`), sorts posts that only sit in the default category into keyword categories, and builds a Primary menu from them. Saved values are never replaced. Turn it off with `add_filter( 'rodolfo_lp_preset_enabled', '__return_false' );`.
+- **`auto-image.php`** — automatic featured images (Settings → Auto images): first image in the post, else a Pexels/Pixabay stock photo, else a fallback image at display time. Runs in WP-Cron after publish. Keys go in the database or in `wp-config.php` as `RODOLFO_PEXELS_KEY` / `RODOLFO_PIXABAY_KEY`; never in theme files.
+- **`excerpts.php`** — link-aware excerpts on cards, search, the featured story and landing rows. Feeds and meta descriptions keep core excerpts.
+- **`parallax.php`** — opt-in image parallax with hero/featured/card targets, three intensities, layout scope and a mobile switch. Nothing loads when it is off; reduced motion disables it.
+- **`author-social.php`** — author profile links on author cards, using the same brand marks.
 - **`footnotes.php`**, **`endmark.php`**, **`guest-authors.php`**, **`preferred-sources.php`**, **`content-hygiene.php`**, **`page-states.php`**, **`views.php`** — see `docs/ssot.md` for their options and data. `views.php` throttles repeat views with a salted `wp_hash()` of a validated IP and the post ID; the user agent is not used.
 - **`donate.php`** — `[donate url label]` shortcode → accented button linking to the owner's gateway URL (`rodolfo_donate_url`/`_label`). Can also place itself automatically: the `rodolfo_donate_auto` option (`posts` / `posts_pages`) appends the button to the content end via `the_content`, no shortcode needed; `rodolfo_donate_button()` is the shared render helper and `rodolfo_donate_auto_block` filters the auto-placed markup. Presentational only; payment processing stays in a dedicated plugin.
 

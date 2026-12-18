@@ -18,22 +18,20 @@ $cat_accent = rodolfo_category_color( $term->term_id );
 ?>
 
 <main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-8 md:pt-12 pb-8 md:pb-12">
-    <?php if ( function_exists( 'rodolfo_breadcrumbs' ) ) { rodolfo_breadcrumbs(); } ?>
-    <div class="mb-16">
+    <div class="tk-crumbs-wide"><?php if ( function_exists( 'rodolfo_breadcrumbs' ) ) { rodolfo_breadcrumbs(); } ?></div>
+    <div class="tk-arch">
 
-        <div class="mb-16 py-12 border-b border-slate-100 dark:border-slate-800">
-            <span class="block h-1 w-16 rounded-full mb-8" style="background-color:<?php echo esc_attr( $cat_accent ); ?>" aria-hidden="true"></span>
+        <div class="tk-arch-head border-b border-slate-100 dark:border-slate-800">
+            <span class="block h-1 w-16 rounded-full mb-5" style="background-color:<?php echo esc_attr( $cat_accent ); ?>" aria-hidden="true"></span>
             <div class="flex items-start gap-6 mb-6">
                 <div class="text-6xl"><?php echo esc_html( $icon ); ?></div>
                 <div class="flex-grow">
                     <h1 class="text-5xl font-display font-bold text-slate-900 dark:text-white mb-3 capitalize">
                         <?php single_cat_title(); ?>
                     </h1>
-                    <?php if ( category_description() ) : ?>
-                        <p class="text-xl text-slate-600 dark:text-slate-400 mb-4">
-                            <?php echo esc_html( wp_strip_all_tags( category_description() ) ); ?>
-                        </p>
-                    <?php endif; ?>
+                    <div class="tk-cat-desc text-lg text-slate-600 dark:text-slate-400 mb-4 max-w-3xl">
+                        <?php echo rodolfo_category_intro_html( $term ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the helper. ?>
+                    </div>
                     <div class="flex items-center gap-4">
                         <span class="inline-block px-4 py-2 font-semibold rounded-full text-sm" style="<?php echo esc_attr( rodolfo_category_pill_style( $term->term_id ) ); ?>">
                             <?php
