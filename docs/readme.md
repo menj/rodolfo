@@ -38,11 +38,12 @@ The theme extends the category taxonomy with a custom `category_icon` term meta 
 
 ### 3. Theme Options page
 
-A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in nine tabs (ordered by setup flow):
+A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in ten tabs (ordered by setup flow):
 
 - **General**: copyright line; Sitemap URL override; Site setup (present/missing/empty scaffolding table); maintenance mode (503 Maintenance / 200 Coming soon) with an optional custom headline and message
 - **Navigation**: per-Page placement (header menu / footer row / hidden) and order; built-in footer links (FAQ, Terms of Use, Privacy Policy, Sitemap, RSS) with show/rename/reorder. Shows a warning callout when an assigned WordPress menu is overriding these settings
 - **Content**: post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
+- **Read more**: the read-more fold — on/off, post types, devices (all / mobile with a breakpoint), visible height, minimum words, button label, colour scheme as preview cards (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, button corners, a live preview, and exclusions (categories, post IDs, logged-in users). Admin assets: `assets/css/read-more-admin.css` and `assets/js/read-more-admin.js`.
 - **Landing**: site layout (Standard / Landing); colour scheme as preview cards (Midnight, Emerald, Crimson, Royal, Custom) with seven WordPress colour pickers for the Custom scheme; button colour; two header buttons and the `rel="sponsored"` switch; slider scope, autoplay interval and four slides, each with a Media Library picker; the 18+ responsible-gaming notice. Admin assets: `assets/css/landing-admin.css` and `assets/js/landing-admin.js`, loaded on this screen only.
 - **Social Links**: an icon style (outlined circles, rounded squares, filled circles, icons only) and 46 profile fields — 45 platforms plus email — grouped into Social networks, Messaging & community, Video/music & streaming, Creative & code, Writing & publishing, and Research & authority records. Each field shows its icon, which fills with the accent once a value is set. Entries are `array( label, placeholder, type )` from `rodolfo_social_groups()`; `type` defaults to `url`, and `email` stores a bare address that `rodolfo_social_href()` renders as a `mailto:` link.
 - **Performance**: disable emojis, oEmbeds, jQuery Migrate; inline CSS; WOFF2 fonts; block-library and global-styles dequeue
@@ -119,6 +120,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`auto-image.php`** — automatic featured images (Settings → Auto images): first image in the post, else a Pexels/Pixabay stock photo, else a fallback image at display time. Runs in WP-Cron after publish. Keys go in the database or in `wp-config.php` as `RODOLFO_PEXELS_KEY` / `RODOLFO_PIXABAY_KEY`; never in theme files.
 - **`excerpts.php`** — link-aware excerpts on cards, search, the featured story and landing rows. Feeds and meta descriptions keep core excerpts.
 - **`parallax.php`** — opt-in image parallax with hero/featured/card targets, three intensities, layout scope and a mobile switch. Nothing loads when it is off; reduced motion disables it.
+- **`read-more.php`** — folds long single posts behind a fade and a "Read Full Article" button. See §10.
 - **`author-social.php`** — author profile links on author cards, using the same brand marks.
 - **`footnotes.php`**, **`endmark.php`**, **`guest-authors.php`**, **`preferred-sources.php`**, **`content-hygiene.php`**, **`page-states.php`**, **`views.php`** — see `docs/ssot.md` for their options and data. `views.php` throttles repeat views with a salted `wp_hash()` of a validated IP and the post ID; the user agent is not used.
 - **`donate.php`** — `[donate url label]` shortcode → accented button linking to the owner's gateway URL (`rodolfo_donate_url`/`_label`). Can also place itself automatically: the `rodolfo_donate_auto` option (`posts` / `posts_pages`) appends the button to the content end via `the_content`, no shortcode needed; `rodolfo_donate_button()` is the shared render helper and `rodolfo_donate_auto_block` filters the auto-placed markup. Presentational only; payment processing stays in a dedicated plugin.
@@ -138,6 +140,19 @@ Switched on with Theme Options → Landing → Site layout = Landing (`rodolfo_s
 - **Links**: outbound links from buttons, slides and shortcodes get `rel="sponsored nofollow noopener"` (`rodolfo_lp_sponsored`, default on); internal links get none.
 - **Responsible gaming**: an 18+ notice in the footer (`rodolfo_lp_rg_enabled`, `_text`, `_url`), on by default.
 - **Shortcodes** (work in either layout; `landing.css` loads whenever a post uses them): `[cta_buttons]` with `[cta url style size]` (styles `cta`, `ghost`), `[panel style]` (`accent`, `muted`, `gold`), `[tiles columns]` (2–6) with `[tile image url title badge]`. `rodolfo_lp_unautop()` strips the stray `<p>`/`<br>` wpautop adds around them.
+
+### 10. Read-more fold (`inc/read-more.php`)
+
+Ported from Read More Gate 1.1.0 and fitted to the theme. Off by default; switch it on under Theme Options → Read more.
+
+- **Same HTML for everyone.** The full article is always in the page source. Search engines and AI crawlers read the complete text, and no user agent or IP is checked. The gate carries `data-nosnippet`. Do not add paywall structured data: the article is free.
+- **Markup.** A `the_content` filter at priority 10000 (after the endmark at 9999; filter `rodolfo_rm_content_priority`) appends `<div class="tk-rm-gate">` with the button. Footnotes, the endmark and the Preferred-source box sit inside the fold. CSS finds the container with `:has(> .tk-rm-gate)`, so no wrapper is added.
+- **No layout shift, no new inline script.** `<html>` gets `data-rm="all"` (or the mobile breakpoint), and the existing dark-mode boot script in `header.php` adds `.tk-rm-on` before the first paint.
+- **Fallbacks.** Without JavaScript, without `:has()` support, and in print, the article shows in full. An article that only just passes the visible height opens at once.
+- **Opening.** `assets/js/read-more.js` opens the fold on the button, when keyboard focus moves below the fold, and on links to anchors inside it (footnotes, table of contents, shared `#` links). Focus moves into the article after the button disappears. Reduced motion skips the animation.
+- **Colours.** Automatic reads the first painted background behind the article and its text colour, and follows the dark-mode toggle and the Landing skin. Theme accent matches the fade the same way and uses the Customizer accent for the button. Light, Dark and Custom use fixed colours (`--tk-rm-*`).
+- **Applies when** the module and the switch are on, the view is a single post of a chosen type, and the post is not a feed, preview or password-protected. It is skipped for excluded categories and post IDs, for logged-in users when that is ticked, and for posts below the minimum word count. `rodolfo_rm_applies( $applies, $post )` has the final say.
+- **Coexistence.** If the standalone Read More Gate plugin is active, the theme stands down so a post never shows two gates. Its `menj_rmf_settings` are copied into the theme's options once.
 
 ## Template hierarchy
 

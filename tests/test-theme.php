@@ -266,6 +266,7 @@ rd_check( 'settings import re-sanitises', strpos( $oa, 'a crafted JSON file must
 
 // Options the theme reads must be registered (or be internal state).
 $internal = array(
+	'rodolfo_rm_imported',         // one-time plugin-settings import flag (internal)
 	'rodolfo_llms_rewrite_v', 'rodolfo_tags_rewrite_v', 'rodolfo_menu_cleanup_v', 'rodolfo_nav_migrated_v', // one-shot version stamps
 	'rodolfo_nav_excluded_pages', // legacy value read once by the nav migration
 	'rodolfo_enable_bctt',        // gate for the disabled click-to-tweet module
@@ -279,6 +280,8 @@ $internal = array(
 	'rodolfo_lp_preset_desc',
 	'rodolfo_lp_',                // prefix of computed rodolfo_lp_* reads (each key registered separately)
 	'rodolfo_lp_nav_',            // prefix of computed landing-nav colour reads
+	'rodolfo_rm_',                // prefix of computed read-more number reads (each key registered separately)
+	'rodolfo_rm_c_',              // prefix of computed read-more custom colours
 	'rodolfo_ai_',                // prefix of the per-provider API key options (own form, not registered)
 );
 $disabled_files = array( 'inc/donate.php', 'inc/click-to-tweet.php', 'inc/login.php' );
@@ -716,6 +719,30 @@ rd_check( 'ranking cache invalidation uses generation rather than SQL deletion',
 rd_check( 'auto image cron respects enabled option', strpos( rd_read( 'inc/auto-image.php' ), "'rodolfo_ai_fill_event', 'rodolfo_ai_run_queued'" ) !== false );
 rd_check( 'auto image workers check real thumbnail', strpos( rd_read( 'inc/auto-image.php' ), 'rodolfo_ai_has_real_thumbnail(' ) !== false );
 rd_check( 'auto image excludes protected posts', strpos( rd_read( 'inc/auto-image.php' ), "'has_password'   => false" ) !== false );
+
+
+// Read-more fold (inc/read-more.php).
+$rm  = rd_read( 'inc/read-more.php' );
+$hdr = rd_read( 'header.php' );
+rd_check( 'read-more is an optional module', in_array( 'read-more', RODOLFO_OPTIONAL_MODULES, true ) );
+rd_check( 'read-more is off until switched on', strpos( $rm, "get_option( 'rodolfo_rm_enabled' )" ) !== false && 'rodolfo_sanitize_checkbox' === rodolfo_option_sanitizers()['rodolfo_rm_enabled'] );
+rd_check( 'read-more numbers clamp, blank falls back', 4000 === rodolfo_sanitize_rm_height( 99999 ) && 600 === rodolfo_sanitize_rm_height( '' ) && 0 === rodolfo_sanitize_rm_radius( -5 ) && 782 === rodolfo_sanitize_rm_breakpoint( 'x' ) );
+rd_check( 'read-more scheme whitelist', 'auto' === rodolfo_sanitize_rm_scheme( 'neon' ) && 'accent' === rodolfo_sanitize_rm_scheme( 'accent' ) );
+rd_check( 'read-more post types are an array option', in_array( 'rodolfo_sanitize_rm_post_types', rodolfo_array_option_sanitizers(), true ) );
+rd_check( 'read-more appends after the endmark (9999)', strpos( $rm, "'rodolfo_rm_content_priority', 10000" ) !== false );
+rd_check( 'read-more gate is data-nosnippet', strpos( $rm, 'class="tk-rm-gate" data-nosnippet' ) !== false );
+rd_check( 'read-more never sniffs crawlers', ! preg_match( '/HTTP_USER_AGENT|REMOTE_ADDR|wp_is_mobile/', $rm ) );
+rd_check( 'read-more skips feeds, previews and protected posts', strpos( $rm, 'is_feed()' ) !== false && strpos( $rm, 'is_preview()' ) !== false && strpos( $rm, 'post_password_required(' ) !== false );
+rd_check( 'read-more flag is set by the existing boot script', strpos( $hdr, "de.getAttribute('data-rm')" ) !== false && strpos( $hdr, "classList.add('tk-rm-on')" ) !== false );
+rd_check( 'read-more prints no inline script', strpos( $rm, 'wp_print_inline_script_tag' ) === false && strpos( $rm, 'wp_add_inline_script' ) === false );
+foreach ( array( 'css/read-more', 'css/read-more-admin', 'js/read-more', 'js/read-more-admin' ) as $rm_asset ) {
+	$ext = 0 === strpos( $rm_asset, 'css' ) ? '.css' : '.js';
+	rd_check( "assets/$rm_asset has source and .min twin", file_exists( "$root/assets/$rm_asset$ext" ) && file_exists( "$root/assets/$rm_asset.min$ext" ) );
+}
+rd_check( 'read-more CSS folds only under .tk-rm-on and unfolds in print', strpos( rd_read( 'assets/css/read-more.css' ), '.tk-rm-on :has(> .tk-rm-gate):not(.tk-rm-open)' ) !== false && strpos( rd_read( 'assets/css/read-more.css' ), '@media print' ) !== false );
+rd_check( 'read-more stands down when the standalone plugin is active', strpos( $rm, "class_exists( 'MENJ_Read_More' )" ) !== false );
+rd_check( 'read-more imports the plugin settings once, through the sanitizers', strpos( $rm, "get_option( 'menj_rmf_settings' )" ) !== false && strpos( $rm, 'rodolfo_option_value_valid(' ) !== false );
+rd_check( 'Theme Options has a Read more tab', strpos( rd_read( 'inc/options-page.php' ), "data-panel=\"read-more\"" ) !== false );
 
 echo "\n";
 echo str_repeat( '=', 48 ) . "\n";

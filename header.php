@@ -18,6 +18,14 @@
         } else {
             document.documentElement.classList.remove('dark');
         }
+        // Read-more fold (inc/read-more.php): data-rm is "all" or a mobile
+        // breakpoint in px. Fold only where :has() works; without JavaScript
+        // the class is never added and the article shows in full.
+        var rm = de.getAttribute('data-rm');
+        if (rm && window.CSS && CSS.supports && CSS.supports('selector(:has(*))') &&
+            (rm === 'all' || (window.matchMedia && matchMedia('(max-width: ' + rm + 'px)').matches))) {
+            de.classList.add('tk-rm-on');
+        }
     </script>
     <?php wp_head(); ?>
 </head>

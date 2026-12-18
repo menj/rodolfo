@@ -38,6 +38,9 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 
 == Changelog ==
 
+= Unreleased =
+* New: read-more fold for long posts (Theme Options → Read more, off by default). The full text stays in the page for search engines and AI crawlers; without JavaScript and in print, articles show in full. Five colour schemes, mobile-only mode and exclusions. Settings from the Read More Gate plugin are copied over.
+
 = 4.0.4 =
 * Fix: restored missing dark-mode background, hover-border and text utilities for cards, author panels and avatars.
 
@@ -68,5 +71,6 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 
 == Credits ==
 
+* Read-more fold: based on Read More Gate 1.1.0 by Mohd Elfie Nieshaem Juferi, GPL-2.0-or-later.
 * Line icons: Lucide (https://lucide.dev), ISC License.
 * Social & platform icons (assets/icons/social): Minimalist Social & Platform Icons Pack, GPL; most marks from CC0 sources. linkedin.svg and scribd.svg: Font Awesome Free (https://fontawesome.com), CC BY 4.0. See assets/icons/social/LICENSE.txt. Brand names and logos are trademarks of their owners.

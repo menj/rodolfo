@@ -37,7 +37,7 @@ if ( ! defined( 'RODOLFO_ASSET_SUFFIX' ) ) {
 const RODOLFO_OPTIONAL_MODULES = array( 'toc', 'related-posts', 'search-palette',
     'tags', 'unlist', 'aeo', 'llms-txt', 'breadcrumbs',
     'reading-progress', 'views', 'author-social', 'privacy-embeds',
-    'comment-guard', 'post-display', 'guest-authors', 'endmark', 'footnotes', 'landing' );
+    'comment-guard', 'post-display', 'guest-authors', 'endmark', 'footnotes', 'landing', 'read-more' );
 
 foreach ( array(
     'icons',          // inline SVG icon library
@@ -87,6 +87,7 @@ foreach ( array(
     'content-hygiene',// image alt/size, nofollow toggle, comment link rel, meta boxes
     'excerpts',       // safe link-aware editorial listing excerpts
     'parallax',       // opt-in, motion-aware image effects
+    'read-more',      // fold long posts behind a fade + button; full text stays in the HTML
 ) as $rodolfo_module ) {
     // A disabled optional module is never even required; templates guard every
     // optional helper with function_exists.

@@ -60,6 +60,7 @@ function rodolfo_theme_options_page() {
         'general'     => __( 'General', 'rodolfo' ),
         'navigation'  => __( 'Navigation', 'rodolfo' ),
         'content'     => __( 'Content', 'rodolfo' ),
+        'read-more'   => __( 'Read more', 'rodolfo' ),
         'landing'     => __( 'Landing', 'rodolfo' ),
         'social'      => __( 'Social Links', 'rodolfo' ),
         'performance' => __( 'Performance', 'rodolfo' ),
@@ -617,6 +618,112 @@ function rodolfo_theme_options_page() {
             </div>
 
             <!-- LANDING TAB -->
+            <!-- READ MORE TAB -->
+            <div class="tk-panel<?php echo 'read-more' === $active_tab ? ' is-active' : ''; ?>" data-panel="read-more">
+                <?php if ( ! function_exists( 'rodolfo_rm_applies' ) ) : ?>
+                    <div class="notice notice-warning inline"><p><?php esc_html_e( 'The read-more module is switched off under Features. Turn it on to use these settings.', 'rodolfo' ); ?></p></div>
+                <?php endif; ?>
+                <?php if ( class_exists( 'MENJ_Read_More' ) ) : ?>
+                    <div class="notice notice-info inline"><p><?php esc_html_e( 'The Read More Gate plugin is active, so it handles the fold and these settings are not used. Deactivate the plugin to use the theme\'s built-in fold; its settings were copied here.', 'rodolfo' ); ?></p></div>
+                <?php endif; ?>
+                <?php
+                // ---- General ---------------------------------------------------------
+                rodolfo_opt_check( 'rodolfo_rm_enabled', __( 'Read-more fold', 'rodolfo' ), __( 'Folds long articles behind a fade and a button. The full text stays in the page source, so search engines and AI crawlers read the whole article. Without JavaScript, and in print, articles show in full.', 'rodolfo' ), __( 'Fold long articles', 'rodolfo' ) );
+
+                rodolfo_opt_open( __( 'Post types', 'rodolfo' ), __( 'The fold applies to single views of these post types.', 'rodolfo' ) );
+                $rodolfo_rm_types   = function_exists( 'rodolfo_rm_post_types' ) ? rodolfo_rm_post_types() : array( 'post' );
+                $rodolfo_rm_objects = get_post_types( array( 'public' => true ), 'objects' );
+                unset( $rodolfo_rm_objects['attachment'] );
+                // Hidden empty value: unticking every box still saves (an empty list turns the fold off).
+                echo '<input type="hidden" name="rodolfo_rm_post_types[]" value="" /><div class="tk-rm-checks">';
+                foreach ( $rodolfo_rm_objects as $rodolfo_name => $rodolfo_obj ) {
+                    echo '<label><input type="checkbox" name="rodolfo_rm_post_types[]" value="' . esc_attr( $rodolfo_name ) . '"' . checked( in_array( $rodolfo_name, $rodolfo_rm_types, true ), true, false ) . ' /> ' . esc_html( $rodolfo_obj->labels->singular_name ) . '</label>';
+                }
+                echo '</div>';
+                rodolfo_opt_close();
+
+                rodolfo_opt_select( 'rodolfo_rm_devices', __( 'Devices', 'rodolfo' ), __( 'Mobile only folds at or below the breakpoint and follows the window as it resizes.', 'rodolfo' ) );
+                foreach ( array(
+                    'breakpoint' => array( __( 'Mobile breakpoint (px)', 'rodolfo' ), __( '320–1600. Screens at or below this width count as mobile.', 'rodolfo' ), 782 ),
+                    'height'     => array( __( 'Visible height (px)', 'rodolfo' ), __( '200–4000. How much of the article shows before the fade. Keep the lede and the first paragraphs in view.', 'rodolfo' ), 600 ),
+                    'min_words'  => array( __( 'Minimum length (words)', 'rodolfo' ), __( 'Shorter articles show in full.', 'rodolfo' ), 350 ),
+                ) as $rodolfo_key => $rodolfo_f ) {
+                    rodolfo_opt_text( 'rodolfo_rm_' . $rodolfo_key, $rodolfo_f[0], $rodolfo_f[1], (string) $rodolfo_f[2] );
+                }
+
+                // ---- Appearance ------------------------------------------------------
+                rodolfo_opt_text( 'rodolfo_rm_label', __( 'Button label', 'rodolfo' ), __( 'Leave blank for the default.', 'rodolfo' ), __( 'Read Full Article', 'rodolfo' ) );
+
+                $rodolfo_rm_schemes = function_exists( 'rodolfo_rm_schemes' ) ? rodolfo_rm_schemes() : array();
+                $rodolfo_rm_scheme  = rodolfo_choice( 'rodolfo_rm_scheme' );
+                rodolfo_opt_open( __( 'Colour scheme', 'rodolfo' ), __( 'Automatic reads the background and text colours around the article, so the fade matches light mode, dark mode and the Landing skin. Theme accent matches the fade the same way and paints the button in your accent colour. Choose Custom when the article sits on an image or pattern.', 'rodolfo' ) );
+                echo '<div class="tk-schemes" role="radiogroup" aria-label="' . esc_attr__( 'Colour scheme', 'rodolfo' ) . '">';
+                foreach ( rodolfo_choice_registry()['rodolfo_rm_scheme'] as $rodolfo_key => $rodolfo_label ) {
+                    echo '<label class="tk-scheme"><input type="radio" name="rodolfo_rm_scheme" value="' . esc_attr( $rodolfo_key ) . '"' . checked( $rodolfo_rm_scheme, $rodolfo_key, false ) . ' /><span class="tk-scheme-swatch tk-rm-swatch" aria-hidden="true">';
+                    if ( 'custom' === $rodolfo_key ) {
+                        echo '<span class="tk-rm-swatch-custom"></span>';
+                    } elseif ( 'auto' === $rodolfo_key ) {
+                        echo '<span style="background:#ffffff"></span><span style="background:#111111"></span><span style="background:#121212"></span><span style="background:#f2f2f2"></span>';
+                    } elseif ( isset( $rodolfo_rm_schemes[ $rodolfo_key ] ) ) {
+                        foreach ( array( 'fade', 'bg', 'border', 'hover_bg' ) as $rodolfo_t ) {
+                            echo '<span style="background:' . esc_attr( $rodolfo_rm_schemes[ $rodolfo_key ][ $rodolfo_t ] ) . '"></span>';
+                        }
+                    }
+                    echo '</span><span class="tk-scheme-name">' . esc_html( $rodolfo_label ) . '</span></label>';
+                }
+                echo '</div>';
+                rodolfo_opt_close();
+
+                if ( function_exists( 'rodolfo_rm_tokens' ) ) {
+                    echo '<div class="tk-rm-custom">';
+                    rodolfo_opt_open( __( 'Custom colours', 'rodolfo' ), __( 'Used by the Custom scheme. Any colour left empty falls back to Light.', 'rodolfo' ) );
+                    echo '<div class="tk-colors">';
+                    foreach ( rodolfo_rm_tokens() as $rodolfo_t => $rodolfo_label ) {
+                        $rodolfo_opt = 'rodolfo_rm_c_' . $rodolfo_t;
+                        echo '<div class="tk-field"><label for="' . esc_attr( $rodolfo_opt ) . '">' . esc_html( $rodolfo_label ) . '</label>'
+                            . '<input type="text" class="tk-rm-color" id="' . esc_attr( $rodolfo_opt ) . '" name="' . esc_attr( $rodolfo_opt ) . '" value="' . esc_attr( get_option( $rodolfo_opt, '' ) ) . '" data-key="' . esc_attr( $rodolfo_t ) . '" data-default-color="' . esc_attr( $rodolfo_rm_schemes['light'][ $rodolfo_t ] ) . '" /></div>';
+                    }
+                    echo '</div>';
+                    rodolfo_opt_close();
+                    echo '</div>';
+                }
+
+                rodolfo_opt_text( 'rodolfo_rm_fade_height', __( 'Fade height (px)', 'rodolfo' ), __( '40–400. Height of the gradient above the button.', 'rodolfo' ), '160' );
+                rodolfo_opt_text( 'rodolfo_rm_radius', __( 'Button corners (px)', 'rodolfo' ), __( '0–40.', 'rodolfo' ), '4' );
+
+                rodolfo_opt_open( __( 'Preview', 'rodolfo' ), __( 'Updates as you change the scheme, colours, label and corners.', 'rodolfo' ) );
+                $rodolfo_rm_label = function_exists( 'rodolfo_rm_label' ) ? rodolfo_rm_label() : __( 'Read Full Article', 'rodolfo' );
+                echo '<div class="tk-rm-preview" id="tk-rm-preview" aria-hidden="true"><div class="tk-rm-preview-page">';
+                foreach ( array( 92, 100, 86, 97, 74, 95, 88, 100 ) as $rodolfo_w ) {
+                    echo '<span class="tk-rm-preview-line" style="width:' . (int) $rodolfo_w . '%"></span>';
+                }
+                echo '<div class="tk-rm-preview-gate"><span class="tk-rm-preview-button">' . esc_html( $rodolfo_rm_label ) . '</span></div></div></div>';
+                rodolfo_opt_close();
+
+                // ---- Exclusions ------------------------------------------------------
+                rodolfo_opt_open( __( 'Excluded categories', 'rodolfo' ), __( 'Posts in any ticked category always show in full.', 'rodolfo' ) );
+                $rodolfo_rm_terms = rodolfo_sanitize_id_list( get_option( 'rodolfo_rm_exclude_terms', array() ) );
+                $rodolfo_rm_cats  = get_categories( array( 'hide_empty' => false ) );
+                echo '<input type="hidden" name="rodolfo_rm_exclude_terms[]" value="" />';
+                if ( $rodolfo_rm_cats ) {
+                    echo '<div class="tk-rm-checks' . ( count( $rodolfo_rm_cats ) > 8 ? ' tk-rm-checks-scroll' : '' ) . '">';
+                    foreach ( $rodolfo_rm_cats as $rodolfo_term ) {
+                        echo '<label><input type="checkbox" name="rodolfo_rm_exclude_terms[]" value="' . (int) $rodolfo_term->term_id . '"' . checked( in_array( (int) $rodolfo_term->term_id, $rodolfo_rm_terms, true ), true, false ) . ' /> ' . esc_html( $rodolfo_term->name ) . '</label>';
+                    }
+                    echo '</div>';
+                } else {
+                    echo '<p class="description">' . esc_html__( 'No categories yet.', 'rodolfo' ) . '</p>';
+                }
+                rodolfo_opt_close();
+
+                rodolfo_opt_open( __( 'Excluded posts', 'rodolfo' ), __( 'Post IDs, separated by commas. These always show in full.', 'rodolfo' ) );
+                echo '<div class="tk-field"><input type="text" class="regular-text" id="rodolfo_rm_exclude_ids" name="rodolfo_rm_exclude_ids" inputmode="numeric" placeholder="12, 345, 6789" value="' . esc_attr( implode( ', ', rodolfo_sanitize_id_list( get_option( 'rodolfo_rm_exclude_ids', array() ) ) ) ) . '" /></div>';
+                rodolfo_opt_close();
+
+                rodolfo_opt_check( 'rodolfo_rm_skip_logged_in', __( 'Logged-in users', 'rodolfo' ), __( 'Useful for editors who check articles on the front end.', 'rodolfo' ), __( 'Show full articles to logged-in users', 'rodolfo' ) );
+                ?>
+            </div>
+
             <div class="tk-panel<?php echo 'landing' === $active_tab ? ' is-active' : ''; ?>" data-panel="landing">
                 <?php if ( ! function_exists( 'rodolfo_is_landing' ) ) : ?>
                     <div class="notice notice-warning inline"><p><?php esc_html_e( 'The Landing module is switched off under Features. Turn it on to use these settings.', 'rodolfo' ); ?></p></div>

@@ -237,6 +237,11 @@ phases gain a `✓` on the heading.
 
 ## Migration history
 
+## Upgrading to the next release (Unreleased)
+
+- **Read-more fold** is new and **off by default**; nothing changes until you tick it under Theme Options → Read more.
+- **Coming from the Read More Gate plugin?** The theme copies the plugin's settings (`menj_rmf_settings`) once, on the next admin page load, and keeps the plugin's on/off state. While the plugin is active the theme's fold stays off, so there is never a double gate. Deactivate the plugin to switch over. Code that used the plugin's filters needs the theme's names: `menj_rmf_applies` → `rodolfo_rm_applies` (two arguments: `$applies`, `$post`), `menj_rmf_content_priority` → `rodolfo_rm_content_priority` (default 10000, not 9999). Custom CSS that targeted `.rmf-gate`, `.rmf-gate__button`, `.rmf-on` or `.rmf-open` should target `.tk-rm-gate`, `.tk-rm-button`, `.tk-rm-on` and `.tk-rm-open`.
+
 ## Upgrading to 4.0.1 – 4.0.4: preset, auto images, CTA destination, parallax
 
 - **Landing starter preset (4.0.1).** On the first request after updating, `inc/landing-preset.php` fills every Landing setting that is still empty. A site that never saved the layout switch is moved to the **Landing layout with the Light scheme**. It also renames the default category, moves posts that sit only in it into keyword categories, and builds a Primary menu. Saved settings are not replaced. To keep a site exactly as it was, add `add_filter( 'rodolfo_lp_preset_enabled', '__return_false' );` to a child theme or mu-plugin **before** updating.

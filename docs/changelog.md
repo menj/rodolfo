@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Read-more fold** (`inc/read-more.php`, Theme Options → Read more, off by default). Folds long single posts behind a fade and a "Read Full Article" button, ported from Read More Gate 1.1.0. The full text stays in the HTML for every visitor and crawler, and the gate carries `data-nosnippet`. Settings: post types, all devices or mobile only, visible height, minimum words, label, five colour schemes (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, corners, a live preview, and exclusions by category, post ID or logged-in user. The button opens on click, on keyboard focus below the fold and on links to anchors inside it (footnotes, table of contents). Without JavaScript, without `:has()` and in print the article shows in full.
+- Theme-specific changes from the plugin: `rodolfo_rm_*` options in the theme's registry (export, import and reset included), `tk-rm-` class names that the rebrand script rewrites, assets in `assets/css` and `assets/js` with `.min` twins, a gate that runs after the endmark, and a pre-paint flag set by the existing dark-mode boot script instead of a second inline script. Automatic colours follow the dark-mode toggle. A new Theme accent scheme uses the Customizer accent for the button. The fold stands down while the standalone plugin is active, and the plugin's settings are copied across once.
+
+### Fixed
+- Registration test exempts the computed `rodolfo_lp_` / `rodolfo_lp_nav_` option reads, which failed the suite on main.
+
 ## [4.0.4]
 
 ### Fixed
