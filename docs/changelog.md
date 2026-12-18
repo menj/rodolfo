@@ -3,6 +3,42 @@
 ## [Unreleased]
 
 ### Added
+- **Landing layout** (`inc/landing.php`, Theme Options → Landing, off by default). Switches the site to a dark skin built for gaming and promotion sites: four colour schemes (Midnight, Emerald, Crimson, Royal), two header call-to-action buttons that replace search, tags, RSS and the theme toggle, a full-width hero slider (front page, every page or off; 0 or 3–30 s autoplay that pauses on hover, focus and hidden tabs and never runs under reduced motion), an 18+ responsible-gaming notice in the footer (on by default), and `rel="sponsored nofollow noopener"` on outbound links (on by default). Styles in `assets/css/landing.css`, slider in `assets/js/slider.js`; both load only where used. The module can be disabled under Features.
+- **Content shortcodes** that work in either layout: `[cta_buttons]` with `[cta url style size]`, `[panel style]`, and `[tiles columns]` with `[tile image url title badge]`. `rodolfo_lp_unautop()` removes the stray paragraphs wpautop adds around them.
+- **Slide image picker.** Each slide has a Media Library button, a thumbnail preview and Remove. Library images store their attachment ID (`rodolfo_lp_slide_N_id`) and render through `wp_get_attachment_image()` with `srcset`; the image's alt text fills an empty alt field. A hand-typed URL clears the ID and still works, also without JavaScript. The first slide loads with `fetchpriority="high"`, the rest lazily.
+- **Colour changer.** The scheme choice is a row of preview cards, plus a **Custom** scheme with seven WordPress colour pickers (`rodolfo_lp_c_{bg,surface,line,text,muted,cta,glow}`); an empty or invalid value falls back to Midnight. The button-colour override still works on any scheme, with dark or white text picked by WCAG contrast. Admin assets: `assets/css/landing-admin.css`, `assets/js/landing-admin.js`, loaded on Theme Options only.
+- **Social & platform icons pack.** 45 single-colour brand marks in `assets/icons/social/`, inlined by the new `rodolfo_social_icon()` so they take `currentColor` and cost no request. Footer platforms grow from 15 to 46 (45 plus email), including Bluesky, Mastodon, Discord, Signal, Spotify, Substack, ORCID, ISNI, VIAF, Wikidata and OCLC. Existing option keys are unchanged.
+- **Footer icon style** (`rodolfo_social_style`): outlined circles (default, as before), rounded squares, filled circles, or icons only.
+- **Credits** section in `readme.txt` and `assets/icons/social/LICENSE.txt` (LinkedIn and Scribd icons are Font Awesome Free, CC BY 4.0).
+
+### Changed
+- **Social Links tab** is grouped into six sections in a two-column grid; each field shows its icon, which fills with the accent once a value is set. Per-platform sanitizers are generated from `rodolfo_social_groups()`.
+- **Footer profile links** carry `rel="me noopener noreferrer"`, so Mastodon and similar services can verify them. Author cards use the same brand marks. Footer icon order now follows the groups.
+- **Inline scripts moved to files**: the reading-progress and Preferred-source scripts now live in `assets/js/reading.js` and `assets/js/preferred-source.js` (+ `.min`), so a strict Content-Security-Policy no longer blocks them.
+- **Test suite rewritten** (`tests/test-theme.php`, 834 checks): static checks, unit tests under WordPress stubs, `php -l`, `node --check` and a rebrand dry run.
+- **Docs** updated for 4.0.0: the removed Documentation tab, docs parser, `package.json` and bundled fonts are no longer described as present.
+
+### Fixed
+- **Horizontal overflow on phones.** The core stylesheet's box-sizing reset skipped ordinary elements, so full-width containers with side padding overflowed the viewport.
+- **`SCRIPT_DEBUG` loaded missing files.** Enqueues now always use `RODOLFO_ASSET_SUFFIX`, and every new asset ships a readable source and a `.min` twin.
+
+### Security
+Merged from the security-hardening pull request on `main`, applied to the current code:
+- Meta description, share image, Open Graph tags, JSON-LD and FAQ JSON-LD are not emitted for draft, password-protected or coming-soon content; full-content RSS and reading time respect the password gate.
+- JSON-LD uses `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT`, so content cannot close the script tag.
+- llms.txt leaves out password-protected, draft, unlisted and coming-soon pages and posts, and answers 404 when the site discourages search engines or is in maintenance mode.
+- robots.txt: nothing is added when the site is not public, and the named `Allow: /` groups for AI crawlers are gone, since they overrode wildcard rules set by WordPress or plugins. Search traps stay in the generic group; a comment points to llms.txt.
+- A page is no longer typed `FAQPage` from its slug alone; FAQPage comes only from rendered `[faq]` items. Nested shortcodes in a FAQ answer render once.
+- Social cards fetch avatars with `wp_safe_remote_get()` (one redirect, 512 KB cap) and validate the image.
+- Related posts exclude unlisted and password-protected posts, including pins; queries build with `array_merge()` so stage arguments override the base.
+- Settings export omits the Turnstile secret (and script fields for users without `unfiltered_html`); import rejects files over 1 MB.
+- The view-count throttle uses a salted `wp_hash()` of a validated IP and the post ID, no longer the user agent.
+
+## [4.0.0]
+
+Rebuilt for performance, structured data and GEO: system fonts, no UI library, one Schema.org graph per page, and built-in SEO and GEO tooling. Login, donate and click-to-tweet modules are off by default. The Documentation tab, the bundled docs parser, the bundled fonts and the npm build files were removed. The upstream 4.0.0 update also added `inc/footnotes.php` (`((note))` footnotes) and extended unlisting to every public post type, with Bulk Edit and prev/next exclusion. The entries below were recorded as Unreleased before 4.0.0 and shipped in it.
+
+### Added
 - **Accent colour picker** (Customizer → Colors). One control recolours the entire theme — links, buttons, category pills, reading progress, the login screen, the maintenance page, even the options screen. Possible cleanly because the accent system was already variable-driven: the module just overrides `--rodolfo-accent` and three derived shades, and prints nothing at all when the default cobalt is untouched. Hover/focus shades are computed from the picked hue, so there is never a second stored colour to drift.
 - **Feature toggles** (Theme Options → Features). Sixteen optional modules can be switched off individually — a disabled module is never even loaded, so unused features cost zero. Structural modules and modules that own content structures are deliberately not offered. Storage is inverted (`rodolfo_disable_<slug>`), so existing installs keep everything on.
 - **Per-post display options.** A Display box on posts: hide the title (kept in the accessibility tree), hide the featured image (share cards still use it), or render full width.

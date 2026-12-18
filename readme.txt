@@ -35,13 +35,20 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 == Changelog ==
 
 = Unreleased =
-* New Landing layout and shortcodes (see Description).
-* Landing: Media Library picker for slide images (uses responsive srcset when picked from the library), colour pickers, scheme preview cards and a Custom scheme with your own colours.
-* Social icons: 45 minimalist brand marks (assets/icons/social) replace the outline icons in the footer and author cards; the Social tab is grouped by kind and gains an icon-style choice. Footer profile links carry rel="me".
+* New: Landing layout (Theme Options → Landing) with colour schemes, header buttons, a hero slider, an 18+ notice and rel="sponsored" on outbound links. Off by default.
+* New: [cta_buttons]/[cta], [panel] and [tiles]/[tile] content shortcodes, usable in either layout.
+* New: Media Library picker for slide images (responsive srcset when picked from the library).
+* New: colour changer — scheme preview cards and a Custom scheme with seven colour pickers.
+* New: 45 minimalist social & platform icons (footer and author cards), 46 footer profile fields grouped by kind, and an icon-style choice. Footer profile links carry rel="me". Saved links are kept.
+* Security: no meta tags, share images or structured data for draft, password-protected or coming-soon content; safer JSON-LD encoding; llms.txt respects privacy and site visibility; robots.txt no longer overrides your rules for AI crawlers; safer avatar fetching; related posts skip private posts; settings export omits the Turnstile secret; import limited to 1 MB.
+* Changed: reading-progress and Preferred-source scripts moved to files under assets/js.
 * Fix: the core stylesheet's box-sizing reset skipped ordinary elements, so full-width containers with side padding overflowed the viewport.
+* Fix: SCRIPT_DEBUG no longer points at missing unminified files.
 
 = 4.0.0 =
 * Rebuilt for performance, structured data and GEO. Login, donate and click-to-tweet modules are off by default.
+* Footnotes: write ((a note)) in a post for numbered, linked notes under the article.
+* Unlist now works for every public post type, with Bulk Edit and prev/next exclusion.
 
 == Credits ==
 

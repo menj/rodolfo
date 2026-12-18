@@ -11,7 +11,7 @@ moving between shipped versions).
 Organised in phases, ordered strictly by impact: repair before features,
 batched quick wins before design work. Each phase merges and tests as a unit,
 lands with matching assertions in `tests/test-theme.php`, and follows the
-five-file version bump. Items are `[ ]` pending, `[x]` complete; finished
+version bump in the release checklist (`docs/ssot.md`). Items are `[ ]` pending, `[x]` complete; finished
 phases gain a `✓` on the heading.
 
 ---
@@ -209,7 +209,14 @@ phases gain a `✓` on the heading.
   `rodolfo_faq_jsonld`, `rodolfo_llms_txt_enabled`, `rodolfo_llms_txt`, `rodolfo_breadcrumbs_enabled`, `rodolfo_ai_crawlers_welcome` — extend behaviour without
   editing the theme.
 - **Always update the docs** per audience (see `docs/ssot.md`), add a test
-  assertion in `tests/test-theme.php`, and bump the version in all five files.
+  assertion in `tests/test-theme.php`, and bump the version in the three
+  files listed in the `docs/ssot.md` release checklist.
+- **New social platform.** Add an entry to `rodolfo_social_groups()` and a
+  single-colour SVG at `assets/icons/social/<key>.svg`; the sanitizer and the
+  Social tab field follow automatically.
+- **New Landing colour scheme.** Add a scheme to `rodolfo_lp_schemes()` with all
+  seven tokens and a label to the `rodolfo_lp_scheme` choice registry; the
+  scheme card appears on its own.
 
 ### Deliberately out of scope
 
@@ -229,6 +236,23 @@ phases gain a `✓` on the heading.
 ---
 
 ## Migration history
+
+## Upgrading to the next release (Unreleased changes)
+
+No action is required; nothing turns on by itself. Points to check:
+
+- **Landing layout** is off until Theme Options → Landing → Site layout is set to Landing. The `[cta_buttons]`, `[cta]`, `[panel]`, `[tiles]` and `[tile]` shortcodes are new names; if a plugin also registers one of them, whichever registers last wins, so check those pages after updating.
+- **Slide images** set by URL keep working. Re-pick them from the Media Library to get responsive `srcset` images.
+- **Social links** keep their saved values: option keys did not change (X is still `rodolfo_social_twitter`). The footer now shows brand marks instead of outline icons, in group order, and the links carry `rel="me"`. Choose a different shape under Social Links → Icon style. If you use the LinkedIn or Scribd icon, keep the Font Awesome credit (see `readme.txt` → Credits).
+- **robots.txt** no longer lists AI crawlers by name. They follow your generic rules, which now apply to them as intended. To block an AI crawler, add a named group with a plugin or a physical robots.txt.
+- **Private content**: draft, password-protected and coming-soon pages lose their meta description, share tags and structured data, and drop out of llms.txt. If a page was password-protected but you relied on its social preview, remove the password.
+- **FAQ pages** named `/faq` are no longer typed `FAQPage` unless they contain `[faq]` items.
+- **Settings export** files no longer include the Turnstile secret; re-enter it after an import.
+- **Child themes** that call `rodolfo_icon( $key )` for social keys keep working; switch to `rodolfo_social_icon( $key )` to get the brand marks.
+
+## Upgrading to 4.0.0
+
+The Documentation tab is gone; read the files in `docs/`. Login, donate and click-to-tweet are off by default — re-enable them in `functions.php` if a site used them. Bundled fonts were removed; the system stack is the default, with optional self-hosted WOFF2 under Performance.
 
 ## Upgrading to 3.10.0
 
