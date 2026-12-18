@@ -240,7 +240,6 @@ phases gain a `✓` on the heading.
 ## Upgrading to the next release (Unreleased)
 
 - **Read-more fold** is new and **off by default**; nothing changes until you tick it under Theme Options → Read more.
-- **Coming from the Read More Gate plugin?** The theme copies the plugin's settings (`menj_rmf_settings`) once, on the next admin page load, and keeps the plugin's on/off state. While the plugin is active the theme's fold stays off, so there is never a double gate. Deactivate the plugin to switch over. Code that used the plugin's filters needs the theme's names: `menj_rmf_applies` → `rodolfo_rm_applies` (two arguments: `$applies`, `$post`), `menj_rmf_content_priority` → `rodolfo_rm_content_priority` (default 10000, not 9999). Custom CSS that targeted `.rmf-gate`, `.rmf-gate__button`, `.rmf-on` or `.rmf-open` should target `.tk-rm-gate`, `.tk-rm-button`, `.tk-rm-on` and `.tk-rm-open`.
 
 ## Upgrading to 4.0.1 – 4.0.4: preset, auto images, CTA destination, parallax
 

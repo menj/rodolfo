@@ -623,9 +623,6 @@ function rodolfo_theme_options_page() {
                 <?php if ( ! function_exists( 'rodolfo_rm_applies' ) ) : ?>
                     <div class="notice notice-warning inline"><p><?php esc_html_e( 'The read-more module is switched off under Features. Turn it on to use these settings.', 'rodolfo' ); ?></p></div>
                 <?php endif; ?>
-                <?php if ( class_exists( 'MENJ_Read_More' ) ) : ?>
-                    <div class="notice notice-info inline"><p><?php esc_html_e( 'The Read More Gate plugin is active, so it handles the fold and these settings are not used. Deactivate the plugin to use the theme\'s built-in fold; its settings were copied here.', 'rodolfo' ); ?></p></div>
-                <?php endif; ?>
                 <?php
                 // ---- General ---------------------------------------------------------
                 rodolfo_opt_check( 'rodolfo_rm_enabled', __( 'Read-more fold', 'rodolfo' ), __( 'Folds long articles behind a fade and a button. The full text stays in the page source, so search engines and AI crawlers read the whole article. Without JavaScript, and in print, articles show in full.', 'rodolfo' ), __( 'Fold long articles', 'rodolfo' ) );

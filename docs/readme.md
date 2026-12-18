@@ -143,7 +143,7 @@ Switched on with Theme Options → Landing → Site layout = Landing (`rodolfo_s
 
 ### 10. Read-more fold (`inc/read-more.php`)
 
-Ported from Read More Gate 1.1.0 and fitted to the theme. Off by default; switch it on under Theme Options → Read more.
+Off by default; switch it on under Theme Options → Read more.
 
 - **Same HTML for everyone.** The full article is always in the page source. Search engines and AI crawlers read the complete text, and no user agent or IP is checked. The gate carries `data-nosnippet`. Do not add paywall structured data: the article is free.
 - **Markup.** A `the_content` filter at priority 10000 (after the endmark at 9999; filter `rodolfo_rm_content_priority`) appends `<div class="tk-rm-gate">` with the button. Footnotes, the endmark and the Preferred-source box sit inside the fold. CSS finds the container with `:has(> .tk-rm-gate)`, so no wrapper is added.
@@ -152,7 +152,6 @@ Ported from Read More Gate 1.1.0 and fitted to the theme. Off by default; switch
 - **Opening.** `assets/js/read-more.js` opens the fold on the button, when keyboard focus moves below the fold, and on links to anchors inside it (footnotes, table of contents, shared `#` links). Focus moves into the article after the button disappears. Reduced motion skips the animation.
 - **Colours.** Automatic reads the first painted background behind the article and its text colour, and follows the dark-mode toggle and the Landing skin. Theme accent matches the fade the same way and uses the Customizer accent for the button. Light, Dark and Custom use fixed colours (`--tk-rm-*`).
 - **Applies when** the module and the switch are on, the view is a single post of a chosen type, and the post is not a feed, preview or password-protected. It is skipped for excluded categories and post IDs, for logged-in users when that is ticked, and for posts below the minimum word count. `rodolfo_rm_applies( $applies, $post )` has the final say.
-- **Coexistence.** If the standalone Read More Gate plugin is active, the theme stands down so a post never shows two gates. Its `menj_rmf_settings` are copied into the theme's options once.
 
 ## Template hierarchy
 

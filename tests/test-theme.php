@@ -266,7 +266,6 @@ rd_check( 'settings import re-sanitises', strpos( $oa, 'a crafted JSON file must
 
 // Options the theme reads must be registered (or be internal state).
 $internal = array(
-	'rodolfo_rm_imported',         // one-time plugin-settings import flag (internal)
 	'rodolfo_llms_rewrite_v', 'rodolfo_tags_rewrite_v', 'rodolfo_menu_cleanup_v', 'rodolfo_nav_migrated_v', // one-shot version stamps
 	'rodolfo_nav_excluded_pages', // legacy value read once by the nav migration
 	'rodolfo_enable_bctt',        // gate for the disabled click-to-tweet module
@@ -740,8 +739,7 @@ foreach ( array( 'css/read-more', 'css/read-more-admin', 'js/read-more', 'js/rea
 	rd_check( "assets/$rm_asset has source and .min twin", file_exists( "$root/assets/$rm_asset$ext" ) && file_exists( "$root/assets/$rm_asset.min$ext" ) );
 }
 rd_check( 'read-more CSS folds only under .tk-rm-on and unfolds in print', strpos( rd_read( 'assets/css/read-more.css' ), '.tk-rm-on :has(> .tk-rm-gate):not(.tk-rm-open)' ) !== false && strpos( rd_read( 'assets/css/read-more.css' ), '@media print' ) !== false );
-rd_check( 'read-more stands down when the standalone plugin is active', strpos( $rm, "class_exists( 'MENJ_Read_More' )" ) !== false );
-rd_check( 'read-more imports the plugin settings once, through the sanitizers', strpos( $rm, "get_option( 'menj_rmf_settings' )" ) !== false && strpos( $rm, 'rodolfo_option_value_valid(' ) !== false );
+rd_check( 'read-more carries no third-party plugin identity', ! preg_match( '/read more gate|menj_rmf|MENJ_Read_More|\brmf-/i', $rm . rd_read( 'inc/options-page.php' ) . rd_read( 'assets/js/read-more.js' ) . rd_read( 'assets/css/read-more.css' ) ) );
 rd_check( 'Theme Options has a Read more tab', strpos( rd_read( 'inc/options-page.php' ), "data-panel=\"read-more\"" ) !== false );
 
 echo "\n";

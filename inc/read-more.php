@@ -3,10 +3,8 @@
  * Read-more fold: long single posts are folded behind a fade and a
  * "Read Full Article" button.
  *
- * Ported from the Read More Gate 1.1.0 module by the same author and fitted
- * to the theme's conventions: options live in Theme Options → Read more
- * (rodolfo_rm_*), assets are files under assets/css and assets/js, and there
- * is no inline script of its own.
+ * Options live in Theme Options → Read more (rodolfo_rm_*), assets are files
+ * under assets/css and assets/js, and there is no inline script of its own.
  *
  * How it works:
  *   1. A late the_content filter (priority 10000, after the endmark at 9999)
@@ -103,10 +101,6 @@ function rodolfo_rm_applies() {
         return false;
     }
     $applies = false;
-    // The standalone Read More Gate plugin is active: let it run alone, never two gates.
-    if ( class_exists( 'MENJ_Read_More' ) ) {
-        return $applies;
-    }
     $types   = rodolfo_rm_post_types();
     if ( ! get_option( 'rodolfo_rm_enabled' ) || ! $types || is_feed() || is_preview() || ! is_singular( $types ) ) {
         return $applies;
@@ -202,39 +196,6 @@ function rodolfo_rm_assets() {
     wp_add_inline_style( $handle, ':root{' . $css . '}' );
 }
 add_action( 'wp_enqueue_scripts', 'rodolfo_rm_assets' );
-
-/**
- * One-time import of the standalone plugin's settings (menj_rmf_settings),
- * so a site that used Read More Gate keeps its configuration. Runs once in
- * the admin; values pass through the theme's own sanitizers.
- */
-function rodolfo_rm_import_plugin_settings() {
-    if ( get_option( 'rodolfo_rm_imported' ) ) {
-        return;
-    }
-    $old = get_option( 'menj_rmf_settings' );
-    update_option( 'rodolfo_rm_imported', 1, false );
-    if ( ! is_array( $old ) || false !== get_option( 'rodolfo_rm_enabled', false ) ) {
-        return; // Nothing to import, or the theme's own settings were already saved.
-    }
-    $map = array(
-        'enabled' => 'enabled', 'post_types' => 'post_types', 'devices' => 'devices', 'breakpoint' => 'breakpoint',
-        'height' => 'height', 'min_words' => 'min_words', 'label' => 'label', 'scheme' => 'scheme',
-        'fade_height' => 'fade_height', 'radius' => 'radius', 'exclude_terms' => 'exclude_terms',
-        'exclude_ids' => 'exclude_ids', 'skip_logged_in' => 'skip_logged_in',
-        'fade' => 'c_fade', 'button_bg' => 'c_bg', 'button_text' => 'c_text', 'button_border' => 'c_border',
-        'button_hover_bg' => 'c_hover_bg', 'button_hover_text' => 'c_hover_text',
-    );
-    $sanitizers = rodolfo_option_sanitizers();
-    foreach ( $map as $from => $to ) {
-        $opt = 'rodolfo_rm_' . $to;
-        if ( isset( $old[ $from ] ) && isset( $sanitizers[ $opt ] ) && rodolfo_option_value_valid( $sanitizers[ $opt ], $old[ $from ] ) ) {
-            $value = 'scheme' === $from && 'theme' === $old[ $from ] ? 'auto' : $old[ $from ];
-            update_option( $opt, call_user_func( $sanitizers[ $opt ], $value ) );
-        }
-    }
-}
-add_action( 'admin_init', 'rodolfo_rm_import_plugin_settings' );
 
 /** Theme Options → Read more: colour pickers, Custom toggle and the live preview. */
 function rodolfo_rm_admin_assets( $hook ) {
