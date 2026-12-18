@@ -742,6 +742,20 @@ rd_check( 'read-more CSS folds only under .tk-rm-on and unfolds in print', strpo
 rd_check( 'read-more carries no third-party plugin identity', ! preg_match( '/read more gate|menj_rmf|MENJ_Read_More|\brmf-/i', $rm . rd_read( 'inc/options-page.php' ) . rd_read( 'assets/js/read-more.js' ) . rd_read( 'assets/css/read-more.css' ) ) );
 rd_check( 'Theme Options has a Read more tab', strpos( rd_read( 'inc/options-page.php' ), "data-panel=\"read-more\"" ) !== false );
 
+
+// Editorial style (inc/editorial.php).
+$edm = rd_read( 'inc/editorial.php' );
+$edc = rd_read( 'assets/css/editorial.css' );
+rd_check( 'editorial options default to the existing look', 'sans' === rodolfo_choice_default( 'rodolfo_type_style' ) && 'rounded' === rodolfo_choice_default( 'rodolfo_card_style' ) && 'magazine' === rodolfo_choice_default( 'rodolfo_home_layout' ) );
+rd_check( 'editorial choices sanitise to their whitelist', 'sans' === rodolfo_sanitize_type_style( 'comic' ) && 'flat' === rodolfo_sanitize_card_style( 'flat' ) && 'editorial' === rodolfo_sanitize_home_layout( 'editorial' ) );
+rd_check( 'editorial stays out of the Landing layout', strpos( $edm, "rodolfo_is_landing()" ) !== false );
+rd_check( 'editorial front page uses the main query (exact pagination)', strpos( $edm, 'the_post();' ) !== false && strpos( $edm, 'new WP_Query' ) === false && strpos( rd_read( 'index.php' ), "'editorial' === \$home_layout && is_home() && ! is_paged()" ) !== false );
+rd_check( 'editorial lead image is never lazy-loaded', strpos( $edm, "'fetchpriority' => 'high'" ) !== false );
+rd_check( 'editorial ranked lists depend on view counting', strpos( $edm, "get_option( 'rodolfo_views_enabled' )" ) !== false );
+rd_check( 'editorial CSS has a .min twin', file_exists( "$root/assets/css/editorial.min.css" ) );
+rd_check( 'editorial CSS downloads no fonts', ! preg_match( '/@font-face|url\(/i', $edc ) );
+rd_check( 'editorial CSS supports dark mode', strpos( $edc, 'html.dark {' ) !== false );
+
 echo "\n";
 echo str_repeat( '=', 48 ) . "\n";
 printf( "Rodolfo tests: %d passed, %d failed\n", $pass, $fail );

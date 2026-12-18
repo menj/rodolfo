@@ -42,7 +42,7 @@ A dedicated admin page at `Appearance → Theme Options` (registered via `add_th
 
 - **General**: copyright line; Sitemap URL override; Site setup (present/missing/empty scaffolding table); maintenance mode (503 Maintenance / 200 Coming soon) with an optional custom headline and message
 - **Navigation**: per-Page placement (header menu / footer row / hidden) and order; built-in footer links (FAQ, Terms of Use, Privacy Policy, Sitemap, RSS) with show/rename/reorder. Shows a warning callout when an assigned WordPress menu is overriding these settings
-- **Content**: post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
+- **Content**: Editorial style switches (type style, card style) next to the homepage layout (Stream, Grid, Magazine, Editorial); post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
 - **Read more**: the read-more fold — on/off, post types, devices (all / mobile with a breakpoint), visible height, minimum words, button label, colour scheme as preview cards (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, button corners, a live preview, and exclusions (categories, post IDs, logged-in users). Admin assets: `assets/css/read-more-admin.css` and `assets/js/read-more-admin.js`.
 - **Landing**: site layout (Standard / Landing); colour scheme as preview cards (Midnight, Emerald, Crimson, Royal, Custom) with seven WordPress colour pickers for the Custom scheme; button colour; two header buttons and the `rel="sponsored"` switch; slider scope, autoplay interval and four slides, each with a Media Library picker; the 18+ responsible-gaming notice. Admin assets: `assets/css/landing-admin.css` and `assets/js/landing-admin.js`, loaded on this screen only.
 - **Social Links**: an icon style (outlined circles, rounded squares, filled circles, icons only) and 46 profile fields — 45 platforms plus email — grouped into Social networks, Messaging & community, Video/music & streaming, Creative & code, Writing & publishing, and Research & authority records. Each field shows its icon, which fills with the accent once a value is set. Entries are `array( label, placeholder, type )` from `rodolfo_social_groups()`; `type` defaults to `url`, and `email` stores a bare address that `rodolfo_social_href()` renders as a `mailto:` link.
@@ -120,6 +120,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`auto-image.php`** — automatic featured images (Settings → Auto images): first image in the post, else a Pexels/Pixabay stock photo, else a fallback image at display time. Runs in WP-Cron after publish. Keys go in the database or in `wp-config.php` as `RODOLFO_PEXELS_KEY` / `RODOLFO_PIXABAY_KEY`; never in theme files.
 - **`excerpts.php`** — link-aware excerpts on cards, search, the featured story and landing rows. Feeds and meta descriptions keep core excerpts.
 - **`parallax.php`** — opt-in image parallax with hero/featured/card targets, three intensities, layout scope and a mobile switch. Nothing loads when it is off; reduced motion disables it.
+- **`editorial.php`** — the Editorial style: body classes `tk-type-editorial` / `tk-cards-flat`, `assets/css/editorial.css`, and the Editorial front page. See §11.
 - **`read-more.php`** — folds long single posts behind a fade and a "Read Full Article" button. See §10.
 - **`author-social.php`** — author profile links on author cards, using the same brand marks.
 - **`footnotes.php`**, **`endmark.php`**, **`guest-authors.php`**, **`preferred-sources.php`**, **`content-hygiene.php`**, **`page-states.php`**, **`views.php`** — see `docs/ssot.md` for their options and data. `views.php` throttles repeat views with a salted `wp_hash()` of a validated IP and the post ID; the user agent is not used.
@@ -152,6 +153,21 @@ Off by default; switch it on under Theme Options → Read more.
 - **Opening.** `assets/js/read-more.js` opens the fold on the button, when keyboard focus moves below the fold, and on links to anchors inside it (footnotes, table of contents, shared `#` links). Focus moves into the article after the button disappears. Reduced motion skips the animation.
 - **Colours.** Automatic reads the first painted background behind the article and its text colour, and follows the dark-mode toggle and the Landing skin. Theme accent matches the fade the same way and uses the Customizer accent for the button. Light, Dark and Custom use fixed colours (`--tk-rm-*`).
 - **Applies when** the module and the switch are on, the view is a single post of a chosen type, and the post is not a feed, preview or password-protected. It is skipped for excluded categories and post IDs, for logged-in users when that is ticked, and for posts below the minimum word count. `rodolfo_rm_applies( $applies, $post )` has the final say.
+
+### 11. Editorial style (`inc/editorial.php`)
+
+A print-inspired look for the Standard layout, set under Theme Options → Content. The three switches work alone or together, and all default to the existing look.
+
+- **Type style** (`rodolfo_type_style`: `sans` | `editorial`). Editorial sets the article body in `--tk-ed-serif` (Charter, Bitstream Charter, Sitka Text, Iowan Old Style, Cambria, Georgia) at 1.25rem/1.6 in a 42rem column. Headlines use the heavy display serif and article sub-headings a strong sans. Category pills (`.tk-pill`) become uppercase labels, and the article (`.tk-article`) loses its card border and shadow. These are system fonts, so nothing is downloaded; macOS and iOS show Charter, other systems fall back down the list.
+- **Card style** (`rodolfo_card_style`: `rounded` | `flat`). Flat strips card boxes, the colour strip, avatars and the hover lift, and separates stories with thin rules. Keyboard focus shows as an accent outline.
+- **Homepage layout `editorial`.** `index.php` hands page 1 of the posts index to `rodolfo_ed_front()`:
+  - post 1 is the lead, with a category label and excerpt; its image loads eagerly with `fetchpriority="high"`;
+  - posts 2–5 sit in the side columns;
+  - the rest form a ruled row of text stories, four per line;
+  - below come Trending (`rodolfo_trending_posts()`, 7 days) and Most read (`rodolfo_popular_posts()`), with no post in both. Both need view counting on; otherwise the section is left out.
+  
+  The layout reads only the main query, so pagination is exact. Later pages use the normal card grid.
+- **Loading.** `editorial.min.css` loads only when a switch is on and the Landing layout is not active. Colours come from `--tk-ed-*` variables, with dark-mode values under `html.dark`, plus the accent variables.
 
 ## Template hierarchy
 

@@ -88,6 +88,7 @@ foreach ( array(
     'excerpts',       // safe link-aware editorial listing excerpts
     'parallax',       // opt-in, motion-aware image effects
     'read-more',      // fold long posts behind a fade + button; full text stays in the HTML
+    'editorial',      // Editorial style: serif type, flat cards, editorial front page
 ) as $rodolfo_module ) {
     // A disabled optional module is never even required; templates guard every
     // optional helper with function_exists.

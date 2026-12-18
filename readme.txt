@@ -39,6 +39,7 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 == Changelog ==
 
 = Unreleased =
+* New: Editorial style — serif reading type, flat ruled cards and a newspaper-style front page with Trending and Most read (Theme Options → Content). Off by default; system fonts only.
 * New: read-more fold for long posts (Theme Options → Read more, off by default). The full text stays in the page for search engines and AI crawlers; without JavaScript and in print, articles show in full. Five colour schemes, mobile-only mode and exclusions.
 
 = 4.0.4 =

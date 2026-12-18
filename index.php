@@ -33,6 +33,14 @@ if ( function_exists( 'rodolfo_lp_is_front' ) && rodolfo_lp_is_front() ) {
     get_footer();
     return;
 }
+
+// Editorial front page (inc/editorial.php): page 1 of the posts index only;
+// later pages fall through to the card grid below.
+if ( 'editorial' === $home_layout && is_home() && ! is_paged() && have_posts() && function_exists( 'rodolfo_ed_front' ) ) {
+    rodolfo_ed_front();
+    get_footer();
+    return;
+}
 ?>
 
 <main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-6 md:pt-8 pb-8 md:pb-12">
@@ -74,7 +82,7 @@ if ( function_exists( 'rodolfo_lp_is_front' ) && rodolfo_lp_is_front() ) {
                 </div>
                 <div>
                     <div class="mb-3 flex items-center gap-3">
-                        <span class="inline-block px-3 py-1 text-xs font-bold rounded-full" style="<?php echo esc_attr( ! empty( $categories ) ? rodolfo_category_pill_style( $categories[0]->term_id ) : '' ); ?>">
+                        <span class="tk-pill inline-block px-3 py-1 text-xs font-bold rounded-full" style="<?php echo esc_attr( ! empty( $categories ) ? rodolfo_category_pill_style( $categories[0]->term_id ) : '' ); ?>">
                             <?php echo esc_html( $cat_name ); ?>
                         </span>
                         <span class="text-xs text-slate-500 dark:text-slate-400 font-medium"><?php echo esc_html( get_the_date() ); ?></span>

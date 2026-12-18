@@ -239,6 +239,7 @@ phases gain a `✓` on the heading.
 
 ## Upgrading to the next release (Unreleased)
 
+- **Editorial style** is new: Type style, Card style and the Editorial homepage layout under Theme Options → Content all default to the current look, so nothing changes until you pick them.
 - **Read-more fold** is new and **off by default**; nothing changes until you tick it under Theme Options → Read more.
 
 ## Upgrading to 4.0.1 – 4.0.4: preset, auto images, CTA destination, parallax

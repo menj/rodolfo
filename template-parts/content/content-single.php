@@ -18,7 +18,7 @@ $categories = get_the_category();
 $rodolfo_display = function_exists( 'rodolfo_post_display' ) ? rodolfo_post_display() : array( 'hide_title' => false, 'hide_featured' => false, 'full_width' => false );
 $rodolfo_width   = $rodolfo_display['full_width'] ? 'max-w-none' : 'max-w-4xl';
 ?>
-<article id="post-<?php the_ID(); ?>" <?php post_class( $rodolfo_width . ' mx-auto bg-white dark:bg-slate-900 rounded-xl md:rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden' ); ?>>
+<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-article ' . $rodolfo_width . ' mx-auto bg-white dark:bg-slate-900 rounded-xl md:rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden' ); ?>>
 
     <?php if ( has_post_thumbnail() && ! $rodolfo_display['hide_featured'] ) : ?>
         <div class="tk-parallax-featured w-full aspect-[21/9] md:aspect-[2.5/1] overflow-hidden relative">
@@ -30,7 +30,7 @@ $rodolfo_width   = $rodolfo_display['full_width'] ? 'max-w-none' : 'max-w-4xl';
         <header class="mb-8 md:mb-12">
             <div class="flex flex-wrap items-center gap-3 mb-6">
                 <?php if ( ! empty( $categories ) ) : ?>
-                    <span class="inline-block px-3 py-1 text-xs font-bold rounded-full" style="<?php echo esc_attr( rodolfo_category_pill_style( $categories[0]->term_id ) ); ?>">
+                    <span class="tk-pill inline-block px-3 py-1 text-xs font-bold rounded-full" style="<?php echo esc_attr( rodolfo_category_pill_style( $categories[0]->term_id ) ); ?>">
                         <?php echo esc_html( $categories[0]->name ); ?>
                     </span>
                 <?php endif; ?>
@@ -84,7 +84,7 @@ $rodolfo_width   = $rodolfo_display['full_width'] ? 'max-w-none' : 'max-w-4xl';
             <h1 class="screen-reader-text"><?php the_title(); ?></h1><?php // Hidden visually, kept for the accessibility tree and document outline. ?>
             <?php endif; ?>
 
-            <div class="flex items-center gap-4 pt-6 border-t border-slate-100 dark:border-slate-800">
+            <div class="tk-byline flex items-center gap-4 pt-6 border-t border-slate-100 dark:border-slate-800">
                 <?php $rodolfo_guest = function_exists( 'rodolfo_has_guest_author' ) && rodolfo_has_guest_author(); ?>
                 <?php if ( ! $rodolfo_guest ) { echo get_avatar( get_the_author_meta( 'user_email' ), 48, '', get_the_author(), array( 'class' => 'w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800' ) ); } ?>
                 <div>
@@ -117,7 +117,7 @@ $rodolfo_width   = $rodolfo_display['full_width'] ? 'max-w-none' : 'max-w-4xl';
 
         <?php rodolfo_the_toc(); ?>
 
-        <div class="prose prose-slate dark:prose-invert prose-lg md:prose-xl max-w-none
+        <div class="tk-article-body prose prose-slate dark:prose-invert prose-lg md:prose-xl max-w-none
             prose-headings:font-bold prose-headings:text-slate-900 dark:prose-headings:text-white
             prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-p:leading-relaxed
             prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline

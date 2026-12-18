@@ -1,0 +1,563 @@
+/**
+ * Editorial style (inc/editorial.php).
+ *
+ * html body.tk-type-editorial  serif reading text, heavy serif headlines, kicker labels
+ * html body.tk-cards-flat      no card boxes, thin rules between stories
+ * .tk-ed-front        the Editorial front page
+ *
+ * System fonts only. Colours follow the accent and dark mode through the
+ * custom properties below.
+ */
+
+:root {
+	--tk-ed-serif: Charter, "Bitstream Charter", "Sitka Text", "Iowan Old Style", Cambria, Georgia, serif;
+	--tk-ed-display: var(--tk-serif, "Iowan Old Style", Palatino, Georgia, serif);
+	--tk-ed-ink: #1c1c1c;
+	--tk-ed-muted: #58585b;
+	--tk-ed-rule: #e2e2e2;
+	--tk-ed-heavy: #1c1c1c;
+	--tk-ed-panel: #f4f4f4;
+}
+
+html.dark {
+	--tk-ed-ink: #f1f5f9;
+	--tk-ed-muted: #a3acb9;
+	--tk-ed-rule: #1e293b;
+	--tk-ed-heavy: #e2e8f0;
+	--tk-ed-panel: rgba(30, 41, 59, .55);
+}
+
+/* ---- Shared pieces ----------------------------------------------------- */
+
+.tk-ed-kicker,
+.tk-ed-story .tk-ed-kicker {
+	display: inline-block;
+	margin-bottom: .5rem;
+	color: var(--tk-accent);
+	font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	font-size: .8125rem;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+
+html.dark .tk-ed-kicker,
+html.dark .tk-ed-story .tk-ed-kicker {
+	color: var(--tk-accent-400);
+}
+
+.tk-ed-byline {
+	margin: .5rem 0 0;
+	color: var(--tk-ed-muted);
+	font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	font-size: .6875rem;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+
+.tk-ed-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin: 0 0 1.25rem;
+	padding-bottom: .5rem;
+	border-bottom: 3px solid var(--tk-ed-heavy);
+	color: var(--tk-ed-ink);
+	font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	font-size: .875rem;
+	font-weight: 800;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+
+/* ---- Editorial front page ---------------------------------------------- */
+
+.tk-ed-front {
+	color: var(--tk-ed-ink);
+}
+
+.tk-ed-masthead {
+	margin-bottom: 1.75rem;
+	padding-bottom: .5rem;
+	border-bottom: 3px solid var(--tk-ed-heavy);
+	text-align: center;
+}
+
+.tk-ed-name {
+	margin: 0 0 .75rem;
+	font-family: var(--tk-ed-display);
+	font-size: clamp(1.75rem, 4vw, 2.75rem);
+	font-weight: 800;
+	letter-spacing: -.02em;
+	line-height: 1.05;
+}
+
+.tk-ed-tagline {
+	margin: 0;
+	color: var(--tk-ed-ink);
+	font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	font-size: .75rem;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-align: right;
+	text-transform: uppercase;
+}
+
+.tk-ed-story a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.tk-ed-title {
+	margin: 0;
+	font-family: var(--tk-ed-display);
+	font-weight: 800;
+	letter-spacing: -.01em;
+	line-height: 1.15;
+}
+
+.tk-ed-title a:hover,
+.tk-ed-title a:focus-visible,
+.tk-ed-ranked-title:hover,
+.tk-ed-ranked-title:focus-visible {
+	color: var(--tk-accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+.tk-ed-img {
+	display: block;
+	margin-bottom: .75rem;
+	overflow: hidden;
+	background: var(--tk-ed-panel);
+	aspect-ratio: 16 / 10;
+}
+
+.tk-ed-img img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.tk-ed-excerpt {
+	margin: .5rem 0 0;
+	color: var(--tk-ed-muted);
+	font-family: var(--tk-ed-serif);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+.tk-ed-excerpt a {
+	color: var(--tk-accent);
+	text-decoration: underline;
+}
+
+/* Lead story. */
+.tk-ed-lead {
+	text-align: center;
+}
+
+.tk-ed-lead .tk-ed-img {
+	aspect-ratio: 16 / 9;
+	margin-bottom: 1rem;
+}
+
+.tk-ed-lead .tk-ed-title {
+	font-size: clamp(1.625rem, 3vw, 2.25rem);
+	line-height: 1.12;
+}
+
+.tk-ed-lead .tk-ed-excerpt {
+	max-width: 36rem;
+	margin: .75rem auto 0;
+	font-size: 1.125rem;
+}
+
+.tk-ed-side .tk-ed-title,
+.tk-ed-text .tk-ed-title {
+	font-size: 1.125rem;
+}
+
+.tk-ed-list .tk-ed-title {
+	font-size: 1.0625rem;
+}
+
+/* Phones: side stories as a compact row, thumbnail on the right. */
+@media (max-width: 639.98px) {
+	.tk-ed-side {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 6.5rem;
+		grid-template-areas: "title img" "by img";
+		column-gap: 1rem;
+		align-items: start;
+	}
+
+	.tk-ed-side .tk-ed-img {
+		grid-area: img;
+		margin: 0;
+		aspect-ratio: 1 / 1;
+	}
+
+	.tk-ed-side .tk-ed-title {
+		grid-area: title;
+	}
+
+	.tk-ed-side .tk-ed-byline {
+		grid-area: by;
+	}
+}
+
+/* Top section: stacked on phones (lead first), three columns on desktop. */
+.tk-ed-top {
+	display: grid;
+	gap: 1.5rem;
+	padding-bottom: 1.75rem;
+	border-bottom: 1px solid var(--tk-ed-rule);
+}
+
+.tk-ed-col {
+	display: grid;
+	gap: 1.5rem;
+	align-content: start;
+}
+
+.tk-ed-col-left,
+.tk-ed-col-right {
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--tk-ed-rule);
+}
+
+@media (min-width: 640px) {
+	.tk-ed-top {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.tk-ed-col-lead {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 1024px) {
+	.tk-ed-top {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr);
+		grid-template-areas: "left lead right";
+		gap: 0;
+	}
+
+	.tk-ed-col-lead {
+		grid-area: lead;
+		grid-column: auto;
+		padding: 0 1.5rem;
+		border-right: 1px solid var(--tk-ed-rule);
+		border-left: 1px solid var(--tk-ed-rule);
+	}
+
+	.tk-ed-col-left {
+		grid-area: left;
+		padding: 0 1.5rem 0 0;
+		border-top: 0;
+	}
+
+	.tk-ed-col-right {
+		grid-area: right;
+		padding: 0 0 0 1.5rem;
+		border-top: 0;
+	}
+}
+
+/* Row of text stories, with column rules on wider screens. */
+.tk-ed-row {
+	display: grid;
+	padding: 1.75rem 0;
+}
+
+.tk-ed-row .tk-ed-story {
+	padding: 1.25rem 0;
+	border-bottom: 1px solid var(--tk-ed-rule);
+}
+
+.tk-ed-row .tk-ed-story:first-of-type {
+	padding-top: 0;
+}
+
+@media (min-width: 640px) {
+	.tk-ed-row {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 1.5rem;
+	}
+}
+
+@media (min-width: 1024px) {
+	.tk-ed-row {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		column-gap: 0;
+	}
+
+	.tk-ed-row .tk-ed-story {
+		padding: 0 1.25rem;
+		border-bottom: 0;
+		border-left: 1px solid var(--tk-ed-rule);
+	}
+
+	.tk-ed-row .tk-ed-story:nth-of-type(4n + 1) {
+		padding-left: 0;
+		border-left: 0;
+	}
+
+	.tk-ed-row .tk-ed-story:nth-of-type(4n) {
+		padding-right: 0;
+	}
+
+	/* A fifth story and beyond start a new line under a rule. */
+	.tk-ed-row .tk-ed-story:nth-of-type(n + 5) {
+		margin-top: 1.5rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--tk-ed-rule);
+	}
+}
+
+/* Trending and Latest. */
+.tk-ed-lists {
+	display: grid;
+	gap: 2.5rem;
+	padding-top: 1rem;
+}
+
+@media (min-width: 1024px) {
+	.tk-ed-lists {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+		gap: 3rem;
+	}
+
+	.tk-ed-lists-one {
+		grid-template-columns: 1fr;
+	}
+}
+
+.tk-ed-ranked {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: tk-ed-rank;
+}
+
+.tk-ed-ranked li {
+	position: relative;
+	padding: 0 0 1rem 1.75rem;
+	margin-bottom: 1rem;
+	border-bottom: 1px solid var(--tk-ed-rule);
+	counter-increment: tk-ed-rank;
+}
+
+.tk-ed-ranked li:last-child {
+	border-bottom: 0;
+	margin-bottom: 0;
+}
+
+.tk-ed-ranked li::before {
+	content: counter(tk-ed-rank);
+	position: absolute;
+	left: 0;
+	top: 0;
+	color: var(--tk-accent);
+	font-family: var(--tk-ed-display);
+	font-size: 1.125rem;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+html.dark .tk-ed-ranked li::before {
+	color: var(--tk-accent-400);
+}
+
+.tk-ed-ranked-title {
+	color: var(--tk-ed-ink);
+	font-family: var(--tk-ed-display);
+	font-size: 1.0625rem;
+	font-style: italic;
+	font-weight: 800;
+	line-height: 1.2;
+	text-decoration: none;
+}
+
+.tk-ed-more-grid {
+	display: grid;
+	column-gap: 1.5rem;
+}
+
+.tk-ed-more-grid .tk-ed-story {
+	padding: 0 0 1rem;
+	margin-bottom: 1rem;
+	border-bottom: 1px solid var(--tk-ed-rule);
+}
+
+@media (min-width: 640px) {
+	.tk-ed-more-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* ---- Type style: Editorial --------------------------------------------- */
+
+html body.tk-type-editorial .font-display,
+html body.tk-type-editorial .tk-card h2,
+html body.tk-type-editorial .tk-card h3 {
+	font-family: var(--tk-ed-display);
+	font-weight: 800;
+	letter-spacing: -.015em;
+}
+
+/* Card excerpts in the reading face. */
+html body.tk-type-editorial .tk-card .tk-excerpt {
+	font-family: var(--tk-ed-serif);
+	font-size: .9375rem;
+	line-height: 1.5;
+}
+
+/* Category pills become small uppercase labels. */
+html body.tk-type-editorial .tk-pill {
+	padding: 0 !important;
+	border-radius: 0;
+	background: none !important;
+	color: var(--tk-accent) !important;
+	font-size: .8125rem;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+
+html.dark body.tk-type-editorial .tk-pill {
+	color: var(--tk-accent-400) !important;
+}
+
+/* Article: a page, not a card. */
+html body.tk-type-editorial .tk-article {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+html body.tk-type-editorial .tk-article h1 {
+	font-weight: 800;
+	letter-spacing: -.02em;
+	line-height: 1.06;
+}
+
+html body.tk-type-editorial .tk-byline {
+	border-top-color: var(--tk-ed-rule);
+}
+
+html body.tk-type-editorial .tk-article-body {
+	max-width: 42rem;
+	margin-right: auto;
+	margin-left: auto;
+	color: var(--tk-ed-ink);
+	font-family: var(--tk-ed-serif);
+	font-size: 1.25rem;
+	line-height: 1.6;
+}
+
+html body.tk-type-editorial .tk-article-body p,
+html body.tk-type-editorial .tk-article-body li {
+	color: var(--tk-ed-ink);
+}
+
+/* Headings inside the article in a strong sans, for contrast with the serif. */
+html body.tk-type-editorial .tk-article-body h2,
+html body.tk-type-editorial .tk-article-body h3,
+html body.tk-type-editorial .tk-article-body h4 {
+	font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	font-weight: 700;
+	letter-spacing: -.01em;
+}
+
+html body.tk-type-editorial .tk-article-body a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+html body.tk-type-editorial .tk-article-body a:hover {
+	color: var(--tk-accent);
+}
+
+html body.tk-type-editorial .tk-article-body blockquote {
+	border-left: 3px solid var(--tk-ed-heavy);
+	border-radius: 0;
+	background: transparent;
+	font-style: italic;
+}
+
+html body.tk-type-editorial .tk-article-body img {
+	border-radius: 0;
+}
+
+/* ---- Card style: Flat -------------------------------------------------- */
+
+html body.tk-cards-flat .tk-card {
+	padding: 1.25rem 0 0;
+	border: 0;
+	border-top: 1px solid var(--tk-ed-rule);
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	transform: none;
+}
+
+html body.tk-cards-flat .tk-card:hover {
+	border-color: var(--tk-ed-rule);
+	box-shadow: none;
+	transform: none;
+}
+
+html body.tk-cards-flat .tk-card > div:first-child {
+	border-radius: 0;
+}
+
+/* The category colour strip and avatar read as app chrome here. */
+html body.tk-cards-flat .tk-card > div:first-child > span[aria-hidden="true"],
+html body.tk-cards-flat .tk-card-meta img {
+	display: none;
+}
+
+html body.tk-cards-flat .tk-card img {
+	transform: none !important;
+}
+
+html body.tk-cards-flat .tk-card-meta {
+	margin-top: .75rem;
+	padding-top: 0;
+	border-top: 0;
+}
+
+html body.tk-cards-flat .tk-card-meta > div > div:first-child {
+	color: var(--tk-ed-muted);
+	font-size: .6875rem;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+
+html body.tk-cards-flat .tk-card-topics {
+	color: var(--tk-accent);
+	font-weight: 700;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+
+html body.tk-cards-flat .tk-card:focus-within {
+	outline: 2px solid var(--tk-accent);
+	outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-ed-title a,
+	.tk-ed-ranked-title {
+		transition: none;
+	}
+}

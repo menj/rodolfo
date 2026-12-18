@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Added
+- **Editorial style** (`inc/editorial.php`, `assets/css/editorial.css`; Theme Options → Content). Three independent switches, all off by default:
+  - *Type style: Editorial*: serif reading text (Charter, Iowan, Georgia; system fonts, nothing downloaded), heavy serif headlines, category pills shown as small uppercase labels, and a flat article page instead of a card.
+  - *Card style: Flat*: no card borders, shadows or rounded corners; thin rules between stories and uppercase bylines.
+  - *Homepage layout: Editorial*: a newspaper-style front page with a lead story between two side columns, a ruled row of text stories, then a numbered Trending list (views in the last 7 days) beside Most read (all-time views). It uses the main query, so page 2 continues exactly where page 1 ends, in the card grid. On phones the side stories become compact rows with a thumbnail.
+  The styles load only when a switch is on and never in the Landing layout. Dark mode and the accent colour carry through.
 - **Read-more fold** (`inc/read-more.php`, Theme Options → Read more, off by default). Folds long single posts behind a fade and a "Read Full Article" button. The full text stays in the HTML for every visitor and crawler, and the gate carries `data-nosnippet`. Settings: post types, all devices or mobile only, visible height, minimum words, label, five colour schemes (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, corners, a live preview, and exclusions by category, post ID or logged-in user. The button opens on click, on keyboard focus below the fold and on links to anchors inside it (footnotes, table of contents). Without JavaScript, without `:has()` and in print the article shows in full.
 - Built on the theme's own conventions: `rodolfo_rm_*` options in the registry (export, import and reset included), `tk-rm-` class names that the rebrand script rewrites, assets in `assets/css` and `assets/js` with `.min` twins, a gate that runs after the endmark, and a pre-paint flag set by the existing dark-mode boot script (no extra inline script). Automatic colours follow the dark-mode toggle; the Theme accent scheme uses the Customizer accent for the button.
 
