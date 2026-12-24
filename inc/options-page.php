@@ -571,6 +571,9 @@ function rodolfo_theme_options_page() {
                 rodolfo_opt_select( 'rodolfo_home_layout', __( 'Homepage layout', 'rodolfo' ), __( 'Stream is a single-column editorial feed, Grid a uniform card grid, Magazine a lead post followed by a grid. Editorial is a newspaper-style front page: a lead story between two side columns, a row of text stories, then a numbered Trending list (from view counts) beside the rest of the latest posts.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_type_style', __( 'Type style', 'rodolfo' ), __( 'Editorial sets articles in a serif reading face with heavy serif headlines and small uppercase category labels. Uses fonts already on the visitor\'s device (Charter, Iowan, Georgia), so nothing is downloaded. Standard layout only; the Landing skin keeps its own type.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_card_style', __( 'Card style', 'rodolfo' ), __( 'Flat removes card borders, shadows and rounded corners and separates stories with thin rules, like a printed page.', 'rodolfo' ) );
+                if ( function_exists( 'rodolfo_q_options_fields' ) ) {
+                    rodolfo_q_options_fields();
+                }
                 rodolfo_opt_select( 'rodolfo_home_content_mode', __( 'Homepage content depth', 'rodolfo' ), __( 'Full post content shows complete articles. Long excerpts show up to 160 words; card excerpts are short teasers. Both preserve clickable hyperlinks within the excerpt. Manual excerpts take precedence.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_header_layout', __( 'Header layout', 'rodolfo' ), __( 'Arrangement of logo and navigation.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_footer_columns', __( 'Footer columns', 'rodolfo' ), __( 'Number of footer columns. Copyright text is set under General; the footer carries no theme attribution.', 'rodolfo' ) );

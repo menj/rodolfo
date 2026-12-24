@@ -89,6 +89,7 @@ foreach ( array(
     'parallax',       // opt-in, motion-aware image effects
     'read-more',      // fold long posts behind a fade + button; full text stays in the HTML
     'editorial',      // Editorial style: serif type, flat cards, editorial front page
+    'quotes',         // native quote and pull-quote styles, accent-coloured
 ) as $rodolfo_module ) {
     // A disabled optional module is never even required; templates guard every
     // optional helper with function_exists.

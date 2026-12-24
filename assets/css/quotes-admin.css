@@ -1,0 +1,94 @@
+/*
+ * Theme Options → Content: quote style preview (inc/quotes.php).
+ * Mirrors assets/css/quotes.css closely enough to judge a style and colour.
+ */
+
+.tk-q-preview {
+	--tk-q-c: var(--tk-q-accent, #3d54d6);
+	max-width: 32rem;
+	margin-top: 1rem;
+	padding: 1.25rem 1.5rem;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.tk-q-preview .tk-q-sample {
+	position: relative;
+	margin: 0;
+	padding: 0;
+	color: #0f172a;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.55;
+}
+
+.tk-q-preview .tk-q-sample p {
+	margin: 0;
+}
+
+.tk-q-preview .tk-q-sample cite {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 12px;
+	color: #64748b;
+	font-size: 11px;
+	font-style: normal;
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+}
+
+.tk-q-preview .tk-q-sample cite::before {
+	width: 20px;
+	height: 2px;
+	background: var(--tk-q-c);
+	content: "";
+}
+
+.tk-q-preview[data-style="rule"] .tk-q-sample {
+	padding-left: 18px;
+	border-left: 2px solid var(--tk-q-c);
+}
+
+.tk-q-preview[data-style="mark"] .tk-q-sample {
+	padding-top: 36px;
+	font-size: 17px;
+	font-weight: 600;
+}
+
+.tk-q-preview[data-style="mark"] .tk-q-sample::before {
+	position: absolute;
+	top: 0;
+	left: 0;
+	color: var(--tk-q-c);
+	font-family: Georgia, serif;
+	font-size: 56px;
+	font-weight: 700;
+	line-height: .9;
+	content: "\201C";
+}
+
+.tk-q-preview[data-style="panel"] .tk-q-sample {
+	padding: 16px 18px;
+	border: 1px solid color-mix(in srgb, var(--tk-q-c) 18%, #e2e8f0);
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--tk-q-c) 6%, #fff);
+	box-shadow: inset 3px 0 0 var(--tk-q-c);
+}
+
+.tk-q-preview[data-style="plain"] .tk-q-sample {
+	padding: 8px 20px;
+	border-left: 4px solid #cbd5e1;
+	color: #334155;
+	font-style: italic;
+}
+
+.tk-q-preview[data-style="plain"] .tk-q-sample cite::before {
+	display: none;
+}
+
+.tk-q-custom[hidden] {
+	display: none;
+}

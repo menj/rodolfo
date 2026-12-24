@@ -240,6 +240,7 @@ phases gain a `✓` on the heading.
 ## Upgrading to the next release (Unreleased)
 
 - **Editorial style** is new: Type style, Card style and the Editorial homepage layout under Theme Options → Content all default to the current look, so nothing changes until you pick them.
+- **Quote styles** are new and **change how article quotes look**: the stock grey box with a blue bar becomes the Rule style in your accent colour. To keep the old look, set Quote style to Plain under Theme Options → Content. Quotes in the Landing layout are unchanged.
 - **Read-more fold** is new and **off by default**; nothing changes until you tick it under Theme Options → Read more.
 
 ## Upgrading to 4.0.1 – 4.0.4: preset, auto images, CTA destination, parallax

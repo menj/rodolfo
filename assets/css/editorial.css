@@ -486,13 +486,6 @@ html body.tk-type-editorial .tk-article-body a:hover {
 	color: var(--tk-accent);
 }
 
-html body.tk-type-editorial .tk-article-body blockquote {
-	border-left: 3px solid var(--tk-ed-heavy);
-	border-radius: 0;
-	background: transparent;
-	font-style: italic;
-}
-
 html body.tk-type-editorial .tk-article-body img {
 	border-radius: 0;
 }

@@ -42,7 +42,7 @@ A dedicated admin page at `Appearance → Theme Options` (registered via `add_th
 
 - **General**: copyright line; Sitemap URL override; Site setup (present/missing/empty scaffolding table); maintenance mode (503 Maintenance / 200 Coming soon) with an optional custom headline and message
 - **Navigation**: per-Page placement (header menu / footer row / hidden) and order; built-in footer links (FAQ, Terms of Use, Privacy Policy, Sitemap, RSS) with show/rename/reorder. Shows a warning callout when an assigned WordPress menu is overriding these settings
-- **Content**: Editorial style switches (type style, card style) next to the homepage layout (Stream, Grid, Magazine, Editorial); post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
+- **Content**: Editorial style switches (type style, card style), quote style and quote colour (with a live preview) next to the homepage layout (Stream, Grid, Magazine, Editorial); post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
 - **Read more**: the read-more fold — on/off, post types, devices (all / mobile with a breakpoint), visible height, minimum words, button label, colour scheme as preview cards (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, button corners, a live preview, and exclusions (categories, post IDs, logged-in users). Admin assets: `assets/css/read-more-admin.css` and `assets/js/read-more-admin.js`.
 - **Landing**: site layout (Standard / Landing); colour scheme as preview cards (Midnight, Emerald, Crimson, Royal, Custom) with seven WordPress colour pickers for the Custom scheme; button colour; two header buttons and the `rel="sponsored"` switch; slider scope, autoplay interval and four slides, each with a Media Library picker; the 18+ responsible-gaming notice. Admin assets: `assets/css/landing-admin.css` and `assets/js/landing-admin.js`, loaded on this screen only.
 - **Social Links**: an icon style (outlined circles, rounded squares, filled circles, icons only) and 46 profile fields — 45 platforms plus email — grouped into Social networks, Messaging & community, Video/music & streaming, Creative & code, Writing & publishing, and Research & authority records. Each field shows its icon, which fills with the accent once a value is set. Entries are `array( label, placeholder, type )` from `rodolfo_social_groups()`; `type` defaults to `url`, and `email` stores a bare address that `rodolfo_social_href()` renders as a `mailto:` link.
@@ -120,6 +120,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`auto-image.php`** — automatic featured images (Settings → Auto images): first image in the post, else a Pexels/Pixabay stock photo, else a fallback image at display time. Runs in WP-Cron after publish. Keys go in the database or in `wp-config.php` as `RODOLFO_PEXELS_KEY` / `RODOLFO_PIXABAY_KEY`; never in theme files.
 - **`excerpts.php`** — link-aware excerpts on cards, search, the featured story and landing rows. Feeds and meta descriptions keep core excerpts.
 - **`parallax.php`** — opt-in image parallax with hero/featured/card targets, three intensities, layout scope and a mobile switch. Nothing loads when it is off; reduced motion disables it.
+- **`quotes.php`** — quote and pull-quote styles: body classes `tk-quote-{rule|mark|panel}` and `tk-qc-{accent|ink|custom}`, `assets/css/quotes.css`, and the `tk-rule` / `tk-mark` / `tk-panel` block styles for core/quote. See §12.
 - **`editorial.php`** — the Editorial style: body classes `tk-type-editorial` / `tk-cards-flat`, `assets/css/editorial.css`, and the Editorial front page. See §11.
 - **`read-more.php`** — folds long single posts behind a fade and a "Read Full Article" button. See §10.
 - **`author-social.php`** — author profile links on author cards, using the same brand marks.
@@ -168,6 +169,17 @@ A print-inspired look for the Standard layout, set under Theme Options → Conte
   
   The layout reads only the main query, so pagination is exact. Later pages use the normal card grid.
 - **Loading.** `editorial.min.css` loads only when a switch is on and the Landing layout is not active. Colours come from `--tk-ed-*` variables, with dark-mode values under `html.dark`, plus the accent variables.
+
+### 12. Quote styles (`inc/quotes.php`)
+
+Rodolfo's own quotation design for post and page content, set under Theme Options → Content.
+
+- **Quote style** (`rodolfo_quote_style`: `rule` | `mark` | `panel` | `plain`, default `rule`). Rule puts a 2px colour bar beside larger, medium-weight text. Mark sets one large opening quotation mark above the text, with no box. Panel puts the quote on a tinted card with a colour edge; the corners follow Card style (square under Flat). Plain leaves the typography default. In every style but Plain, a citation (`<cite>`) is a small uppercase label after a short colour dash.
+- **Quote colour** (`rodolfo_quote_colour`: `accent` | `ink` | `custom`, plus `rodolfo_quote_c`). Accent uses `--tk-accent`, and `--tk-accent-400` in dark mode for contrast. Ink makes quotes monochrome. Custom adds `--tk-q-custom` through `wp_add_inline_style`. A preview under the colour field follows both selects.
+- **Per block.** The Quote block's Styles panel offers Rule, Mark and Panel (`is-style-tk-*`). A block style wins over the site setting, and also works when the site is set to Plain.
+- **Pull quotes** (`.wp-block-pullquote`) are centred, larger and bold, under a short colour bar and above a hairline rule, whatever the quote style.
+- **Type.** Quotes use the body font, or the editorial serif under Type style: Editorial. Tokens are `--tk-q-*` on `body`, with dark values under `html.dark body`.
+- **Loading.** `quotes.min.css` loads on every Standard-layout page. The Landing layout keeps its own quote style and skips the file.
 
 ## Template hierarchy
 
