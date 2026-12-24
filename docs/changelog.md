@@ -15,6 +15,10 @@
 ### Fixed
 - Registration test exempts the computed `rodolfo_lp_` / `rodolfo_lp_nav_` option reads, which failed the suite on main.
 
+### Documentation
+- `docs/readme.md`: the file tree lists every module in `inc/` (alphabetical), plus `page-sitemap.php`, `rebrand-theme.sh`, `series-nav.php` and the new stylesheets and scripts; the test count is current; the editor shim is named by its real file (`editor.min.css`).
+- `docs/ssot.md`: the Read more tab and the read-more and quote admin assets are listed; the inline-style exception names the read-more and quote variables; `parallax.min.css/js` are noted as shipping minified only.
+
 ## [4.0.4]
 
 ### Fixed

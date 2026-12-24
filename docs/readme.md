@@ -93,7 +93,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`toc.php`** — auto table of contents. Filters `the_content` @ 7 to inject stable IDs into `h2`/`h3` and stash TOC markup, shown by `rodolfo_the_toc()` above the article body — only on single posts with ≥3 headings (threshold filterable via `rodolfo_toc_min_headings`). The current section highlights as you read, and on phones the TOC collapses to its heading.
 - **`related-posts.php`** — `rodolfo_get_related_posts()` finds up to 3 posts by shared tags, topping up from shared categories; published, listed, non-password posts only (pins included). `rodolfo_render_related_posts()` outputs a card grid on single view (nothing when none).
 - **`fonts.php`** — system font stack by default; optional self-hosted WOFF2 `@font-face` + preload from `assets/fonts/` when enabled.
-- **`editor.php`** — block editor parity: loads the compiled theme CSS into the editor canvas via `editor-styles`, plus a shim (`assets/css/editor.css`) mapping the editor's wrappers to the front-end type scale, content width and serif headings. Registers `editor-color-palette` from `rodolfo_category_palette()` and `editor-font-sizes` from the front-end scale, and disables gradients.
+- **`editor.php`** — block editor parity: loads the compiled theme CSS into the editor canvas via `editor-styles`, plus a shim (`assets/css/editor.min.css`) mapping the editor's wrappers to the front-end type scale, content width and serif headings. Registers `editor-color-palette` from `rodolfo_category_palette()` and `editor-font-sizes` from the front-end scale, and disables gradients. Quote styles reach the editor canvas from `quotes.php` (§12).
 - **`reading-time.php`** — word-count reading estimate (code blocks weighted at half rate), the `rodolfo_series` taxonomy with "Part N of M" navigation, and the optional full-content RSS filter.
 - **`sidebar.php`** — optional widget area, off by default and hidden when empty. The theme is a single centred column by design; this exists for sites that need widgets.
 - **`setup.php`** — idempotent scaffolding (never overwrite, never delete): FAQ/Terms/Privacy/Accessibility pages on `after_switch_theme`, re-runnable from Theme Options. Alias-aware via `rodolfo_setup_find_page()`, so an existing `/privacy` or `/terms-of-use` is recognised rather than duplicated. New pages are seeded with block-markup starter content, and existing pages that are still empty are backfilled with it (3.3.1) — never-overwrite applies to non-empty content only; FAQ and Accessibility ship usable skeletons, while Privacy and Terms ship an explicitly-labelled draft outline (not legal advice) pointing at WordPress's own generator at Settings → Privacy. Creates no menus (nav is Page-driven).
@@ -129,7 +129,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 
 ### 8. Test harness
 
-`tests/test-theme.php` runs without WordPress (`php tests/test-theme.php`): static source checks, unit tests of pure helpers under small WordPress stubs, `php -l` on every PHP file, `node --check` on every script, and a dry run of `rebrand-theme.sh` on a temporary copy. Add a check in the same release a regression is fixed. Current count: 834 checks.
+`tests/test-theme.php` runs without WordPress (`php tests/test-theme.php`): static source checks, unit tests of pure helpers under small WordPress stubs, `php -l` on every PHP file, `node --check` on every script, and a dry run of `rebrand-theme.sh` on a temporary copy. Add a check in the same release a regression is fixed. Current count: 1069 checks.
 
 ### 9. Landing layout (`inc/landing.php`)
 
@@ -204,43 +204,59 @@ rodolfo/
 ├── searchform.php                   # Themed get_search_form() markup
 ├── sidebar.php                      # Optional widget column (guarded)
 ├── tags-page.php                    # Virtual /tags/ index template
+├── page-sitemap.php                 # Page template: HTML sitemap
+├── rebrand-theme.sh                 # Rewrites the tk- prefix and theme identity
 ├── inc/                             # Feature modules (required by functions.php)
+│   ├── accent.php                # Customizer accent colour
 │   ├── aeo.php                   # AEO shortcodes + FAQPage JSON-LD
+│   ├── author-social.php         # Per-user social contact fields
+│   ├── auto-image.php            # Automatic featured images: content image, stock photo, fallback
 │   ├── breadcrumbs.php           # Breadcrumb trail (defers to Rank Math)
 │   ├── category-color.php        # Per-category accent colour
-│   ├── click-to-tweet.php        # [tweet] pull-quote shortcode
+│   ├── click-to-tweet.php        # [bctt] click-to-tweet quote shortcode
+│   ├── comment-guard.php         # Honeypot + time trap + optional Turnstile
+│   ├── content-hygiene.php       # Image alt/size, link rel handling, per-post SEO box
 │   ├── donate.php                # [donate] button + optional auto-placement
 │   ├── editor.php                # Block editor parity: styles, palette, font sizes
+│   ├── editorial.php             # Editorial style: serif type, flat cards, editorial front page
+│   ├── endmark.php               # End mark after the last paragraph
+│   ├── excerpts.php              # Display-only, link-aware listing excerpts
 │   ├── favicon.php               # Site-icon fallback
 │   ├── fonts.php                 # System stack; optional self-hosted WOFF2
+│   ├── footnotes.php             # ((note)) footnotes, numbered and linked
+│   ├── guest-authors.php         # Custom bylines instead of the WordPress user
 │   ├── icons.php                 # Lucide icons + social brand marks — loads first
+│   ├── landing-preset.php        # Landing starter preset (first-run configuration)
 │   ├── landing.php               # Landing layout, slider, CTA/panel/tile shortcodes
 │   ├── llms-txt.php              # Virtual /llms.txt (llmstxt.org)
-│   ├── accent.php                # Customizer accent colour
-│   ├── post-display.php          # Per-post display flags
-│   ├── privacy-embeds.php        # Consent-gated iframe embeds
-│   ├── comment-guard.php         # Honeypot + time trap + optional Turnstile
 │   ├── login.php                 # Branded wp-login screen
 │   ├── maintenance.php           # Maintenance / coming-soon holding page (wp_die_handler)
 │   ├── meta-tags.php             # SEO description / OG / Twitter
 │   ├── nav.php                   # Page-driven nav, privacy resolver, footer utility links
-│   ├── system-report.php          # Theme-scoped diagnostics + JSON export
-│   ├── options-actions.php        # Admin CSS, export/import/reset, menu
+│   ├── options-actions.php       # Admin CSS, export/import/reset, menu
 │   ├── options-page.php          # Theme Options screen, settings registration, sanitizers
+│   ├── page-states.php           # Coming-soon Pages + latest-post stamp
+│   ├── parallax.php              # Opt-in, motion-aware image parallax
 │   ├── performance.php           # Perf toggles + header/body/footer script injection
-│   ├── page-states.php            # Coming-soon Pages + latest-post stamp
+│   ├── post-display.php          # Per-post display flags
+│   ├── preferred-sources.php     # Google Search Preferred Sources link/button
+│   ├── privacy-embeds.php        # Consent-gated iframe embeds
+│   ├── quotes.php                # Quote and pull-quote styles, front end and editor
+│   ├── read-more.php             # Read-more fold for long posts
 │   ├── reading-progress.php      # Scroll progress bar
 │   ├── reading-time.php          # Reading estimate, series taxonomy, feed content
 │   ├── related-posts.php         # Related posts on single view
 │   ├── schema.php                # JSON-LD structured data
 │   ├── search-palette.php        # ⌘K search palette
-│   ├── settings.php               # Option registry + sanitizers (persistence contract)
+│   ├── settings.php              # Option registry + sanitizers (persistence contract)
 │   ├── setup.php                 # Idempotent page scaffolding + starter content
 │   ├── sidebar.php               # Optional widget area (off by default)
 │   ├── social-card.php           # Generated OG card (?rodolfo_card=<id>)
+│   ├── system-report.php         # Theme-scoped diagnostics + JSON export
 │   ├── tags.php                  # Virtual /tags/ route
 │   ├── toc.php                   # Auto table of contents
-│   └── unlist.php                # Per-post unlisting
+│   ├── unlist.php                # Per-post unlisting
+│   └── views.php                 # Post view counts, Trending and Most read data
 ├── tests/
 │   └── test-theme.php               # No-WordPress regression checks
 ├── docs/
@@ -251,27 +267,33 @@ rodolfo/
 ├── template-parts/
 │   └── content/
 │       ├── content-card.php         # Post card — used by all loop templates
-│       └── content-single.php       # Single post article — used by single.php
+│       ├── content-single.php       # Single post article — used by single.php
+│       └── series-nav.php           # Previous/next links within a post series
 └── assets/
     ├── css/
     │   ├── theme.min.css            # Compiled core CSS — enqueued by WordPress
-    │   ├── extras.min.css, editor.min.css, admin.min.css
+    │   ├── extras.min.css, editor.min.css, admin.min.css, parallax.min.css
     │   ├── landing.css (+ .min)     # Landing skin and shortcodes
-    │   └── landing-admin.css (+ .min) # Theme Options → Landing: scheme cards, pickers
+    │   ├── landing-admin.css (+ .min) # Theme Options → Landing: scheme cards, pickers
+    │   ├── editorial.css (+ .min)   # Editorial style
+    │   ├── quotes.css (+ .min)      # Quote styles (also rewritten for the editor canvas)
+    │   ├── quotes-admin.css (+ .min) # Theme Options → Content: quote preview
+    │   └── read-more.css, read-more-admin.css (+ .min twins) # Read-more fold and its tab
     ├── icons/
     │   ├── site-icon.svg + PNGs     # Favicon fallback
     │   └── social/                  # 45 brand marks (*.svg) + LICENSE.txt
     └── js/
         ├── main.min.js              # Dark mode, mobile menu, share, bookmark
         ├── reading.js, preferred-source.js, slider.js, landing-admin.js (+ .min twins)
-        └── admin.min.js, resume.min.js, bctt-block.min.js, unlist-quick-edit.min.js
+        ├── read-more.js, read-more-admin.js, quotes-admin.js (+ .min twins)
+        └── admin.min.js, resume.min.js, bctt-block.min.js, unlist-quick-edit.min.js, parallax.min.js
 ```
 
 ## Development setup
 
 The 4.0.0 theme ships its compiled assets and no build toolchain: there is no `package.json`, `input.css` or `tailwind.config.js` in the theme. `assets/css/theme.min.css` is the compiled Tailwind v4 output.
 
-- **Editing CSS or JS**: edit the readable source where one exists (for example `assets/css/landing.css`, `assets/js/slider.js`), then regenerate its `.min` twin with any minifier. `RODOLFO_ASSET_SUFFIX` serves the `.min` file.
+- **Editing CSS or JS**: edit the readable source where one exists (for example `assets/css/landing.css`, `assets/css/quotes.css`, `assets/js/slider.js`), then regenerate its `.min` twin with any minifier. `RODOLFO_ASSET_SUFFIX` serves the `.min` file.
 - **Tailwind utilities**: only classes already compiled into `theme.min.css` are available. New styling belongs in a feature stylesheet (like `landing.css`) rather than new utility classes.
 - **Tests**: run `php tests/test-theme.php` before every commit. It needs PHP 7.4+, and Node.js for the script syntax checks.
 - **Rebranding**: `rebrand-theme.sh` rewrites the `tk-` prefix and theme identity in PHP, CSS, JS and SVG files.
