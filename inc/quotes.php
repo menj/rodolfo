@@ -94,6 +94,66 @@ function rodolfo_q_block_styles() {
 }
 add_action( 'init', 'rodolfo_q_block_styles' );
 
+/**
+ * Block editor parity: the same quote styles inside the editor canvas.
+ *
+ * The canvas has no front-end body classes and no .prose wrapper, so the
+ * front-end stylesheet is rewritten for it here, from the one source file:
+ * the selectors for the chosen style, colour, Type style and Card style are
+ * kept, the rest are pointed at a class nothing carries (.tk-qe-off), and dark
+ * mode is dropped (the editor is pinned to the light palette, see
+ * inc/editor.php). WordPress then scopes the result to .editor-styles-wrapper.
+ * Readable source is used on purpose: its selectors are stable, unlike the
+ * minifier's merged output, and it is only read on the server.
+ */
+function rodolfo_q_editor_css() {
+    $file = get_template_directory() . '/assets/css/quotes.css';
+    if ( ! is_readable( $file ) ) {
+        return '';
+    }
+    $css   = (string) preg_replace( '~/\*.*?\*/~s', '', (string) file_get_contents( $file ) );
+    $off   = '.' . RODOLFO_PREFIX . '-qe-off ';
+    $p     = RODOLFO_PREFIX;
+    $style = rodolfo_choice( 'rodolfo_quote_style' );
+    $map   = array(
+        'html.dark body'                          => $off . 'body',
+        'html body[class*="' . $p . '-quote-"] .prose ' => 'plain' === $style ? $off : '',
+    );
+    foreach ( array( 'rule', 'mark', 'panel' ) as $slug ) {
+        $map[ 'html body.' . $p . '-quote-' . $slug . ' .prose ' ] = $slug === $style ? '' : $off;
+    }
+    $colour = rodolfo_choice( 'rodolfo_quote_colour' );
+    foreach ( array( 'ink', 'custom' ) as $slug ) {
+        $map[ 'html body.' . $p . '-qc-' . $slug ] = $slug === $colour ? 'body' : $off . 'body';
+    }
+    $map[ 'html body.' . $p . '-type-editorial' ] = 'editorial' === rodolfo_choice( 'rodolfo_type_style' ) ? 'body' : $off . 'body';
+    $map[ 'html body.' . $p . '-cards-flat' ]     = 'flat' === rodolfo_choice( 'rodolfo_card_style' ) ? 'body' : $off . 'body';
+    $map['html body .prose '] = '';
+    $css = strtr( $css, $map );
+
+    $vars = '';
+    if ( function_exists( 'rodolfo_accent_vars' ) ) {
+        foreach ( rodolfo_accent_vars() as $name => $value ) {
+            $vars .= $name . ':' . $value . ';';
+        }
+    }
+    $custom = rodolfo_q_custom_colour();
+    if ( $custom ) {
+        $vars .= '--tk-q-custom:' . $custom . ';';
+    }
+    return ( $vars ? 'body{' . $vars . '}' : '' ) . $css;
+}
+
+function rodolfo_q_editor_settings( $settings ) {
+    $css = rodolfo_q_editor_css();
+    if ( '' !== $css ) {
+        $settings['styles']   = isset( $settings['styles'] ) && is_array( $settings['styles'] ) ? $settings['styles'] : array();
+        $settings['styles'][] = array( 'css' => $css );
+    }
+    return $settings;
+}
+add_filter( 'block_editor_settings_all', 'rodolfo_q_editor_settings' );
+
 /** Theme Options → Content: colour picker, Custom toggle and the live preview. */
 function rodolfo_q_admin_assets( $hook ) {
     if ( 'appearance_page_tk-theme-options' !== $hook ) {

@@ -105,9 +105,7 @@ html body .prose blockquote[class*="is-style-tk-"] a {
 /* Citation: small uppercase label after a short colour dash. */
 html body[class*="tk-quote-"] .prose blockquote:not([class*="is-style-tk-"]) cite,
 html body .prose blockquote[class*="is-style-tk-"] cite {
-	display: flex;
-	align-items: center;
-	gap: .75rem;
+	display: block;
 	margin-top: 1rem;
 	color: var(--tk-q-muted);
 	font-family: var(--tk-q-label);
@@ -121,10 +119,12 @@ html body .prose blockquote[class*="is-style-tk-"] cite {
 
 html body[class*="tk-quote-"] .prose blockquote:not([class*="is-style-tk-"]) cite::before,
 html body .prose blockquote[class*="is-style-tk-"] cite::before {
-	flex: none;
+	display: inline-block;
 	width: 1.5rem;
 	height: 2px;
+	margin-right: .75rem;
 	background: var(--tk-q-c);
+	vertical-align: middle;
 	content: "";
 }
 
@@ -182,7 +182,7 @@ html body .prose blockquote.is-style-tk-panel {
 /* ---- Pull quote --------------------------------------------------------- */
 
 /*
- * The doubled attribute selector lifts these above the shared base, so a
+ * The two :not() attribute selectors lift these above the shared base, so a
  * pull quote's inner blockquote never picks up the bar, glyph or panel.
  */
 html body .prose .wp-block-pullquote {
@@ -192,6 +192,7 @@ html body .prose .wp-block-pullquote {
 	border-bottom: 1px solid var(--tk-q-edge);
 	background: none;
 	color: var(--tk-q-ink);
+	font-size: 1em;
 	text-align: center;
 }
 

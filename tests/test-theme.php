@@ -757,6 +757,8 @@ rd_check( 'editorial CSS downloads no fonts', ! preg_match( '/@font-face|url\(/i
 rd_check( 'editorial CSS supports dark mode', strpos( $edc, 'html.dark {' ) !== false );
 
 // Quote styles (inc/quotes.php).
+if ( ! defined( 'RODOLFO_PREFIX' ) ) { define( 'RODOLFO_PREFIX', 'tk' ); }
+require_once $root . '/inc/quotes.php';
 $qm = rd_read( 'inc/quotes.php' );
 $qc = rd_read( 'assets/css/quotes.css' );
 rd_check( 'quote style defaults to Rule in the accent colour', 'rule' === rodolfo_choice_default( 'rodolfo_quote_style' ) && 'accent' === rodolfo_choice_default( 'rodolfo_quote_colour' ) );
@@ -765,6 +767,11 @@ rd_check( 'quote styles stay out of the Landing layout', strpos( $qm, 'rodolfo_i
 rd_check( 'quote block styles are registered for core/quote', strpos( $qm, "register_block_style( 'core/quote'" ) !== false );
 rd_check( 'quote CSS and admin assets have .min twins', file_exists( "$root/assets/css/quotes.min.css" ) && file_exists( "$root/assets/css/quotes-admin.min.css" ) && file_exists( "$root/assets/js/quotes-admin.min.js" ) );
 rd_check( 'quote CSS supports dark mode and downloads nothing', strpos( $qc, 'html.dark body {' ) !== false && ! preg_match( '/@font-face|url\(/i', $qc ) );
+rd_check( 'quote styles reach the block editor from the one source file', strpos( $qm, "add_filter( 'block_editor_settings_all', 'rodolfo_q_editor_settings' )" ) !== false && strpos( $qm, "'/assets/css/quotes.css'" ) !== false );
+if ( function_exists( 'rodolfo_q_editor_css' ) ) {
+    $qe = rodolfo_q_editor_css();
+    rd_check( 'editor quote CSS drops front-end body and .prose selectors', '' !== $qe && strpos( $qe, '.prose' ) === false && strpos( $qe, 'html.dark' ) === false && strpos( $qe, 'html body' ) === false );
+}
 rd_check( 'quote CSS uses the theme accent, not a fixed colour', strpos( $qc, 'var(--tk-accent' ) !== false );
 
 echo "\n";

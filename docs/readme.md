@@ -179,6 +179,7 @@ Rodolfo's own quotation design for post and page content, set under Theme Option
 - **Per block.** The Quote block's Styles panel offers Rule, Mark and Panel (`is-style-tk-*`). A block style wins over the site setting, and also works when the site is set to Plain.
 - **Pull quotes** (`.wp-block-pullquote`) are centred, larger and bold, under a short colour bar and above a hairline rule, whatever the quote style.
 - **Type.** Quotes use the body font, or the editorial serif under Type style: Editorial. Tokens are `--tk-q-*` on `body`, with dark values under `html.dark body`.
+- **Block editor.** `rodolfo_q_editor_css()` rewrites `assets/css/quotes.css` for the editor canvas and adds it through `block_editor_settings_all`: the selectors for the current quote style, colour, Type style and Card style are kept, the rest point at `.tk-qe-off`, and dark mode is dropped (the editor stays light). WordPress scopes the result to `.editor-styles-wrapper`. The readable source is used because its selectors are stable; edit `quotes.css` and both the front end and the editor follow. Under Plain, the editor keeps its usual quote look and the per-block styles still show.
 - **Loading.** `quotes.min.css` loads on every Standard-layout page. The Landing layout keeps its own quote style and skips the file.
 
 ## Template hierarchy
