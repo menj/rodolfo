@@ -774,6 +774,36 @@ if ( function_exists( 'rodolfo_q_editor_css' ) ) {
 }
 rd_check( 'quote CSS uses the theme accent, not a fixed colour', strpos( $qc, 'var(--tk-accent' ) !== false );
 
+
+// Phase 9 — Release packaging & asset-source parity checks.
+$gitattr = rd_read( '.gitattributes' );
+rd_check( '.gitattributes present', '' !== $gitattr );
+foreach ( array( 'tests', 'docs', 'rebrand-theme.sh', 'build-release.sh', 'sync-assets.sh' ) as $ignored_path ) {
+	rd_check( ".gitattributes export-ignores $ignored_path", false !== strpos( $gitattr, $ignored_path ) && false !== strpos( $gitattr, 'export-ignore' ) );
+}
+rd_check( 'build-release.sh present and executable', is_executable( "$root/build-release.sh" ) );
+rd_check( 'sync-assets.sh present and executable', is_executable( "$root/sync-assets.sh" ) );
+
+$shot_info = @getimagesize( "$root/screenshot.png" );
+rd_check( 'screenshot.png is 1200x900', is_array( $shot_info ) && 1200 === $shot_info[0] && 900 === $shot_info[1] );
+rd_check( 'screenshot.png compressed under 350 KB', filesize( "$root/screenshot.png" ) < 350000 );
+
+foreach ( $js_files as $f ) {
+	if ( '.min.js' === substr( $f, -7 ) ) {
+		$src_twin = substr( $f, 0, -7 ) . '.js';
+		rd_check( "$f has readable source twin $src_twin", is_readable( "$root/$src_twin" ) );
+	}
+}
+foreach ( $css_files as $f ) {
+	if ( 0 === strpos( $f, 'assets/css/' ) && '.min.css' === substr( $f, -8 ) && 'assets/css/theme.min.css' !== $f ) {
+		$src_twin = substr( $f, 0, -8 ) . '.css';
+		rd_check( "$f has readable source twin $src_twin", is_readable( "$root/$src_twin" ) );
+	}
+}
+rd_check( 'parallax enqueues use RODOLFO_ASSET_SUFFIX', false !== strpos( rd_read( 'inc/parallax.php' ), "'/assets/css/parallax' . RODOLFO_ASSET_SUFFIX . '.css'" ) && false !== strpos( rd_read( 'inc/parallax.php' ), "'/assets/js/parallax' . RODOLFO_ASSET_SUFFIX . '.js'" ) );
+rd_check( 'SCRIPT_DEBUG loader checks disk readability before swapping suffix', false !== strpos( $funcs, 'function rodolfo_debug_asset_src(' ) && false !== strpos( $funcs, 'is_readable( get_template_directory() . $rel_readable )' ) );
+rd_check( 'upgrading.md records Phases 9-12 roadmap', false !== strpos( rd_read( 'docs/upgrading.md' ), '### Phase 9 —' ) && false !== strpos( rd_read( 'docs/upgrading.md' ), '### Phase 12 —' ) );
+
 echo "\n";
 echo str_repeat( '=', 48 ) . "\n";
 printf( "Rodolfo tests: %d passed, %d failed\n", $pass, $fail );

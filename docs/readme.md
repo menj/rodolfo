@@ -205,6 +205,9 @@ rodolfo/
 ├── sidebar.php                      # Optional widget column (guarded)
 ├── tags-page.php                    # Virtual /tags/ index template
 ├── page-sitemap.php                 # Page template: HTML sitemap
+├── .gitattributes                   # Excludes tests, docs and scripts from git archive
+├── build-release.sh                 # Validates versions/tests and builds a clean release zip
+├── sync-assets.sh                   # Re-minifies readable CSS/JS sources via esbuild
 ├── rebrand-theme.sh                 # Rewrites the tk- prefix and theme identity
 ├── inc/                             # Feature modules (required by functions.php)
 │   ├── accent.php                # Customizer accent colour
@@ -272,7 +275,7 @@ rodolfo/
 └── assets/
     ├── css/
     │   ├── theme.min.css            # Compiled core CSS — enqueued by WordPress
-    │   ├── extras.min.css, editor.min.css, admin.min.css, parallax.min.css
+    │   ├── extras.css, editor.css, admin.css, parallax.css (+ .min twins)
     │   ├── landing.css (+ .min)     # Landing skin and shortcodes
     │   ├── landing-admin.css (+ .min) # Theme Options → Landing: scheme cards, pickers
     │   ├── editorial.css (+ .min)   # Editorial style
@@ -283,17 +286,18 @@ rodolfo/
     │   ├── site-icon.svg + PNGs     # Favicon fallback
     │   └── social/                  # 45 brand marks (*.svg) + LICENSE.txt
     └── js/
-        ├── main.min.js              # Dark mode, mobile menu, share, bookmark
+        ├── main.js (+ .min)         # Dark mode, mobile menu, share, bookmark, TOC, ⌘K
         ├── reading.js, preferred-source.js, slider.js, landing-admin.js (+ .min twins)
         ├── read-more.js, read-more-admin.js, quotes-admin.js (+ .min twins)
-        └── admin.min.js, resume.min.js, bctt-block.min.js, unlist-quick-edit.min.js, parallax.min.js
+        └── admin.js, resume.js, bctt-block.js, unlist-quick-edit.js, parallax.js (+ .min twins)
 ```
 
 ## Development setup
 
 The 4.0.0 theme ships its compiled assets and no build toolchain: there is no `package.json`, `input.css` or `tailwind.config.js` in the theme. `assets/css/theme.min.css` is the compiled Tailwind v4 output.
 
-- **Editing CSS or JS**: edit the readable source where one exists (for example `assets/css/landing.css`, `assets/css/quotes.css`, `assets/js/slider.js`), then regenerate its `.min` twin with any minifier. `RODOLFO_ASSET_SUFFIX` serves the `.min` file.
+- **Editing CSS or JS**: every script and feature stylesheet has a readable source twin alongside its `.min` file (only `assets/css/theme.min.css` is compiled Tailwind output). Edit the readable `.css` or `.js` file, then run `./sync-assets.sh` (or any minifier) to update its `.min` twin. Under `SCRIPT_DEBUG`, `rodolfo_debug_asset_src()` serves the readable twin when present on disk.
+- **Packaging a release**: run `./build-release.sh` to verify version parity, run `tests/test-theme.php`, and build `dist/rodolfo.zip` without `.git/`, `tests/`, `docs/` or developer scripts.
 - **Tailwind utilities**: only classes already compiled into `theme.min.css` are available. New styling belongs in a feature stylesheet (like `landing.css`) rather than new utility classes.
 - **Tests**: run `php tests/test-theme.php` before every commit. It needs PHP 7.4+, and Node.js for the script syntax checks.
 - **Rebranding**: `rebrand-theme.sh` rewrites the `tk-` prefix and theme identity in PHP, CSS, JS and SVG files.

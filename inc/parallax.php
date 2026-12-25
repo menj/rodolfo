@@ -36,8 +36,8 @@ function rodolfo_parallax_assets() {
         return;
     }
     $handle = rodolfo_handle( 'parallax' );
-    wp_enqueue_style( $handle, get_template_directory_uri() . '/assets/css/parallax.min.css', array(), RODOLFO_VERSION );
-    wp_enqueue_script( $handle, get_template_directory_uri() . '/assets/js/parallax.min.js', array(), RODOLFO_VERSION, true );
+    wp_enqueue_style( $handle, get_template_directory_uri() . '/assets/css/parallax' . RODOLFO_ASSET_SUFFIX . '.css', array(), RODOLFO_VERSION );
+    wp_enqueue_script( $handle, get_template_directory_uri() . '/assets/js/parallax' . RODOLFO_ASSET_SUFFIX . '.js', array(), RODOLFO_VERSION, true );
     $levels = array( 'subtle' => 0.035, 'medium' => 0.065, 'strong' => 0.10 );
     $config = array(
         'selector' => implode( ',', $targets ),

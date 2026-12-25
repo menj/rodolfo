@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [4.0.5]
 
 ### Added
 - **Editorial style** (`inc/editorial.php`, `assets/css/editorial.css`; Theme Options → Content). Three independent switches, all off by default:
@@ -12,12 +12,18 @@
 - **Read-more fold** (`inc/read-more.php`, Theme Options → Read more, off by default). Folds long single posts behind a fade and a "Read Full Article" button. The full text stays in the HTML for every visitor and crawler, and the gate carries `data-nosnippet`. Settings: post types, all devices or mobile only, visible height, minimum words, label, five colour schemes (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, corners, a live preview, and exclusions by category, post ID or logged-in user. The button opens on click, on keyboard focus below the fold and on links to anchors inside it (footnotes, table of contents). Without JavaScript, without `:has()` and in print the article shows in full.
 - Built on the theme's own conventions: `rodolfo_rm_*` options in the registry (export, import and reset included), `tk-rm-` class names that the rebrand script rewrites, assets in `assets/css` and `assets/js` with `.min` twins, a gate that runs after the endmark, and a pre-paint flag set by the existing dark-mode boot script (no extra inline script). Automatic colours follow the dark-mode toggle; the Theme accent scheme uses the Customizer accent for the button.
 
+- **Release packaging & asset-source parity (Phase 9)**:
+  - Added `.gitattributes` (`export-ignore`) and `build-release.sh` to strip `.git/`, `tests/`, `docs/`, and developer shell scripts from distributable WordPress zips while verifying `style.css` / `readme.txt` / `docs/ssot.md` version parity and keeping runtime assets (`assets/css/quotes.css`, `assets/icons/social/LICENSE.txt`).
+  - Compressed `screenshot.png` from 1.43 MB RGBA to <300 KB indexed PNG at 1200×900.
+  - Restored readable source twins for all legacy `.min`-only feature assets (`assets/js/main.js`, `admin.js`, `bctt-block.js`, `parallax.js`, `resume.js`, `unlist-quick-edit.js`; `assets/css/admin.css`, `editor.css`, `extras.css`, `parallax.css`) and added `sync-assets.sh`.
+  - Standardised `inc/parallax.php` on `RODOLFO_ASSET_SUFFIX` and added `rodolfo_debug_asset_src()` in `functions.php` for disk-checked `SCRIPT_DEBUG` source loading.
+
 ### Fixed
 - Registration test exempts the computed `rodolfo_lp_` / `rodolfo_lp_nav_` option reads, which failed the suite on main.
 
 ### Documentation
 - `docs/readme.md`: the file tree lists every module in `inc/` (alphabetical), plus `page-sitemap.php`, `rebrand-theme.sh`, `series-nav.php` and the new stylesheets and scripts; the test count is current; the editor shim is named by its real file (`editor.min.css`).
-- `docs/ssot.md`: the Read more tab and the read-more and quote admin assets are listed; the inline-style exception names the read-more and quote variables; `parallax.min.css/js` are noted as shipping minified only.
+- `docs/ssot.md`: the Read more tab and the read-more and quote admin assets are listed; the inline-style exception names the read-more and quote variables; all feature CSS/JS assets are documented with readable twins, `SCRIPT_DEBUG` resolution, and Phase 9–12 roadmap milestones in `docs/upgrading.md`.
 
 ## [4.0.4]
 

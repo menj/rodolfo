@@ -26,9 +26,43 @@ function rodolfo_handle( $slug ) {
     return RODOLFO_PREFIX . '-' . $slug;
 }
 
-// Every shipped asset is already minified.
+// Every shipped asset has a minified file; under SCRIPT_DEBUG, rewrite to the
+// readable source twin only when that source file exists on disk.
 if ( ! defined( 'RODOLFO_ASSET_SUFFIX' ) ) {
     define( 'RODOLFO_ASSET_SUFFIX', '.min' );
+}
+
+/**
+ * Swap a theme .min.(css|js) URL for its readable source under SCRIPT_DEBUG,
+ * falling back to the .min URL if the readable twin is absent on disk.
+ *
+ * @param string $src Enqueued asset URL.
+ * @return string
+ */
+function rodolfo_debug_asset_src( $src ) {
+    if ( ! defined( 'SCRIPT_DEBUG' ) || ! SCRIPT_DEBUG || ! is_string( $src ) || '' === $src ) {
+        return $src;
+    }
+    $theme_uri = trailingslashit( get_template_directory_uri() ) . 'assets/';
+    if ( 0 !== strpos( $src, $theme_uri ) ) {
+        return $src;
+    }
+    $q_pos = strpos( $src, '?' );
+    $clean = false === $q_pos ? $src : substr( $src, 0, $q_pos );
+    $query = false === $q_pos ? '' : substr( $src, $q_pos );
+
+    if ( ! preg_match( '#/assets/(css|js)/([a-z0-9-]+)\.min\.(css|js)$#', $clean, $m ) ) {
+        return $src;
+    }
+    $rel_readable = '/assets/' . $m[1] . '/' . $m[2] . '.' . $m[3];
+    if ( ! is_readable( get_template_directory() . $rel_readable ) ) {
+        return $src;
+    }
+    return get_template_directory_uri() . $rel_readable . $query;
+}
+if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
+    add_filter( 'script_loader_src', 'rodolfo_debug_asset_src', 10, 1 );
+    add_filter( 'style_loader_src', 'rodolfo_debug_asset_src', 10, 1 );
 }
 
 // Feature-toggle whitelist (Theme Options → Features). Slugs only; labels in

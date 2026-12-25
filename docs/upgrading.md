@@ -91,14 +91,14 @@ phases gain a `✓` on the heading.
 
 ---
 
-### Phase 4 — Build hygiene (local)
+### Phase 4 — Build hygiene (local) ✓
 
-> Requires `npm run build` on the maintainer's machine, so it phases alone.
+> Superseded in 4.0.0 when `style.css` returned to a header-only file (423 B)
+> and utility backfills were folded directly into `assets/css/theme.min.css`
+> (verified in 4.0.4 dark-surface regression checks).
 
-- [ ] **4.1** Fold the CSS backfill into the compiled sheet: run
-  `npm run build` (the layout utilities are already safelisted in `input.css`
-  via `@source inline`), then delete the temporary `@backfill` block at the
-  end of `style.css`. Ends the stale-compiled-CSS class of bugs for good.
+- [x] **4.1** Remove temporary `@backfill` rules from `style.css` and pin the
+  required dark-mode and reset rules in `tests/test-theme.php`.
 
 ---
 
@@ -195,6 +195,128 @@ phases gain a `✓` on the heading.
 
 ---
 
+### Phase 9 — Release packaging & asset-source parity (Next-Gen Phase 1) ✓
+
+> Hardens release distribution so repository metadata and developer harnesses
+> do not leak into deployed theme zips, cuts `screenshot.png` bloat by ~80%
+> while preserving the 1200×900 requirement, restores readable unminified
+> sources for legacy `.min`-only feature assets, and introduces disk-checked
+> `SCRIPT_DEBUG` asset resolution.
+
+- [x] **9.1** **Git export & release packager** (`.gitattributes`,
+  `build-release.sh`). Exclude `.git/`, `.gitattributes`, `.gitignore`,
+  `tests/`, `docs/`, `rebrand-theme.sh`, `build-release.sh`, and `sync-assets.sh`
+  from distributable zips while keeping `readme.txt`,
+  `assets/icons/social/LICENSE.txt`, and `assets/css/quotes.css` (read at
+  runtime by `inc/quotes.php`). Enforce `style.css` / `readme.txt` /
+  `docs/ssot.md` version parity during packaging.
+- [x] **9.2** **Lossless-visual `screenshot.png` compression.** Quantize and
+  optimize `screenshot.png` from 1.43 MB RGBA down to <300 KB at the required
+  1200×900 dimensions.
+- [x] **9.3** **Complete readable asset twins.** Reconstruct formatted,
+  human-editable sources for the legacy `.min`-only feature scripts and sheets
+  (`assets/js/main.js`, `admin.js`, `bctt-block.js`, `parallax.js`, `resume.js`,
+  `unlist-quick-edit.js`; `assets/css/parallax.css`, `editor.css`, `admin.css`,
+  `extras.css`) preserving all `tk-` tokens for `rebrand-theme.sh`, plus
+  `sync-assets.sh` for re-minifying edited sources.
+- [x] **9.4** **Consistent suffix constant & safe `SCRIPT_DEBUG` loader.**
+  Switch `inc/parallax.php` from hardcoded `.min` filenames to
+  `RODOLFO_ASSET_SUFFIX`, and add an `is_readable()`-guarded
+  `script_loader_src` / `style_loader_src` filter under `SCRIPT_DEBUG` in
+  `functions.php` (`rodolfo_debug_asset_src()`) so readable sources load in
+  development without risking 404s on minified-only deployments.
+- [x] **9.5** **Regression coverage.** Pin assertions in `tests/test-theme.php`
+  for `.gitattributes` rules, `build-release.sh` permissions, 1200×900
+  `screenshot.png` byte budget, `.min` ↔ readable twin parity across feature
+  assets, and `rodolfo_debug_asset_src()` disk-readability checks.
+
+---
+
+### Phase 10 — Modularity, admin gating & hybrid block-editor bridge (Next-Gen Phase 2)
+
+> Reduces front-end PHP parse weight, splits the largest `inc/` monoliths
+> without breaking function signatures, decouples vertical-specific starter
+> media from the base theme, and bridges Customizer tokens into Gutenberg.
+
+- [ ] **10.1** **Context-gated admin loading.** Guard admin-only modules
+  (`inc/options-page.php` at 99 KB, `inc/options-actions.php`,
+  `inc/system-report.php`) behind `is_admin() || defined( 'WP_CLI' )` while
+  keeping `inc/settings.php` loaded globally for `register_setting()` and
+  front-end choice helpers.
+- [ ] **10.2** **Decompose `inc/options-page.php` & `inc/schema.php`.** Split
+  panel renderers into `inc/admin/panels/*.php` and schema graph builders into
+  focused node helpers (`inc/schema/*.php`), preserving all existing public
+  function names and filters.
+- [ ] **10.3** **Externalise vertical starter packs.** Move the ~578 KB of
+  iGaming `.webp` presets (`assets/img/landing/*.webp`) and seeding data in
+  `inc/landing-preset.php` into an opt-in importable preset bundle so non-gaming
+  rebrands ship clean.
+- [ ] **10.4** **Hybrid `theme.json` token bridge.** Add a lightweight
+  classic-theme `theme.json` (v3) mapping `--tk-accent` shades, category palette
+  colours, system/editorial font stacks, and content/wide measures (`46rem` /
+  `60rem`) into the block editor without converting templates to FSE.
+- [ ] **10.5** **Content-portability boundary.** Document and isolate persistent
+  post-meta/shortcode modules (`footnotes`, `guest-authors`, `unlist`, `aeo`,
+  `quotes`) behind a clean data contract extractable to an `mu-plugin` if a site
+  ever migrates presentation themes.
+
+---
+
+### Phase 11 — Edge performance & flagship long-form UX (Next-Gen Phase 3)
+
+> Makes dynamic engagement features safe behind full-page CDN HTML caching and
+> elevates long-form reading ergonomics beyond hosted publishing platforms.
+
+- [ ] **11.1** **Speculation Rules & View Transitions.** Emit an opt-in
+  `<script type="speculationrules">` block (`moderate` hover prefetch on cards;
+  `conservative` prerender on `series-nav.php` next links) in
+  `inc/performance.php`, paired with progressive
+  `@view-transition { navigation: auto; }` hooks.
+- [ ] **11.2** **Cache-safe beacon view counting.** Upgrade `inc/views.php` with
+  an async `navigator.sendBeacon()` / REST ping after 3 seconds of active
+  visibility (ignoring `Sec-Purpose: prefetch`), so view increments still work
+  when full-page edge caching bypasses PHP on singular requests.
+- [ ] **11.3** **Static disk cache for generated OG cards.** Pre-render and
+  content-hash `inc/social-card.php` outputs to `uploads/rodolfo-cards/` on
+  `save_post` (WebP/PNG) so social crawlers hit static files rather than live GD
+  renders.
+- [ ] **11.4** **Responsive Tufte sidenotes & mobile footnote sheet.** Extend
+  `inc/footnotes.php` with an opt-in wide-viewport (`>= 1280px`) margin-sidenote
+  layout and a mobile bottom-sheet disclosure drawer, degrading to the standard
+  numbered `<ol>` without JS.
+- [ ] **11.5** **Highlight-to-cite, deep Text Fragments & zero-latency `⌘K`.**
+  Add selection-driven `#:~:text=` deep-link copying + BibTeX/APA citation
+  export on single posts, and add static JSON index caching (including headings
+  and quotes, respecting `unlist.php`) for `inc/search-palette.php`.
+
+---
+
+### Phase 12 — Agentic web, IndieWeb federation & fleet governance (Next-Gen Phase 4)
+
+> Extends Rodolfo's GEO/AEO leadership to machine-negotiated Markdown, formal
+> entity registries, open-web verification, and multi-site CLI automation.
+
+- [ ] **12.1** **Markdown content negotiation (`.md` & `Accept: text/markdown`).**
+  Serve clean Markdown representations of public listed posts (YAML frontmatter,
+  resolved footnotes, canonical URL, author identifiers) while excluding
+  unlisted, draft, coming-soon, and password-protected content.
+- [ ] **12.2** **First-class `@id` entity registry (`about` / `mentions`).**
+  Allow tags and guest/core authors to store canonical Wikidata, ORCID, ISNI,
+  and VIAF URIs emitted as linked `@id` nodes inside `inc/schema.php`.
+- [ ] **12.3** **Content provenance & instant indexing.** Preserve C2PA/JUMBF
+  provenance chunks during `inc/auto-image.php` processing, emit optional W3C
+  `TDM-Reservation` headers, and fire async IndexNow / WebSub pings on publish.
+- [ ] **12.4** **Open-web feeds & domain verification.** Add an XSLT
+  human-readable stylesheet to `/feed/`, expose JSON Feed 1.1 (`/feed/json`)
+  plus per-series feeds, emit `<meta name="fediverse:creator">`, and serve
+  optional `/.well-known/atproto-did` Bluesky verification.
+- [ ] **12.5** **Pre-publish editorial flight check & `wp rodolfo` CLI.**
+  Surface `inc/content-hygiene.php` checks (missing alt text, heading-level
+  skips, unclosed `((footnotes))`, unlist status) in a Gutenberg pre-publish
+  panel, and add declarative `brand.json` import/validation via WP-CLI.
+
+---
+
 ### Extension points (how to build the above)
 
 - **New feature module.** Drop `inc/<name>.php`, add `'<name>'` to the module
@@ -229,19 +351,20 @@ phases gain a `✓` on the heading.
   (`inc/views.php`), local fonts, maintenance mode.
 - **Changing the login URL** (WPS Hide Login) — security infrastructure; belongs
   in a plugin/mu-plugin, not a theme (theme switch would relock the door).
-- Newsletter/email capture, comment reactions, a dedicated RSS page, and a full
-  `theme.json` block-editor mapping — revisit only if product direction calls
-  for them.
+- Newsletter/email capture, comment reactions, and full-site-editing (FSE) block
+  templates — classic PHP templates remain canonical even after the Phase 10.4
+  hybrid `theme.json` token bridge lands.
 
 ---
 
 ## Migration history
 
-## Upgrading to the next release (Unreleased)
+## Upgrading to 4.0.5
 
 - **Editorial style** is new: Type style, Card style and the Editorial homepage layout under Theme Options → Content all default to the current look, so nothing changes until you pick them.
 - **Quote styles** are new and **change how article quotes look**: the stock grey box with a blue bar becomes the Rule style in your accent colour. To keep the old look, set Quote style to Plain under Theme Options → Content. Quotes in the Landing layout are unchanged.
 - **Read-more fold** is new and **off by default**; nothing changes until you tick it under Theme Options → Read more.
+- **Release packaging & readable asset twins**: production release zips built via `./build-release.sh` now omit `.git/`, `tests/`, `docs/` and shell scripts, `screenshot.png` is compressed under 300 KB, and all feature stylesheets/scripts ship readable sources alongside `.min` twins (loaded automatically under `SCRIPT_DEBUG`). No action is required on existing sites.
 
 ## Upgrading to 4.0.1 – 4.0.4: preset, auto images, CTA destination, parallax
 

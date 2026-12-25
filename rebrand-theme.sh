@@ -96,7 +96,7 @@ FN_PREFIX="$SLUG"; FN_PREFIX="${FN_PREFIX//-/_}"
 FN_UPPER="$(printf '%s' "$FN_PREFIX" | tr 'a-z' 'A-Z')"
 
 # Files we touch: text sources only, never .git or binaries.
-mapfile -t FILES < <(find . -type f \( -name '*.php' -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.sh' \) -not -path './.git/*' -not -name 'rebrand-theme.sh' | sort)
+mapfile -t FILES < <(find . -type f \( -name '*.php' -o -name '*.css' -o -name '*.js' -o -name '*.txt' -o -name '*.sh' \) -not -path './.git/*' -not -name 'rebrand-theme.sh' -not -name 'build-release.sh' -not -name 'sync-assets.sh' | sort)
 mapfile -t PHP_FILES < <(find . -type f -name '*.php' -not -path './.git/*' | sort)
 
 say() { printf '%s\n' "$*"; }

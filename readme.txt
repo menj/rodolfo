@@ -4,7 +4,7 @@ Tags: custom-colors, custom-menu, featured-images, threaded-comments, translatio
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.4
+Stable tag: 4.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,10 +38,13 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 
 == Changelog ==
 
-= Unreleased =
+= 4.0.5 =
 * New: Editorial style — serif reading type, flat ruled cards and a newspaper-style front page with Trending and Most read (Theme Options → Content). Off by default; system fonts only.
 * New: Rodolfo quote styles — Rule, Mark or Panel quotes and centred pull quotes in the accent, ink or a custom colour, with a live preview (Theme Options → Content). The block editor shows the same styles. Set Quote style to Plain to keep the old look.
 * New: read-more fold for long posts (Theme Options → Read more, off by default). The full text stays in the page for search engines and AI crawlers; without JavaScript and in print, articles show in full. Five colour schemes, mobile-only mode and exclusions.
+* New: release packager (build-release.sh, .gitattributes) excludes .git, tests, developer docs and shell scripts from production theme zips while enforcing version parity.
+* Improved: compressed screenshot.png from 1.43 MB to under 300 KB at 1200x900.
+* Improved: every feature script and stylesheet now ships a readable unminified source twin alongside its .min file, with disk-checked SCRIPT_DEBUG loading.
 
 = 4.0.4 =
 * Fix: restored missing dark-mode background, hover-border and text utilities for cards, author panels and avatars.
