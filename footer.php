@@ -1,3 +1,6 @@
+    <?php if ( function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'footer' ) ) : ?>
+        <?php rodolfo_nr_footer(); // Newsroom dark footer (inc/newsroom.php). ?>
+    <?php else : ?>
     <?php $footer_cols = function_exists( 'rodolfo_choice' ) ? (int) rodolfo_choice( 'rodolfo_footer_columns' ) : 2; ?>
     <footer id="site-footer" class="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-auto z-10 relative text-slate-600 dark:text-slate-400">
 
@@ -193,6 +196,7 @@
         </div>
         <?php if ( function_exists( 'rodolfo_lp_rg_notice' ) ) { rodolfo_lp_rg_notice(); } ?>
     </footer>
+    <?php endif; ?>
 </div><!-- .relative.z-10 -->
 
 <?php wp_footer(); ?>

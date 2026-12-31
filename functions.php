@@ -71,7 +71,7 @@ if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
 const RODOLFO_OPTIONAL_MODULES = array( 'toc', 'related-posts', 'search-palette',
     'tags', 'unlist', 'aeo', 'llms-txt', 'breadcrumbs',
     'reading-progress', 'views', 'author-social', 'privacy-embeds',
-    'comment-guard', 'post-display', 'guest-authors', 'endmark', 'footnotes', 'landing', 'read-more' );
+    'comment-guard', 'post-display', 'guest-authors', 'endmark', 'footnotes', 'landing', 'read-more', 'newsroom' );
 
 foreach ( array(
     'icons',          // inline SVG icon library
@@ -124,6 +124,7 @@ foreach ( array(
     'read-more',      // fold long posts behind a fade + button; full text stays in the HTML
     'editorial',      // Editorial style: serif type, flat cards, editorial front page
     'quotes',         // native quote and pull-quote styles, accent-coloured
+    'newsroom',       // Newsroom set: masthead, cover lead, tags, category tabs, dark footer
 ) as $rodolfo_module ) {
     // A disabled optional module is never even required; templates guard every
     // optional helper with function_exists.
@@ -147,6 +148,7 @@ function rodolfo_setup() {
     register_nav_menus( array(
         'primary'   => esc_html__( 'Primary Menu (header)', 'rodolfo' ),
         'secondary' => esc_html__( 'Secondary Menu (below copyright)', 'rodolfo' ),
+        'utility'   => esc_html__( 'Utility Links (Newsroom masthead and footer)', 'rodolfo' ),
     ) );
 
     add_theme_support( 'html5', array(

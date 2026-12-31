@@ -60,6 +60,7 @@ function rodolfo_theme_options_page() {
         'general'     => __( 'General', 'rodolfo' ),
         'navigation'  => __( 'Navigation', 'rodolfo' ),
         'content'     => __( 'Content', 'rodolfo' ),
+        'newsroom'    => __( 'Newsroom', 'rodolfo' ),
         'read-more'   => __( 'Read more', 'rodolfo' ),
         'landing'     => __( 'Landing', 'rodolfo' ),
         'social'      => __( 'Social Links', 'rodolfo' ),
@@ -624,6 +625,14 @@ function rodolfo_theme_options_page() {
 
             <!-- LANDING TAB -->
             <!-- READ MORE TAB -->
+            <div class="tk-panel<?php echo 'newsroom' === $active_tab ? ' is-active' : ''; ?>" data-panel="newsroom">
+                <?php if ( function_exists( 'rodolfo_nr_options_panel' ) ) : ?>
+                    <?php rodolfo_nr_options_panel(); ?>
+                <?php else : ?>
+                    <div class="notice notice-warning inline"><p><?php esc_html_e( 'The Newsroom module is switched off under Features. Turn it on to use these settings.', 'rodolfo' ); ?></p></div>
+                <?php endif; ?>
+            </div>
+
             <div class="tk-panel<?php echo 'read-more' === $active_tab ? ' is-active' : ''; ?>" data-panel="read-more">
                 <?php if ( ! function_exists( 'rodolfo_rm_applies' ) ) : ?>
                     <div class="notice notice-warning inline"><p><?php esc_html_e( 'The read-more module is switched off under Features. Turn it on to use these settings.', 'rodolfo' ); ?></p></div>

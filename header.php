@@ -58,6 +58,9 @@ if ( $is_landing ) {
 }
 ?>
 <div class="relative z-10 flex flex-col flex-grow">
+    <?php if ( function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'masthead' ) ) : ?>
+        <?php rodolfo_nr_masthead(); // Newsroom masthead (inc/newsroom.php). ?>
+    <?php else : ?>
     <header id="site-header" data-layout="<?php echo esc_attr( $header_layout ); ?>" class="hdr border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md <?php echo $header_sticky ? 'sticky top-0' : 'relative'; ?> z-40 transition-colors">
         <div class="hdr-row max-w-[1400px] mx-auto px-4 md:px-8 py-4 flex items-center justify-between gap-8">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="no-underline" rel="home">
@@ -155,4 +158,5 @@ if ( $is_landing ) {
             </div>
         </div>
     </header>
+    <?php endif; ?>
     <?php if ( $is_landing ) { rodolfo_lp_slider(); } ?>

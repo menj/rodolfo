@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Newsroom set** (`inc/newsroom.php`, `assets/css/newsroom.css`, `assets/js/newsroom.js`; Theme Options → Newsroom). A news-site look for the Standard layout, off by default. Once switched on, each part can be turned off on its own:
+  - *Masthead*: utility links, a centred logo or wordmark, up to two buttons, and a category bar with search below it. The search button opens the theme's instant search; without JavaScript it is a plain drop-down form.
+  - *Cover lead*: the Magazine lead becomes a full-width tinted cover with a large uppercase headline.
+  - *Tags and bylines*: category tags on card images and uppercase bylines that end in a thin rule, site-wide.
+  - *Dark footer*: brand, social profiles as icon and handle, links, and a legal row.
+  - *Display titles* on Pages.
+  - *Corners*: Round (default), Soft or Square, from one CSS variable.
+  - *Colours*: buttons, highlight, headlines, cover tint and footer, each with a picker and a live preview. Text on them switches between white and black for contrast.
+- **Newsroom homepage layout** (Theme Options → Content → Homepage layout). Page 1 shows:
+  - a cover story;
+  - a grid of six stories;
+  - an optional promo band;
+  - up to six category tabs, each with one large and four small stories (keyboard-accessible tabs; stacked sections without JavaScript);
+  - More stories, then pagination. Pagination is exact because the stories come from the main query.
+- **`[band]` shortcode** for the promo band inside posts and pages.
+- **Utility Links** menu location for the masthead and footer.
+
+### Fixed
+- The masthead stays within the screen on phones: the tab row scrolls instead of widening the page, and the buttons move into the mobile menu.
+
 ## [4.0.5]
 
 ### Added

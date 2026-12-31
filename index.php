@@ -5,7 +5,10 @@
  * Layouts (Theme Options → Content → Homepage layout):
  *   stream    single-column editorial feed
  *   grid      uniform 2/3-column card grid
- *   magazine  featured lead post + grid (page 1 only)
+ *   magazine  featured lead post + grid (page 1 only); a cover lead under
+ *             the Newsroom set (inc/newsroom.php)
+ *   editorial front page from rodolfo_ed_front() (inc/editorial.php)
+ *   newsroom  front page from rodolfo_nr_front() (inc/newsroom.php)
  *
  * Content depth (Homepage content depth): card excerpt, long excerpt (150+
  * words) or full post HTML — see template-parts/content/content-card.php.
@@ -30,6 +33,13 @@ if ( function_exists( 'rodolfo_lp_is_front' ) && rodolfo_lp_is_front() ) {
     rodolfo_lp_front_intro();
     rodolfo_lp_front_posts();
     echo '</main>';
+    get_footer();
+    return;
+}
+
+// Newsroom front page (inc/newsroom.php): page 1 only, like Editorial.
+if ( 'newsroom' === $home_layout && is_home() && ! is_paged() && have_posts() && function_exists( 'rodolfo_nr_front' ) ) {
+    rodolfo_nr_front();
     get_footer();
     return;
 }
@@ -62,7 +72,12 @@ if ( 'editorial' === $home_layout && is_home() && ! is_paged() && have_posts() &
         </header>
 
         <?php
-        if ( $is_lead ) :
+        if ( $is_lead && function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'cover' ) ) :
+            the_post();
+            echo '<div class="mb-10 md:mb-12">';
+            rodolfo_nr_cover(); // Newsroom cover lead (inc/newsroom.php).
+            echo '</div>';
+        elseif ( $is_lead ) :
             the_post();
             $categories = get_the_category();
             $cat_name   = ! empty( $categories ) ? $categories[0]->name : __( 'Uncategorized', 'rodolfo' );

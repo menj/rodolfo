@@ -359,6 +359,13 @@ phases gain a `✓` on the heading.
 
 ## Migration history
 
+## Upgrading to the next release (Newsroom set)
+
+- **Newsroom set** is new and **off by default**. Nothing changes until you tick *Use the Newsroom set* under Theme Options → Newsroom, or pick the *Newsroom* homepage layout under Content.
+- When you turn it on, the masthead and dark footer replace the standard header and footer. The Primary menu feeds the category bar; assign a menu to the new **Utility Links** location (Appearance → Menus) for the small links on the left. Without one, your header Pages are used.
+- The Newsroom tab is a new key in exports. Importing an older export leaves the set off.
+- If a plugin already registers a `[band]` shortcode, the plugin keeps it and the theme's version is skipped.
+
 ## Upgrading to 4.0.5
 
 - **Editorial style** is new: Type style, Card style and the Editorial homepage layout under Theme Options → Content all default to the current look, so nothing changes until you pick them.

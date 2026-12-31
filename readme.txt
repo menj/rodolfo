@@ -38,6 +38,10 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 
 == Changelog ==
 
+= Unreleased =
+* New: Newsroom set (Theme Options → Newsroom, off by default): masthead header with a category bar, a cover lead story, category tags with ruled bylines, a dark footer with social handles, display titles on Pages, Round/Soft/Square corners and five colour pickers with a live preview. Each part can be switched off.
+* New: Newsroom homepage layout (cover story, story grid, promo band, category tabs, More stories) and a [band] shortcode for promo bands in posts.
+
 = 4.0.5 =
 * New: Editorial style — serif reading type, flat ruled cards and a newspaper-style front page with Trending and Most read (Theme Options → Content). Off by default; system fonts only.
 * New: Rodolfo quote styles — Rule, Mark or Panel quotes and centred pull quotes in the accent, ink or a custom colour, with a live preview (Theme Options → Content). The block editor shows the same styles. Set Quote style to Plain to keep the old look.

@@ -121,6 +121,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`excerpts.php`** — link-aware excerpts on cards, search, the featured story and landing rows. Feeds and meta descriptions keep core excerpts.
 - **`parallax.php`** — opt-in image parallax with hero/featured/card targets, three intensities, layout scope and a mobile switch. Nothing loads when it is off; reduced motion disables it.
 - **`quotes.php`** — quote and pull-quote styles: body classes `tk-quote-{rule|mark|panel}` and `tk-qc-{accent|ink|custom}`, `assets/css/quotes.css`, and the `tk-rule` / `tk-mark` / `tk-panel` block styles for core/quote. See §12.
+- **`newsroom.php`** — the Newsroom set: masthead header, cover lead story, category tags with ruled bylines, dark footer, display page titles, the Newsroom homepage with category tabs, the `[band]` shortcode and the Newsroom tab of Theme Options. See §13.
 - **`editorial.php`** — the Editorial style: body classes `tk-type-editorial` / `tk-cards-flat`, `assets/css/editorial.css`, and the Editorial front page. See §11.
 - **`read-more.php`** — folds long single posts behind a fade and a "Read Full Article" button. See §10.
 - **`author-social.php`** — author profile links on author cards, using the same brand marks.
@@ -129,7 +130,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 
 ### 8. Test harness
 
-`tests/test-theme.php` runs without WordPress (`php tests/test-theme.php`): static source checks, unit tests of pure helpers under small WordPress stubs, `php -l` on every PHP file, `node --check` on every script, and a dry run of `rebrand-theme.sh` on a temporary copy. Add a check in the same release a regression is fixed. Current count: 1069 checks.
+`tests/test-theme.php` runs without WordPress (`php tests/test-theme.php`): static source checks, unit tests of pure helpers under small WordPress stubs, `php -l` on every PHP file, `node --check` on every script, and a dry run of `rebrand-theme.sh` on a temporary copy. Add a check in the same release a regression is fixed. Current count: 1189 checks.
 
 ### 9. Landing layout (`inc/landing.php`)
 
@@ -181,6 +182,33 @@ Rodolfo's own quotation design for post and page content, set under Theme Option
 - **Type.** Quotes use the body font, or the editorial serif under Type style: Editorial. Tokens are `--tk-q-*` on `body`, with dark values under `html.dark body`.
 - **Block editor.** `rodolfo_q_editor_css()` rewrites `assets/css/quotes.css` for the editor canvas and adds it through `block_editor_settings_all`: the selectors for the current quote style, colour, Type style and Card style are kept, the rest point at `.tk-qe-off`, and dark mode is dropped (the editor stays light). WordPress scopes the result to `.editor-styles-wrapper`. The readable source is used because its selectors are stable; edit `quotes.css` and both the front end and the editor follow. Under Plain, the editor keeps its usual quote look and the per-block styles still show.
 - **Loading.** `quotes.min.css` loads on every Standard-layout page. The Landing layout keeps its own quote style and skips the file.
+
+### 13. Newsroom set (`inc/newsroom.php`)
+
+A news-site look for the Standard layout, under Theme Options → Newsroom. The master switch `rodolfo_nr_enabled` is off by default, so nothing changes until you tick it. Once it is on, each part can be switched off on its own (`rodolfo_nr_{part}`, all on by default):
+
+- **Masthead** (`masthead`). A three-column header: utility links on the left (the **Utility Links** menu location, else the first four header Pages), the logo or the site name as a bold uppercase wordmark in the centre, and the dark-mode toggle plus up to two buttons on the right (`rodolfo_nr_btn1_*` light, `rodolfo_nr_btn2_*` solid; empty labels hide them). Under it, between hairlines, a category bar from the Primary menu (else the eight most-used categories) and a search button. With JavaScript the button opens the theme's instant-search dialog; without it, a `<details>` drop-down holds a plain search form. On phones the hamburger sits on the left and the buttons move into the mobile menu. The IDs `#tk-mobile-toggle`, `#tk-mobile-menu` and `#theme-toggle` are kept, so `main.js` drives them unchanged.
+- **Cover lead** (`cover`). On the Magazine homepage the lead post becomes a full-width cover: the featured image in greyscale under the cover tint (a multiply duotone), category tags, a large uppercase headline (`clamp(2rem, 5.4vw, 4.75rem)`), the excerpt and an author / date byline. The image loads eagerly with `fetchpriority="high"`. Posts without an image get a plain tinted panel.
+- **Tags and bylines** (`tags`). Cards across the site lose their border, colour strip and topic line; category tags sit on the image, and the author line becomes an uppercase byline that runs into a hairline rule.
+- **Dark footer** (`footer`). Three zones: brand (logo or wordmark, tagline, preferred-source link), social profiles shown as icon plus handle (`x.com/name`; email shows the address), and the utility links. Below a hairline: © year with the footer text, and the Secondary menu (else the footer links). The 18+ notice stays in the Landing layout only, as before.
+- **Display titles** (`titles`). Page titles (`.tk-page-title` in `page.php`) become large uppercase display type.
+- **Corners** (`rodolfo_nr_corners`: `round` | `soft` | `square`, default `round`). One variable, `--tk-nr-r` (16px, 6px or 0), rounds the cover, images and the promo band; buttons, tags and fields use half of it (`--tk-nr-r-sm`).
+- **Colours** (`rodolfo_nr_c_{button|highlight|ink|tint|footer}`, defaults `#172554`, `#b91c1c`, `#252527`, `#001735`, `#252527`). Printed as `--tk-nr-*` custom properties only. Text on buttons, tags and the footer is white or near-black, whichever contrasts more (`rodolfo_nr_text_on()`, WCAG luminance). Dark mode swaps the ink, rules and panels. The tab has a colour picker per role and a live preview.
+
+**Newsroom homepage.** Set Homepage layout to *Newsroom* (Theme Options → Content). Page 1 of the posts index becomes:
+
+- post 1 as the cover;
+- posts 2–7 in a three-column grid;
+- the promo band (`rodolfo_nr_band_*`; hidden while its title is empty);
+- the category tabs (`rodolfo_nr_tab_cats`, up to six): for each category, one large story and four small ones from a five-post `WP_Query` with `no_found_rows`. Every panel is in the HTML: without JavaScript they stack under their own headings, and `assets/js/newsroom.js` turns them into ARIA tabs (arrow keys, Home, End, the URL hash);
+- the rest of the main query under *More stories*, with every third story text-only and a *Show all* link to page 2;
+- pagination.
+
+The stories come from the main query, so pagination is exact; page 2 and later use the normal card grid. The page's `<h1>` is the site name, visually hidden.
+
+**Promo band shortcode.** `[band label="Weekly briefing" title="Get the week's reporting" button="Sign up" url="https://…"]Optional text[/band]` renders the same band inside any post or page. It is registered only if no plugin has claimed `[band]`.
+
+**Loading.** `newsroom.min.css` loads when the set is on, on the Newsroom homepage, or on a page that uses `[band]`. `newsroom.min.js` loads only with the masthead or the category tabs. Nothing loads in the Landing layout, and no fonts are downloaded.
 
 ## Template hierarchy
 
@@ -237,6 +265,7 @@ rodolfo/
 │   ├── meta-tags.php             # SEO description / OG / Twitter
 │   ├── nav.php                   # Page-driven nav, privacy resolver, footer utility links
 │   ├── options-actions.php       # Admin CSS, export/import/reset, menu
+│   ├── newsroom.php              # Newsroom set: masthead, cover, tags, dark footer, homepage
 │   ├── options-page.php          # Theme Options screen, settings registration, sanitizers
 │   ├── page-states.php           # Coming-soon Pages + latest-post stamp
 │   ├── parallax.php              # Opt-in, motion-aware image parallax
@@ -279,6 +308,8 @@ rodolfo/
     │   ├── landing.css (+ .min)     # Landing skin and shortcodes
     │   ├── landing-admin.css (+ .min) # Theme Options → Landing: scheme cards, pickers
     │   ├── editorial.css (+ .min)   # Editorial style
+    │   ├── newsroom.css (+ .min)    # Newsroom set
+    │   ├── newsroom-admin.css (+ .min) # Theme Options → Newsroom: colour preview
     │   ├── quotes.css (+ .min)      # Quote styles (also rewritten for the editor canvas)
     │   ├── quotes-admin.css (+ .min) # Theme Options → Content: quote preview
     │   └── read-more.css, read-more-admin.css (+ .min twins) # Read-more fold and its tab
@@ -289,6 +320,7 @@ rodolfo/
         ├── main.js (+ .min)         # Dark mode, mobile menu, share, bookmark, TOC, ⌘K
         ├── reading.js, preferred-source.js, slider.js, landing-admin.js (+ .min twins)
         ├── read-more.js, read-more-admin.js, quotes-admin.js (+ .min twins)
+        ├── newsroom.js, newsroom-admin.js (+ .min twins) # Category tabs, search; colour pickers
         └── admin.js, resume.js, bctt-block.js, unlist-quick-edit.js, parallax.js (+ .min twins)
 ```
 

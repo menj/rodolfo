@@ -279,6 +279,7 @@ $internal = array(
 	'rodolfo_lp_preset_desc',
 	'rodolfo_lp_',                // prefix of computed rodolfo_lp_* reads (each key registered separately)
 	'rodolfo_lp_nav_',            // prefix of computed landing-nav colour reads
+	'rodolfo_nr_', 'rodolfo_nr_c_', 'rodolfo_nr_btn', 'rodolfo_nr_band_', // prefixes of computed Newsroom reads (part switches, colours, buttons, band)
 	'rodolfo_rm_',                // prefix of computed read-more number reads (each key registered separately)
 	'rodolfo_rm_c_',              // prefix of computed read-more custom colours
 	'rodolfo_ai_',                // prefix of the per-provider API key options (own form, not registered)
@@ -773,6 +774,30 @@ if ( function_exists( 'rodolfo_q_editor_css' ) ) {
     rd_check( 'editor quote CSS drops front-end body and .prose selectors', '' !== $qe && strpos( $qe, '.prose' ) === false && strpos( $qe, 'html.dark' ) === false && strpos( $qe, 'html body' ) === false );
 }
 rd_check( 'quote CSS uses the theme accent, not a fixed colour', strpos( $qc, 'var(--tk-accent' ) !== false );
+
+
+// Newsroom set (inc/newsroom.php).
+require_once $root . '/inc/newsroom.php';
+$nrm = rd_read( 'inc/newsroom.php' );
+$nrc = rd_read( 'assets/css/newsroom.css' );
+$nrj = rd_read( 'assets/js/newsroom.js' );
+rd_check( 'Newsroom set is off by default and rounds corners by default', '' === (string) get_option( 'rodolfo_nr_enabled', '' ) && 'round' === rodolfo_choice_default( 'rodolfo_nr_corners' ) );
+rd_check( 'Newsroom corners sanitise to their whitelist', 'round' === rodolfo_sanitize_nr_corners( 'pill' ) && 'square' === rodolfo_sanitize_nr_corners( 'square' ) );
+rd_check( 'Newsroom homepage layout is registered', 'newsroom' === rodolfo_sanitize_home_layout( 'newsroom' ) );
+rd_check( 'Newsroom picks readable text for its colours', '#ffffff' === rodolfo_nr_text_on( '#172554' ) && '#111111' === rodolfo_nr_text_on( '#fde047' ) && '#ffffff' === rodolfo_nr_text_on( 'nothex' ) );
+rd_check( 'Newsroom social handles drop the scheme and www', 'x.com/northline' === rodolfo_nr_social_handle( 'https://www.x.com/northline/' ) && 'a@b.co' === rodolfo_nr_social_handle( 'mailto:a@b.co' ) );
+rd_check( 'Newsroom stays out of the Landing layout', strpos( $nrm, 'rodolfo_is_landing()' ) !== false );
+rd_check( 'Newsroom front page uses the main query for its stories', strpos( rd_read( 'index.php' ), "'newsroom' === \$home_layout && is_home() && ! is_paged()" ) !== false && strpos( $nrm, 'while ( have_posts() )' ) !== false );
+rd_check( 'Newsroom cover image is never lazy-loaded', strpos( $nrm, "'fetchpriority' => 'high'" ) !== false );
+rd_check( 'Newsroom templates branch only through rodolfo_nr_part()', strpos( rd_read( 'header.php' ), "rodolfo_nr_part( 'masthead' )" ) !== false && strpos( rd_read( 'footer.php' ), "rodolfo_nr_part( 'footer' )" ) !== false && strpos( rd_read( 'template-parts/content/content-card.php' ), "rodolfo_nr_part( 'tags' )" ) !== false );
+rd_check( 'Newsroom masthead keeps the mobile menu and dark toggle IDs', strpos( $nrm, 'id="tk-mobile-toggle"' ) !== false && strpos( $nrm, 'id="tk-mobile-menu"' ) !== false && strpos( $nrm, 'id="theme-toggle"' ) !== false );
+rd_check( 'Newsroom category tabs work without JavaScript (links to stacked panels)', strpos( $nrm, 'href="#\' . esc_attr( $pid )' ) !== false && strpos( $nrj, "setAttribute('role', 'tablist')" ) !== false );
+rd_check( 'Newsroom search hands off to the instant-search dialog', strpos( $nrj, "getElementById('tk-search')" ) !== false && strpos( $nrm, '<details class="tk-nr-search">' ) !== false );
+rd_check( 'Newsroom CSS and admin assets have .min twins', file_exists( "$root/assets/css/newsroom.min.css" ) && file_exists( "$root/assets/js/newsroom.min.js" ) && file_exists( "$root/assets/css/newsroom-admin.min.css" ) && file_exists( "$root/assets/js/newsroom-admin.min.js" ) );
+rd_check( 'Newsroom CSS supports dark mode, reduced motion and downloads nothing', strpos( $nrc, 'html.dark {' ) !== false && strpos( $nrc, 'prefers-reduced-motion' ) !== false && ! preg_match( '/@font-face|url\(/i', $nrc ) );
+rd_check( 'Newsroom corners come from one variable', strpos( $nrc, 'border-radius: var(--tk-nr-r)' ) !== false && strpos( $nrm, "'--tk-nr-r:'" ) === false && strpos( $nrm, ":root{--tk-nr-r:" ) !== false );
+rd_check( 'Theme Options has a Newsroom tab', strpos( rd_read( 'inc/options-page.php' ), 'data-panel="newsroom"' ) !== false );
+rd_check( 'Newsroom carries no source-site identity', ! preg_match( '/visegrad|sequel ?sans/i', $nrm . $nrc . $nrj ) );
 
 
 // Phase 9 — Release packaging & asset-source parity checks.

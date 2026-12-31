@@ -1,0 +1,134 @@
+/*
+ * Theme Options → Newsroom: part switches, paired fields, colour pickers and
+ * the preview (inc/newsroom.php → rodolfo_nr_options_panel()).
+ */
+
+.tk-nr-parts,
+.tk-nr-checks {
+	display: grid;
+	gap: 10px;
+}
+
+.tk-nr-checks {
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	max-height: 260px;
+	overflow-y: auto;
+}
+
+.tk-nr-pair {
+	display: grid;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.tk-nr-pair label {
+	display: grid;
+	gap: 4px;
+	color: #475569;
+	font-size: 12px;
+}
+
+.tk-nr-colours {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+}
+
+.tk-nr-colours label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.tk-nr-preview {
+	display: grid;
+	grid-template-columns: 1.2fr 1fr;
+	max-width: 560px;
+	margin-top: 18px;
+	overflow: hidden;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	background: #fff;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.tk-nr-preview-cover {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: flex-end;
+	gap: 8px;
+	min-height: 150px;
+	margin: 8px;
+	padding: 16px;
+	border-radius: 10px;
+	background: var(--p-tint);
+	color: #fff;
+}
+
+.tk-nr-preview-head {
+	font-size: 20px;
+	font-weight: 800;
+	line-height: 1;
+	text-transform: uppercase;
+}
+
+.tk-nr-preview-body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 16px;
+}
+
+.tk-nr-preview-tag {
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: var(--p-highlight);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.tk-nr-preview-title {
+	color: var(--p-ink);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.tk-nr-preview-byline {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	color: var(--p-ink);
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.tk-nr-preview-byline::after {
+	flex: 1;
+	height: 1px;
+	background: #e6e7e7;
+	content: "";
+}
+
+.tk-nr-preview-btn {
+	margin-top: 4px;
+	padding: 6px 12px;
+	border-radius: 6px;
+	background: var(--p-button);
+	color: #fff;
+	font-size: 12px;
+}
+
+.tk-nr-preview-footer {
+	grid-column: 1 / -1;
+	padding: 12px 16px;
+	background: var(--p-footer);
+	color: rgba(255, 255, 255, .7);
+	font-size: 11px;
+}

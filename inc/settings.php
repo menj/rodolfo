@@ -41,6 +41,7 @@ function rodolfo_optional_modules() {
         'footnotes'        => __( 'Footnotes', 'rodolfo' ),
         'landing'          => __( 'Landing layout and shortcodes', 'rodolfo' ),
         'read-more'        => __( 'Read-more fold on long posts', 'rodolfo' ),
+        'newsroom'         => __( 'Newsroom set (masthead, cover story, category tabs, dark footer)', 'rodolfo' ),
     );
     // The constant is the single source of the slugs; labels must match it.
     return array_intersect_key( $labels, array_flip( RODOLFO_OPTIONAL_MODULES ) );
@@ -206,6 +207,28 @@ function rodolfo_option_sanitizers() {
         'rodolfo_quote_style'            => 'rodolfo_sanitize_quote_style',
         'rodolfo_quote_colour'           => 'rodolfo_sanitize_quote_colour',
         'rodolfo_quote_c'                => 'sanitize_hex_color',
+        // --- Newsroom (inc/newsroom.php) --------------------------------------
+        'rodolfo_nr_enabled'             => 'rodolfo_sanitize_checkbox',
+        'rodolfo_nr_masthead'            => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_nr_cover'               => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_nr_tags'                => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_nr_footer'              => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_nr_titles'              => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_nr_corners'             => 'rodolfo_sanitize_nr_corners',
+        'rodolfo_nr_btn1_label'          => 'sanitize_text_field',
+        'rodolfo_nr_btn1_url'            => 'esc_url_raw',
+        'rodolfo_nr_btn2_label'          => 'sanitize_text_field',
+        'rodolfo_nr_btn2_url'            => 'esc_url_raw',
+        'rodolfo_nr_tab_cats'            => 'rodolfo_sanitize_id_list',
+        'rodolfo_nr_band_label'          => 'sanitize_text_field',
+        'rodolfo_nr_band_title'          => 'sanitize_text_field',
+        'rodolfo_nr_band_button'         => 'sanitize_text_field',
+        'rodolfo_nr_band_url'            => 'esc_url_raw',
+        'rodolfo_nr_c_button'            => 'sanitize_hex_color',
+        'rodolfo_nr_c_highlight'         => 'sanitize_hex_color',
+        'rodolfo_nr_c_ink'               => 'sanitize_hex_color',
+        'rodolfo_nr_c_tint'              => 'sanitize_hex_color',
+        'rodolfo_nr_c_footer'            => 'sanitize_hex_color',
         'rodolfo_home_content_mode'      => 'rodolfo_sanitize_home_content_mode',
         'rodolfo_header_layout'          => 'rodolfo_sanitize_header_layout',
         'rodolfo_footer_columns'         => 'rodolfo_sanitize_footer_columns',
@@ -365,9 +388,10 @@ function rodolfo_choice_registry() {
     return array(
         'rodolfo_parallax_scope' => array( 'landing' => __( 'Landing only', 'rodolfo' ), 'standard' => __( 'Standard only', 'rodolfo' ), 'both' => __( 'Both layouts', 'rodolfo' ) ),
         'rodolfo_parallax_intensity' => array( 'subtle' => __( 'Subtle', 'rodolfo' ), 'medium' => __( 'Medium', 'rodolfo' ), 'strong' => __( 'Strong', 'rodolfo' ) ),
-        'rodolfo_home_layout'       => array( 'stream' => __( 'Stream — single-column editorial feed', 'rodolfo' ), 'grid' => __( 'Grid — uniform 2/3-column cards', 'rodolfo' ), 'magazine' => __( 'Magazine — lead post + grid', 'rodolfo' ), 'editorial' => __( 'Editorial — front page with lead story, columns and trending list', 'rodolfo' ) ),
+        'rodolfo_home_layout'       => array( 'stream' => __( 'Stream — single-column editorial feed', 'rodolfo' ), 'grid' => __( 'Grid — uniform 2/3-column cards', 'rodolfo' ), 'magazine' => __( 'Magazine — lead post + grid', 'rodolfo' ), 'editorial' => __( 'Editorial — front page with lead story, columns and trending list', 'rodolfo' ), 'newsroom' => __( 'Newsroom — cover story, story grid, category tabs and more stories', 'rodolfo' ) ),
         'rodolfo_type_style'        => array( 'sans' => __( 'Sans — clean system sans-serif', 'rodolfo' ), 'editorial' => __( 'Editorial — serif reading text and heavy serif headlines', 'rodolfo' ) ),
         'rodolfo_card_style'        => array( 'rounded' => __( 'Rounded — bordered cards that lift on hover', 'rodolfo' ), 'flat' => __( 'Flat — no boxes, thin rules between stories', 'rodolfo' ) ),
+        'rodolfo_nr_corners'        => array( 'round' => __( 'Round — soft, generous corners', 'rodolfo' ), 'soft' => __( 'Soft — slightly rounded', 'rodolfo' ), 'square' => __( 'Square — sharp newspaper corners', 'rodolfo' ) ),
         'rodolfo_quote_style'       => array( 'rule' => __( 'Rule — a slim colour bar beside larger text', 'rodolfo' ), 'mark' => __( 'Mark — one hanging quotation mark, no box', 'rodolfo' ), 'panel' => __( 'Panel — a tinted card that follows the card style', 'rodolfo' ), 'plain' => __( 'Plain — the basic typography default', 'rodolfo' ) ),
         'rodolfo_quote_colour'      => array( 'accent' => __( 'Theme accent', 'rodolfo' ), 'ink' => __( 'Ink — the text colour', 'rodolfo' ), 'custom' => __( 'Custom', 'rodolfo' ) ),
         'rodolfo_home_content_mode' => array( 'card_excerpt' => __( 'Card excerpt (short)', 'rodolfo' ), 'long_excerpt' => __( 'Long excerpt (150+ words)', 'rodolfo' ), 'full' => __( 'Full post content', 'rodolfo' ) ),
@@ -404,7 +428,7 @@ function rodolfo_choice_default( $option ) {
         'rodolfo_home_layout' => 'magazine', 'rodolfo_home_content_mode' => 'card_excerpt',
         'rodolfo_lp_nav_align' => 'left', 'rodolfo_lp_nav_width_mode' => 'contained', 'rodolfo_lp_header_scope' => 'all', 'rodolfo_lp_home_source' => 'header', 'rodolfo_lp_home_mobile' => 'stack',
         'rodolfo_type_style' => 'sans', 'rodolfo_card_style' => 'rounded',
-        'rodolfo_quote_style' => 'rule', 'rodolfo_quote_colour' => 'accent',
+        'rodolfo_nr_corners' => 'round', 'rodolfo_quote_style' => 'rule', 'rodolfo_quote_colour' => 'accent',
         'rodolfo_header_layout' => 'left', 'rodolfo_footer_columns' => '2',
         'rodolfo_site_layout' => 'standard', 'rodolfo_lp_scheme' => 'midnight', 'rodolfo_lp_slider_scope' => 'front', 'rodolfo_social_style' => 'circle',
         'rodolfo_llms_txt_template' => 'editorial', 'rodolfo_ps_mode' => 'deeplink',
@@ -455,6 +479,7 @@ function rodolfo_sanitize_parallax_intensity( $v ) { return rodolfo_sanitize_cho
 function rodolfo_sanitize_home_layout( $v )       { return rodolfo_sanitize_choice( 'rodolfo_home_layout', $v ); }
 function rodolfo_sanitize_type_style( $v )        { return rodolfo_sanitize_choice( 'rodolfo_type_style', $v ); }
 function rodolfo_sanitize_card_style( $v )        { return rodolfo_sanitize_choice( 'rodolfo_card_style', $v ); }
+function rodolfo_sanitize_nr_corners( $v )        { return rodolfo_sanitize_choice( 'rodolfo_nr_corners', $v ); }
 function rodolfo_sanitize_quote_style( $v )       { return rodolfo_sanitize_choice( 'rodolfo_quote_style', $v ); }
 function rodolfo_sanitize_quote_colour( $v )      { return rodolfo_sanitize_choice( 'rodolfo_quote_colour', $v ); }
 function rodolfo_sanitize_home_content_mode( $v ) { return rodolfo_sanitize_choice( 'rodolfo_home_content_mode', $v ); }
