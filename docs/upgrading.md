@@ -366,6 +366,7 @@ phases gain a `✓` on the heading.
 - The Newsroom tab is a new key in exports. Importing an older export leaves the set off.
 - If a plugin already registers a `[band]` shortcode, the plugin keeps it and the theme's version is skipped.
 - **Landing design** is new and **off by default**. Nothing changes until you tick *Use the Landing design* under Theme Options → Landing design. Your slides, buttons, colours and 18+ notice carry over; add slide text on the same tab. The 18+ notice stays in the footer whichever parts you use.
+- With the Landing design on, buttons are larger and follow its Corners setting (Round gives pill buttons, Soft 12px, Square sharp), including in the Light scheme. A header button radius set under the Landing tab still applies, and the homepage buttons keep their own settings.
 - **Landing front page (plain look)**: a post filed in several categories now shows once, so a category section may list fewer posts than before.
 
 ## Upgrading to 4.0.5

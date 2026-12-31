@@ -36,6 +36,7 @@
 - `docs/ssot.md`: `newsroom.php` module row, every `rodolfo_nr_*` option, the `newsroom` homepage layout, the `utility` menu location and the Newsroom admin assets.
 - `readme.txt`: the feature list now names the Editorial style, quote styles, read-more fold and Newsroom set.
 - `docs/readme.md` §14, `docs/ssot.md`, `readme.txt` and `docs/upgrading.md`: the Landing design.
+- `docs/readme.md` and `readme.txt`: the Landing scheme lists now include Light; the slider section describes the countdown and the hand-over to the Landing design; the test count is 1261.
 
 ## [4.0.5]
 
