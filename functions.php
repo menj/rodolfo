@@ -71,7 +71,7 @@ if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
 const RODOLFO_OPTIONAL_MODULES = array( 'toc', 'related-posts', 'search-palette',
     'tags', 'unlist', 'aeo', 'llms-txt', 'breadcrumbs',
     'reading-progress', 'views', 'author-social', 'privacy-embeds',
-    'comment-guard', 'post-display', 'guest-authors', 'endmark', 'footnotes', 'landing', 'read-more', 'newsroom', 'lobby' );
+    'comment-guard', 'post-display', 'guest-authors', 'endmark', 'footnotes', 'landing', 'read-more', 'newsroom', 'lobby', 'marks' );
 
 foreach ( array(
     'icons',          // inline SVG icon library
@@ -126,6 +126,7 @@ foreach ( array(
     'quotes',         // native quote and pull-quote styles, accent-coloured
     'newsroom',       // Newsroom set: masthead, cover lead, tags, category tabs, dark footer
     'lobby',          // Landing design: hero copy, topic tabs, card chips, footer, phone bar (needs landing)
+    'marks',          // hand-drawn marks: editor format, [mark] shortcode, heading and hero marks
 ) as $rodolfo_module ) {
     // A disabled optional module is never even required; templates guard every
     // optional helper with function_exists.

@@ -229,7 +229,8 @@ function rodolfo_nr_cover( $heading = 'h2' ) {
 
 /** Section header: title on the left, "— link" on the right. */
 function rodolfo_nr_head( $id, $title, $url = '', $label = '' ) {
-    $out = '<div class="tk-nr-head"><h2 id="' . esc_attr( $id ) . '" class="tk-nr-head-title">' . esc_html( $title ) . '</h2>';
+    $text = function_exists( 'rodolfo_hd_heading' ) ? rodolfo_hd_heading( esc_html( $title ) ) : esc_html( $title );
+    $out  = '<div class="tk-nr-head"><h2 id="' . esc_attr( $id ) . '" class="tk-nr-head-title">' . $text . '</h2>';
     if ( $url ) {
         $out .= '<a class="tk-nr-more" href="' . esc_url( $url ) . '">' . esc_html( $label ? $label : __( 'Show all', 'rodolfo' ) ) . '</a>';
     }

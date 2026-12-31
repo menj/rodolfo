@@ -26,6 +26,12 @@
   - *Front page*: a Latest grid, then topic tabs with one large story and four rows each. No story shows twice.
   - *Promo band*, *card chips and ruled bylines*, a *four-zone footer* with the 18+ notice as a panel, and a *phone bar* for the two header buttons.
   - *Corners*: Round (default, 24px with pill buttons), Soft (12px) or Square. Buttons are larger throughout the design. Colours follow the Landing scheme.
+- **Hand-drawn marks** (`inc/marks.php`, `assets/js/marks.js`, `assets/css/marks.css`). Underline, circle, box, highlight, strike through, cross out and brackets, sketched over words and drawn in as readers reach them:
+  - a *Hand-drawn* control in the block editor's text toolbar (`assets/js/marks-editor.js`) and a `[mark type]` shortcode;
+  - *Marked words* under Landing design, to mark the `*asterisk*` words in hero headlines instead of colouring them;
+  - *Section headings* under Content, for the Landing design and Newsroom front-page titles;
+  - colour (accent, ink or custom), a draw-in switch and a live preview under Content.
+  Marks have a plain CSS version without JavaScript, in print and in the editor, and appear without animation under reduced motion. The code is the theme's own.
 
 ### Fixed
 - Landing front page: a post filed in several categories now shows once, under the first.
@@ -37,6 +43,7 @@
 - `readme.txt`: the feature list now names the Editorial style, quote styles, read-more fold and Newsroom set.
 - `docs/readme.md` §14, `docs/ssot.md`, `readme.txt` and `docs/upgrading.md`: the Landing design.
 - `docs/readme.md` and `readme.txt`: the Landing scheme lists now include Light; the slider section describes the countdown and the hand-over to the Landing design; the test count is 1261.
+- `docs/readme.md` §15, `docs/ssot.md`, `readme.txt` and `docs/upgrading.md`: hand-drawn marks; the test count is 1319.
 
 ## [4.0.5]
 

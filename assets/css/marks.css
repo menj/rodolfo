@@ -1,0 +1,43 @@
+/*
+ * Hand-drawn marks (inc/marks.php, assets/js/marks.js).
+ *
+ * --tk-hd-c is the mark colour: the theme accent, the Landing button colour
+ * in the Landing layout, the text colour (body.tk-hd-ink) or a custom colour
+ * (body.tk-hd-custom). Until the script draws a mark (.is-drawn), and in the
+ * block editor, each type shows as plain CSS so the meaning is never lost.
+ * This file is also fed to the editor canvas (block_editor_settings_all).
+ */
+
+.tk-hand, .tk-hand-svg { --tk-hd-c: var(--tk-accent, #3d54d6); }
+html.dark .tk-hand, html.dark .tk-hand-svg { --tk-hd-c: var(--tk-accent-400, #8191e6); }
+html[data-skin="landing"] .tk-hand, html[data-skin="landing"] .tk-hand-svg { --tk-hd-c: var(--tk-lp-cta, #f5b301); }
+.tk-hd-ink .tk-hand, .tk-hd-ink .tk-hand-svg { --tk-hd-c: currentColor; }
+.tk-hd-custom .tk-hand, .tk-hd-custom .tk-hand-svg { --tk-hd-c: var(--tk-hd-custom, #e11d48); }
+
+/* The SVG sits just before the words, positioned from its containing block,
+   and never takes space or clicks. */
+.tk-hand-svg { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; color: var(--tk-hd-c); z-index: 1; }
+.tk-hand-svg--highlight { opacity: .32; z-index: 0; }
+html.dark .tk-hand-svg--highlight, html[data-skin="landing"]:not([data-lp-tone="light"]) .tk-hand-svg--highlight { opacity: .4; }
+.tk-hand { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tk-hand[data-hand="circle"], .tk-hand[data-hand="box"], .tk-hand[data-hand="bracket"] { padding-inline: .12em; }
+
+/* Plain version: before drawing, without JavaScript, in print and in the editor. */
+.tk-hand:not(.is-drawn)[data-hand="underline"] { text-decoration: underline; text-decoration-color: var(--tk-hd-c); text-decoration-thickness: .12em; text-underline-offset: .18em; }
+.tk-hand:not(.is-drawn)[data-hand="highlight"] { background: linear-gradient(transparent 18%, color-mix(in srgb, var(--tk-hd-c) 32%, transparent) 18%, color-mix(in srgb, var(--tk-hd-c) 32%, transparent) 88%, transparent 88%); }
+.tk-hand:not(.is-drawn)[data-hand="strike"], .tk-hand:not(.is-drawn)[data-hand="cross"] { text-decoration: line-through; text-decoration-color: var(--tk-hd-c); text-decoration-thickness: .1em; }
+.tk-hand:not(.is-drawn)[data-hand="box"] { outline: .1em solid var(--tk-hd-c); outline-offset: .12em; }
+.tk-hand:not(.is-drawn)[data-hand="circle"] { outline: .1em solid var(--tk-hd-c); outline-offset: .14em; border-radius: 1em; }
+.tk-hand:not(.is-drawn)[data-hand="bracket"] { border-inline: .1em solid var(--tk-hd-c); }
+
+/* With the script running, wait for the drawing instead of flashing the plain version. */
+.tk-hand[data-hand-ready]:not(.is-drawn) { text-decoration: none; background: none; outline: 0; border-inline-color: transparent; }
+
+@media print {
+    .tk-hand-svg { display: none; }
+    .tk-hand.is-drawn[data-hand="underline"] { text-decoration: underline; }
+    .tk-hand.is-drawn[data-hand="strike"], .tk-hand.is-drawn[data-hand="cross"] { text-decoration: line-through; }
+}
+@media (forced-colors: active) {
+    .tk-hand-svg { color: CanvasText; }
+}

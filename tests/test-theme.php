@@ -832,6 +832,29 @@ rd_check( 'Landing design prints no inline script', strpos( $lxm, '<script' ) ==
 rd_check( 'Theme Options has a Landing design tab', strpos( rd_read( 'inc/options-page.php' ), 'data-panel="lobby"' ) !== false );
 
 
+// Hand-drawn marks (inc/marks.php).
+require_once $root . '/inc/marks.php';
+$hdm = rd_read( 'inc/marks.php' );
+$hdc = rd_read( 'assets/css/marks.css' );
+$hdj = rd_read( 'assets/js/marks.js' );
+$hde = rd_read( 'assets/js/marks-editor.js' );
+rd_check( 'Hand-drawn marks is a switchable module', in_array( 'marks', RODOLFO_OPTIONAL_MODULES, true ) && strpos( rd_read( 'functions.php' ), "'marks'," ) !== false );
+rd_check( 'Hand-drawn mark types fall back to underline', 'circle' === rodolfo_hd_type( 'Circle' ) && 'underline' === rodolfo_hd_type( 'squiggle' ) && 7 === count( rodolfo_hd_types() ) );
+rd_check( 'Hand-drawn mark markup is escaped and typed', '<span class="tk-hand" data-hand="box">a &amp; b</span>' === rodolfo_hd_wrap( 'a &amp; b', 'box' ) && 0 === strpos( rodolfo_hd_wrap( 'x', 'circle', 'em' ), '<em ' ) );
+rd_check( 'Hand-drawn marks default to the accent, plain headings and the colour hero', 'accent' === rodolfo_choice_default( 'rodolfo_hd_colour' ) && 'off' === rodolfo_choice_default( 'rodolfo_hd_headings' ) && 'colour' === rodolfo_choice_default( 'rodolfo_hd_hero' ) && 'underline' === rodolfo_sanitize_hd_headings( 'underline' ) && 'off' === rodolfo_sanitize_hd_headings( 'box' ) );
+rd_check( 'Plain headings stay plain', 'Latest' === rodolfo_hd_heading( 'Latest' ) && '' === rodolfo_hd_hero_type() );
+rd_check( 'Hand-drawn options are registered', isset( rodolfo_option_sanitizers()['rodolfo_hd_c'], rodolfo_option_sanitizers()['rodolfo_hd_animate'], rodolfo_option_sanitizers()['rodolfo_hd_hero'] ) );
+rd_check( '[mark] shortcode yields to a plugin that owns it', strpos( $hdm, "if ( ! shortcode_exists( 'mark' ) )" ) !== false );
+rd_check( 'Marks load only where they are used', strpos( $hdm, "strpos( \$post->post_content, 'tk-hand' )" ) !== false && strpos( $hdm, "has_shortcode( \$post->post_content, 'mark' )" ) !== false );
+rd_check( 'Marks have a plain CSS version without the script and in print', strpos( $hdc, '.tk-hand:not(.is-drawn)[data-hand="underline"]' ) !== false && strpos( $hdc, '@media print' ) !== false && strpos( $hdj, "classList.add('is-drawn')" ) !== false );
+rd_check( 'Marks respect reduced motion and stay decorative', strpos( $hdj, 'prefers-reduced-motion: reduce' ) !== false && strpos( $hdj, "setAttribute('aria-hidden', 'true')" ) !== false && strpos( $hdc, 'pointer-events: none' ) !== false );
+rd_check( 'Marks are redrawn the same after resizing (seeded)', strpos( $hdj, 'function random(seed)' ) !== false && strpos( $hdj, "addEventListener('resize'" ) !== false );
+rd_check( 'Block editor offers the mark as a rich-text format', strpos( $hde, "registerFormatType(NAME" ) !== false && strpos( $hde, "attributes: { type: 'data-hand' }" ) !== false && strpos( $hdm, "'enqueue_block_editor_assets'" ) !== false && strpos( $hdm, "'block_editor_settings_all'" ) !== false );
+rd_check( 'Landing hero and section headings can use marks', strpos( rd_read( 'inc/lobby.php' ), 'rodolfo_hd_hero_type()' ) !== false && strpos( rd_read( 'inc/lobby.php' ), 'rodolfo_hd_heading(' ) !== false && strpos( rd_read( 'inc/newsroom.php' ), 'rodolfo_hd_heading(' ) !== false );
+rd_check( 'Hand-drawn mark assets have .min twins', file_exists( "$root/assets/css/marks.min.css" ) && file_exists( "$root/assets/js/marks.min.js" ) && file_exists( "$root/assets/js/marks-editor.min.js" ) && file_exists( "$root/assets/css/marks-admin.min.css" ) && file_exists( "$root/assets/js/marks-admin.min.js" ) );
+rd_check( 'Hand-drawn marks carry no third-party library or name', ! preg_match( '/\brough(js)?\b|rough-notation|roughnotation|pshihn/i', $hdm . $hdc . $hdj . $hde . rd_read( 'assets/js/marks-admin.js' ) ) );
+
+
 // Phase 9 — Release packaging & asset-source parity checks.
 $gitattr = rd_read( '.gitattributes' );
 rd_check( '.gitattributes present', '' !== $gitattr );

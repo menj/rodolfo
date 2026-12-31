@@ -576,6 +576,9 @@ function rodolfo_theme_options_page() {
                 if ( function_exists( 'rodolfo_q_options_fields' ) ) {
                     rodolfo_q_options_fields();
                 }
+                if ( function_exists( 'rodolfo_hd_options_fields' ) ) {
+                    rodolfo_hd_options_fields();
+                }
                 rodolfo_opt_select( 'rodolfo_home_content_mode', __( 'Homepage content depth', 'rodolfo' ), __( 'Full post content shows complete articles. Long excerpts show up to 160 words; card excerpts are short teasers. Both preserve clickable hyperlinks within the excerpt. Manual excerpts take precedence.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_header_layout', __( 'Header layout', 'rodolfo' ), __( 'Arrangement of logo and navigation.', 'rodolfo' ) );
                 rodolfo_opt_select( 'rodolfo_footer_columns', __( 'Footer columns', 'rodolfo' ), __( 'Number of footer columns. Copyright text is set under General; the footer carries no theme attribution.', 'rodolfo' ) );

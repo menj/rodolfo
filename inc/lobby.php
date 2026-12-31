@@ -328,7 +328,10 @@ function rodolfo_lx_hero() {
  */
 function rodolfo_lx_headline( $text ) {
     $safe = esc_html( $text );
-    return (string) preg_replace( '/\*([^*]+)\*/', '<em>$1</em>', $safe );
+    // Hand-drawn style (inc/marks.php): the marked words get a sketched mark instead.
+    $hand = function_exists( 'rodolfo_hd_hero_type' ) ? rodolfo_hd_hero_type() : '';
+    $open = '' !== $hand ? '<em class="tk-hand" data-hand="' . esc_attr( $hand ) . '">' : '<em>';
+    return (string) preg_replace( '/\*([^*]+)\*/', $open . '$1</em>', $safe );
 }
 
 /** Four highlights under the hero (front page). */
@@ -369,7 +372,8 @@ function rodolfo_lx_tab_terms() {
 
 /** Section heading with an optional "— Show all" link. */
 function rodolfo_lx_head( $id, $title, $sub = '', $url = '', $extra = '' ) {
-    $out = '<div class="tk-lx-head"><div><h2 id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</h2>' . ( '' !== $sub ? '<p>' . esc_html( $sub ) . '</p>' : '' ) . '</div>';
+    $text = function_exists( 'rodolfo_hd_heading' ) ? rodolfo_hd_heading( esc_html( $title ) ) : esc_html( $title );
+    $out  = '<div class="tk-lx-head"><div><h2 id="' . esc_attr( $id ) . '">' . $text . '</h2>' . ( '' !== $sub ? '<p>' . esc_html( $sub ) . '</p>' : '' ) . '</div>';
     if ( $url ) {
         $out .= '<a class="tk-lx-more" href="' . esc_url( $url ) . '">' . esc_html__( 'Show all', 'rodolfo' ) . '</a>';
     }
@@ -602,6 +606,9 @@ function rodolfo_lx_options_panel() {
     rodolfo_lx_field( 'rodolfo_lx_terms', __( 'Small print under the buttons', 'rodolfo' ), __( '18+ · Terms apply · Play responsibly', 'rodolfo' ) );
     echo '</div>';
     rodolfo_opt_close();
+    if ( function_exists( 'rodolfo_hd_types' ) ) {
+        rodolfo_opt_select( 'rodolfo_hd_hero', __( 'Marked words', 'rodolfo' ), __( 'How the *asterisk* words in a headline stand out: in the button colour, or with a hand-drawn mark in the button colour that draws itself in.', 'rodolfo' ) );
+    }
 
     rodolfo_opt_open( __( 'Highlights', 'rodolfo' ), __( 'Four short points under the hero on the front page. Leave a title empty to hide that point. Keep them true for your site: no promises you cannot keep.', 'rodolfo' ) );
     echo '<div class="tk-lx-slides">';

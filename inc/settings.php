@@ -43,6 +43,7 @@ function rodolfo_optional_modules() {
         'read-more'        => __( 'Read-more fold on long posts', 'rodolfo' ),
         'newsroom'         => __( 'Newsroom set (masthead, cover story, category tabs, dark footer)', 'rodolfo' ),
         'lobby'            => __( 'Landing design (hero copy, topic tabs, footer, phone bar)', 'rodolfo' ),
+        'marks'            => __( 'Hand-drawn marks (editor button, [mark] shortcode, headings)', 'rodolfo' ),
     );
     // The constant is the single source of the slugs; labels must match it.
     return array_intersect_key( $labels, array_flip( RODOLFO_OPTIONAL_MODULES ) );
@@ -230,6 +231,11 @@ function rodolfo_option_sanitizers() {
         'rodolfo_nr_c_ink'               => 'sanitize_hex_color',
         'rodolfo_nr_c_tint'              => 'sanitize_hex_color',
         'rodolfo_nr_c_footer'            => 'sanitize_hex_color',
+        'rodolfo_hd_colour'              => 'rodolfo_sanitize_hd_colour',
+        'rodolfo_hd_c'                   => 'sanitize_hex_color',
+        'rodolfo_hd_animate'             => 'rodolfo_sanitize_checkbox_on',
+        'rodolfo_hd_headings'            => 'rodolfo_sanitize_hd_headings',
+        'rodolfo_hd_hero'                => 'rodolfo_sanitize_hd_hero',
         'rodolfo_lx_enabled'             => 'rodolfo_sanitize_checkbox',
         'rodolfo_lx_header'                   => 'rodolfo_sanitize_checkbox_on',
         'rodolfo_lx_hero'                     => 'rodolfo_sanitize_checkbox_on',
@@ -435,6 +441,9 @@ function rodolfo_choice_registry() {
         'rodolfo_home_layout'       => array( 'stream' => __( 'Stream — single-column editorial feed', 'rodolfo' ), 'grid' => __( 'Grid — uniform 2/3-column cards', 'rodolfo' ), 'magazine' => __( 'Magazine — lead post + grid', 'rodolfo' ), 'editorial' => __( 'Editorial — front page with lead story, columns and trending list', 'rodolfo' ), 'newsroom' => __( 'Newsroom — cover story, story grid, category tabs and more stories', 'rodolfo' ) ),
         'rodolfo_type_style'        => array( 'sans' => __( 'Sans — clean system sans-serif', 'rodolfo' ), 'editorial' => __( 'Editorial — serif reading text and heavy serif headlines', 'rodolfo' ) ),
         'rodolfo_card_style'        => array( 'rounded' => __( 'Rounded — bordered cards that lift on hover', 'rodolfo' ), 'flat' => __( 'Flat — no boxes, thin rules between stories', 'rodolfo' ) ),
+        'rodolfo_hd_colour'         => array( 'accent' => __( 'Theme accent (the button colour in the Landing layout)', 'rodolfo' ), 'ink' => __( 'Ink — the text colour', 'rodolfo' ), 'custom' => __( 'Custom', 'rodolfo' ) ),
+        'rodolfo_hd_headings'       => array( 'off' => __( 'Off — plain headings', 'rodolfo' ), 'underline' => __( 'Underline', 'rodolfo' ), 'highlight' => __( 'Highlight', 'rodolfo' ) ),
+        'rodolfo_hd_hero'           => array( 'colour' => __( 'Colour — the words take the button colour', 'rodolfo' ), 'underline' => __( 'Hand-drawn underline', 'rodolfo' ), 'circle' => __( 'Hand-drawn circle', 'rodolfo' ), 'highlight' => __( 'Hand-drawn highlight', 'rodolfo' ), 'box' => __( 'Hand-drawn box', 'rodolfo' ) ),
         'rodolfo_lx_corners'        => array( 'round' => __( 'Round — generous corners and pill buttons', 'rodolfo' ), 'soft' => __( 'Soft — gently rounded', 'rodolfo' ), 'square' => __( 'Square — sharp corners', 'rodolfo' ) ),
         'rodolfo_nr_corners'        => array( 'round' => __( 'Round — soft, generous corners', 'rodolfo' ), 'soft' => __( 'Soft — slightly rounded', 'rodolfo' ), 'square' => __( 'Square — sharp newspaper corners', 'rodolfo' ) ),
         'rodolfo_quote_style'       => array( 'rule' => __( 'Rule — a slim colour bar beside larger text', 'rodolfo' ), 'mark' => __( 'Mark — one hanging quotation mark, no box', 'rodolfo' ), 'panel' => __( 'Panel — a tinted card that follows the card style', 'rodolfo' ), 'plain' => __( 'Plain — the basic typography default', 'rodolfo' ) ),
@@ -473,7 +482,7 @@ function rodolfo_choice_default( $option ) {
         'rodolfo_home_layout' => 'magazine', 'rodolfo_home_content_mode' => 'card_excerpt',
         'rodolfo_lp_nav_align' => 'left', 'rodolfo_lp_nav_width_mode' => 'contained', 'rodolfo_lp_header_scope' => 'all', 'rodolfo_lp_home_source' => 'header', 'rodolfo_lp_home_mobile' => 'stack',
         'rodolfo_type_style' => 'sans', 'rodolfo_card_style' => 'rounded',
-        'rodolfo_lx_corners' => 'round', 'rodolfo_nr_corners' => 'round', 'rodolfo_quote_style' => 'rule', 'rodolfo_quote_colour' => 'accent',
+        'rodolfo_hd_colour' => 'accent', 'rodolfo_hd_headings' => 'off', 'rodolfo_hd_hero' => 'colour', 'rodolfo_lx_corners' => 'round', 'rodolfo_nr_corners' => 'round', 'rodolfo_quote_style' => 'rule', 'rodolfo_quote_colour' => 'accent',
         'rodolfo_header_layout' => 'left', 'rodolfo_footer_columns' => '2',
         'rodolfo_site_layout' => 'standard', 'rodolfo_lp_scheme' => 'midnight', 'rodolfo_lp_slider_scope' => 'front', 'rodolfo_social_style' => 'circle',
         'rodolfo_llms_txt_template' => 'editorial', 'rodolfo_ps_mode' => 'deeplink',
@@ -524,6 +533,9 @@ function rodolfo_sanitize_parallax_intensity( $v ) { return rodolfo_sanitize_cho
 function rodolfo_sanitize_home_layout( $v )       { return rodolfo_sanitize_choice( 'rodolfo_home_layout', $v ); }
 function rodolfo_sanitize_type_style( $v )        { return rodolfo_sanitize_choice( 'rodolfo_type_style', $v ); }
 function rodolfo_sanitize_card_style( $v )        { return rodolfo_sanitize_choice( 'rodolfo_card_style', $v ); }
+function rodolfo_sanitize_hd_colour( $v )         { return rodolfo_sanitize_choice( 'rodolfo_hd_colour', $v ); }
+function rodolfo_sanitize_hd_headings( $v )       { return rodolfo_sanitize_choice( 'rodolfo_hd_headings', $v ); }
+function rodolfo_sanitize_hd_hero( $v )           { return rodolfo_sanitize_choice( 'rodolfo_hd_hero', $v ); }
 function rodolfo_sanitize_lx_corners( $v )        { return rodolfo_sanitize_choice( 'rodolfo_lx_corners', $v ); }
 function rodolfo_sanitize_nr_corners( $v )        { return rodolfo_sanitize_choice( 'rodolfo_nr_corners', $v ); }
 function rodolfo_sanitize_quote_style( $v )       { return rodolfo_sanitize_choice( 'rodolfo_quote_style', $v ); }
