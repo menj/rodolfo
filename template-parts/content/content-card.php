@@ -27,6 +27,8 @@ $topic_terms = ! empty( $post_tags ) ? $post_tags : $categories;
 
 // Newsroom set: square category tags on the image and a ruled byline.
 $nr_tags = function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'tags' );
+// Landing design: the same chips and ruled byline in the Landing layout (inc/lobby.php).
+$lx_tags = ! $nr_tags && function_exists( 'rodolfo_lx_part' ) && rodolfo_lx_part( 'cards' );
 ?>
 <div class="tk-card relative flex flex-col h-full group cursor-pointer focus-within:ring-2 focus-within:ring-blue-500 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 overflow-hidden">
 
@@ -40,6 +42,7 @@ $nr_tags = function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'tags' );
                 <?php rodolfo_post_thumbnail( get_the_ID() ); ?>
             <?php endif; ?>
             <?php if ( $nr_tags ) { echo rodolfo_nr_tags(); } // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in rodolfo_nr_tags(). ?>
+            <?php if ( $lx_tags ) { echo rodolfo_lx_chips(); } // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in rodolfo_lx_chips(). ?>
         </div>
 
         <div class="flex-grow px-1">
@@ -50,7 +53,7 @@ $nr_tags = function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'tags' );
                     foreach ( array_slice( $topic_terms, 0, 3 ) as $topic_term ) {
                         $topic_links[] = '<a href="' . esc_url( get_term_link( $topic_term ) ) . '" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">' . esc_html( strtolower( $topic_term->name ) ) . '</a>';
                     }
-                    echo implode( '<span class="mx-1" aria-hidden="true">,</span>', $topic_links ); // Links escaped above.
+                    echo implode( '<span aria-hidden="true">, </span>', $topic_links ); // Links escaped above.
                     ?>
                 </div>
             <?php endif; ?>
@@ -72,8 +75,8 @@ $nr_tags = function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'tags' );
             <?php endif; ?>
         </div>
 
-        <?php if ( $nr_tags ) : ?>
-            <div class="tk-card-byline relative z-20 mt-4 px-1"><?php echo rodolfo_nr_byline(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in rodolfo_nr_byline(). ?></div>
+        <?php if ( $nr_tags || $lx_tags ) : ?>
+            <div class="tk-card-byline relative z-20 mt-4 px-1"><?php echo $nr_tags ? rodolfo_nr_byline() : rodolfo_lx_byline(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the helper. ?></div>
         <?php else : ?>
         <div class="tk-card-meta relative z-20 mt-4 pt-4 px-1 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
             <?php if ( ! ( function_exists( 'rodolfo_has_guest_author' ) && rodolfo_has_guest_author() ) ) echo get_avatar( get_the_author_meta( 'ID' ), 32, '', get_the_author(), array( 'class' => 'w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex-shrink-0' ) ); ?>

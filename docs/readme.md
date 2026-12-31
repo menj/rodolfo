@@ -15,7 +15,7 @@ Rodolfo is a modern, developer-friendly WordPress theme designed for high perfor
 - **Brand accent**: an owned cobalt-indigo (`#3d54d6`), NOT Tailwind's default blue, overridable from Customizer → Colors (`inc/accent.php`). Per-category accents (`inc/category-color.php`) layer on top.
 - **Asset suffix**: `RODOLFO_ASSET_SUFFIX` (default `.min`) picks the file every enqueue loads. The 4.0.0 assets ship as `.min` files only; files added since (landing, slider, landing-admin, reading, preferred-source) ship a readable source next to the `.min` twin. Regenerate the twin after editing a source, or nothing changes live.
 - **Feature modules**: `functions.php` requires self-contained modules from `inc/`, in the order listed there. Modules in `RODOLFO_OPTIONAL_MODULES` can be switched off under Theme Options → Features (a disabled module is never loaded) — see §7.
-- **Layouts**: the Standard editorial blog, or the switchable **Landing** layout (`inc/landing.php`, Theme Options → Landing): a dark skin with colour schemes, header call-to-action buttons, a hero slider and content shortcodes. See §9. Within the Standard layout, the **Editorial style** (§11) and the **Newsroom set** (§13) add optional looks and front pages.
+- **Layouts**: the Standard editorial blog, or the switchable **Landing** layout (`inc/landing.php`, Theme Options → Landing): a dark skin with colour schemes, header call-to-action buttons, a hero slider and content shortcodes. See §9. The optional **Landing design** (§14) gives it a fuller look and front page. Within the Standard layout, the **Editorial style** (§11) and the **Newsroom set** (§13) add optional looks and front pages.
 - **Dark mode**: Tailwind `class` strategy, **opt-in**. Light is the default everywhere; the inline `<head>` script adds `.dark` only when `localStorage.theme === 'dark'`, so the OS `prefers-color-scheme` setting is deliberately not consulted (see 3.3.0). The script runs before paint to prevent FOUC.
 
 ## Key developer features
@@ -38,7 +38,7 @@ The theme extends the category taxonomy with a custom `category_icon` term meta 
 
 ### 3. Theme Options page
 
-A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in eleven tabs (ordered by setup flow):
+A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in twelve tabs (ordered by setup flow):
 
 - **General**: copyright line; Sitemap URL override; Site setup (present/missing/empty scaffolding table); maintenance mode (503 Maintenance / 200 Coming soon) with an optional custom headline and message
 - **Navigation**: per-Page placement (header menu / footer row / hidden) and order; built-in footer links (FAQ, Terms of Use, Privacy Policy, Sitemap, RSS) with show/rename/reorder. Shows a warning callout when an assigned WordPress menu is overriding these settings
@@ -46,6 +46,7 @@ A dedicated admin page at `Appearance → Theme Options` (registered via `add_th
 - **Newsroom**: the Newsroom set (§13) — master switch; part switches (masthead, cover lead, tags and bylines, dark footer, display titles); corners (Round, Soft, Square); two masthead buttons; category tabs (up to six categories); promo band; five colour pickers with a live preview. Admin assets: `assets/css/newsroom-admin.css` and `assets/js/newsroom-admin.js`.
 - **Read more**: the read-more fold — on/off, post types, devices (all / mobile with a breakpoint), visible height, minimum words, button label, colour scheme as preview cards (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, button corners, a live preview, and exclusions (categories, post IDs, logged-in users). Admin assets: `assets/css/read-more-admin.css` and `assets/js/read-more-admin.js`.
 - **Landing**: site layout (Standard / Landing); colour scheme as preview cards (Midnight, Emerald, Crimson, Royal, Custom) with seven WordPress colour pickers for the Custom scheme; button colour; two header buttons and the `rel="sponsored"` switch; slider scope, autoplay interval and four slides, each with a Media Library picker; the 18+ responsible-gaming notice. Admin assets: `assets/css/landing-admin.css` and `assets/js/landing-admin.js`, loaded on this screen only.
+- **Landing design**: the Landing design (§14) — master switch; eight part switches (header, hero, highlights, front page, promo band, cards, footer, phone bar); corners (Round, Soft, Square); label, headline, text and button text for each slide, a second link and small print; four highlights; topic tab categories (up to six); promo band; a preview in the current scheme. Admin assets: `assets/css/lobby-admin.css` and `assets/js/lobby-admin.js`.
 - **Social Links**: an icon style (outlined circles, rounded squares, filled circles, icons only) and 46 profile fields — 45 platforms plus email — grouped into Social networks, Messaging & community, Video/music & streaming, Creative & code, Writing & publishing, and Research & authority records. Each field shows its icon, which fills with the accent once a value is set. Entries are `array( label, placeholder, type )` from `rodolfo_social_groups()`; `type` defaults to `url`, and `email` stores a bare address that `rodolfo_social_href()` renders as a `mailto:` link.
 - **Performance**: disable emojis, oEmbeds, jQuery Migrate; inline CSS; WOFF2 fonts; block-library and global-styles dequeue
 - **Features**: per-module off switches for every slug in `RODOLFO_OPTIONAL_MODULES`
@@ -117,6 +118,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`reading-progress.php`** — fixed scroll-fill bar on singular posts/pages; script in `assets/js/reading.js`. Options `rodolfo_progress_enabled`/`_height`/`_position`.
 - **`icons.php`** — `rodolfo_icon()` (Lucide line icons) and `rodolfo_social_icon()` / `rodolfo_social_icon_file()`, which inline the brand marks from `assets/icons/social/` (cached per request; keys are checked against `^[a-z0-9-]+$`; `twitter` draws `x.svg`, `wporg` draws `wordpress-profile.svg`; `email` and `website` fall back to Lucide). Footer, Social tab and author cards all use it.
 - **`landing.php`** — the switchable Landing layout, its shortcodes and admin screen assets. See §9.
+- **`lobby.php`** — the Landing design: hero with slide text and story tiles, highlights, Latest grid and topic tabs, card chips, four-zone footer, phone bar and the Landing design tab of Theme Options. See §14.
 - **`landing-preset.php`** — one-time Landing starter. On the first request after install or update it fills any **empty** Landing setting (layout Landing, Light scheme, Log in / Join now buttons, slider from the stock photos in `assets/img/landing/`), sorts posts that only sit in the default category into keyword categories, and builds a Primary menu from them. Saved values are never replaced. Turn it off with `add_filter( 'rodolfo_lp_preset_enabled', '__return_false' );`.
 - **`auto-image.php`** — automatic featured images (Settings → Auto images): first image in the post, else a Pexels/Pixabay stock photo, else a fallback image at display time. Runs in WP-Cron after publish. Keys go in the database or in `wp-config.php` as `RODOLFO_PEXELS_KEY` / `RODOLFO_PIXABAY_KEY`; never in theme files.
 - **`excerpts.php`** — link-aware excerpts on cards, search, the featured story and landing rows. Feeds and meta descriptions keep core excerpts.
@@ -143,6 +145,7 @@ Switched on with Theme Options → Landing → Site layout = Landing (`rodolfo_s
 - **Slider**: up to four slides (`rodolfo_lp_slide_{1-4}_img/id/url/alt`), on the front page, every page or off (`rodolfo_lp_slider_scope`), autoplay 0 or 3–30 s (`rodolfo_lp_slider_interval`). Script `assets/js/slider.js`: scroll-snap track, arrows, dots, pause on hover/focus/hidden tab, no autoplay under reduced motion. A slide picked from the Media Library stores its attachment ID and renders through `wp_get_attachment_image()` (responsive `srcset`); a hand-typed URL clears the ID and is used as is. The first slide loads with `fetchpriority="high"`, the rest lazily.
 - **Links**: outbound links from buttons, slides and shortcodes get `rel="sponsored nofollow noopener"` (`rodolfo_lp_sponsored`, default on); internal links get none.
 - **Responsible gaming**: an 18+ notice in the footer (`rodolfo_lp_rg_enabled`, `_text`, `_url`), on by default.
+- **Front page**: below the home buttons, up to four category sections. A post filed in several categories shows once, under the first.
 - **Shortcodes** (work in either layout; `landing.css` loads whenever a post uses them): `[cta_buttons]` with `[cta url style size]` (styles `cta`, `ghost`), `[panel style]` (`accent`, `muted`, `gold`), `[tiles columns]` (2–6) with `[tile image url title badge]`. `rodolfo_lp_unautop()` strips the stray `<p>`/`<br>` wpautop adds around them.
 
 ### 10. Read-more fold (`inc/read-more.php`)
@@ -211,6 +214,21 @@ The stories come from the main query, so pagination is exact; page 2 and later u
 
 **Loading.** `newsroom.min.css` loads when the set is on, on the Newsroom homepage, or on a page that uses `[band]`. `newsroom.min.js` loads only with the masthead or the category tabs. Nothing loads in the Landing layout, and no fonts are downloaded.
 
+### 14. Landing design (`inc/lobby.php`)
+
+A fuller look for the Landing layout, under Theme Options → Landing design. The master switch `rodolfo_lx_enabled` is off by default. Once it is on, each part can be switched off on its own (`rodolfo_lx_{part}`, all on by default):
+
+- **header**: the menu sits in a pill on one row; on mid-size screens it scrolls sideways instead of wrapping. The logo mark takes the button colour.
+- **hero**: the slider becomes a rounded stage. Each slide can carry a label, a headline (`*asterisks*` set words in the button colour), text and a button (`rodolfo_lp_slide_{1-4}_{eyebrow,title,text,button}`). The button links to the slide's link, or to header button 2. A second link (`rodolfo_lx_link_label/_url`) and small print (`rodolfo_lx_terms`, default "18+ · Terms apply · Play responsibly") follow. Progress bars replace the dots and fill while autoplay counts down (`assets/js/slider.js` sets `.is-running`). On the front page, the two newest posts sit beside the stage as tiles. On phones the words move below the picture.
+- **trust**: four highlights under the hero on the front page (`rodolfo_lx_trust_{1-4}_title/_text`). The first defaults to "18+ only". An empty title hides a highlight.
+- **front**: the front page becomes a Latest grid of six, then topic tabs (`rodolfo_lx_tab_cats`, else the four most-used categories), each with one large story and four rows. No story shows twice on the page. Without JavaScript the panels stack, each under its name; `assets/js/lobby.js` turns them into keyboard-accessible tabs.
+- **band**: a promo band in the scheme's glow colour after the topic tabs (`rodolfo_lx_band_{label,title,text,button,url}`). An empty title hides it.
+- **cards**: category chips on card images and uppercase ruled bylines on theme cards everywhere in the Landing layout.
+- **footer**: brand, Explore (top categories), Help (footer links) and Follow (social links as icon and handle). The 18+ notice becomes a panel inside the footer; it is never removed.
+- **dock**: on phones the two header buttons move to a bar fixed to the bottom of the screen, with safe-area padding.
+
+Corners come from `rodolfo_lx_corners` (Round 18px, Soft 8px, Square), printed as `--tk-lx-r`. Colours come from the active Landing scheme, so every scheme and the Light tone work without extra settings. Body classes are `tk-lx` and `tk-lx--{part}`. The CSS (`assets/css/lobby.css`) loads only while the design is on; `lobby.min.js` loads only on the front page with the front part on. Nothing runs in the Standard layout, and no fonts are downloaded.
+
 ## Template hierarchy
 
 ```text
@@ -220,7 +238,7 @@ rodolfo/
 ├── readme.txt                       # WordPress.org readme (end users) — must stay in root
 ├── screenshot.png                   # 1200×900 theme screenshot
 ├── header.php                       # <head>, nav, background, logo (Newsroom masthead branch)
-├── footer.php                       # Footer, social links, wp_footer() (Newsroom footer branch)
+├── footer.php                       # Footer, social links, wp_footer() (Newsroom and Landing design footer branches)
 ├── index.php                        # Home loop + magazine hero; Editorial / Newsroom front pages
 ├── single.php                       # Single post (delegates to content-single)
 ├── page.php                         # Static page (.tk-page-title for display titles)
@@ -260,6 +278,7 @@ rodolfo/
 │   ├── icons.php                 # Lucide icons + social brand marks — loads first
 │   ├── landing-preset.php        # Landing starter preset (first-run configuration)
 │   ├── landing.php               # Landing layout, slider, CTA/panel/tile shortcodes
+│   ├── lobby.php                 # Landing design: hero copy, topic tabs, footer, phone bar
 │   ├── llms-txt.php              # Virtual /llms.txt (llmstxt.org)
 │   ├── login.php                 # Branded wp-login screen
 │   ├── maintenance.php           # Maintenance / coming-soon holding page (wp_die_handler)
@@ -308,6 +327,8 @@ rodolfo/
     │   ├── extras.css, editor.css, admin.css, parallax.css (+ .min twins)
     │   ├── landing.css (+ .min)     # Landing skin and shortcodes
     │   ├── landing-admin.css (+ .min) # Theme Options → Landing: scheme cards, pickers
+    │   ├── lobby.css (+ .min)       # Landing design
+    │   ├── lobby-admin.css (+ .min) # Theme Options → Landing design: preview
     │   ├── editorial.css (+ .min)   # Editorial style
     │   ├── newsroom.css (+ .min)    # Newsroom set
     │   ├── newsroom-admin.css (+ .min) # Theme Options → Newsroom: colour preview
@@ -322,6 +343,7 @@ rodolfo/
         ├── reading.js, preferred-source.js, slider.js, landing-admin.js (+ .min twins)
         ├── read-more.js, read-more-admin.js, quotes-admin.js (+ .min twins)
         ├── newsroom.js, newsroom-admin.js (+ .min twins) # Category tabs, search; colour pickers
+        ├── lobby.js, lobby-admin.js (+ .min twins) # Landing design topic tabs; corners preview
         └── admin.js, resume.js, bctt-block.js, unlist-quick-edit.js, parallax.js (+ .min twins)
 ```
 

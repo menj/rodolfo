@@ -19,11 +19,23 @@
   - More stories, then pagination. Pagination is exact because the stories come from the main query.
 - **`[band]` shortcode** for the promo band inside posts and pages.
 - **Utility Links** menu location for the masthead and footer.
+- **Landing design** (`inc/lobby.php`, `assets/css/lobby.css`, `assets/js/lobby.js`; Theme Options → Landing design). A fuller look for the Landing layout, off by default. Each part can be switched off:
+  - *Header*: pill navigation on one row and a logo mark in the button colour.
+  - *Hero*: a rounded stage with a label, headline, text, button, second link and small print on each slide; progress bars that fill with the autoplay countdown; two story tiles beside it on the front page. On phones the words sit below the picture.
+  - *Highlights*: four short points under the hero, starting with "18+ only".
+  - *Front page*: a Latest grid, then topic tabs with one large story and four rows each. No story shows twice.
+  - *Promo band*, *card chips and ruled bylines*, a *four-zone footer* with the 18+ notice as a panel, and a *phone bar* for the two header buttons.
+  - *Corners*: Round (default), Soft or Square. Colours follow the Landing scheme.
+
+### Fixed
+- Landing front page: a post filed in several categories now shows once, under the first.
+- Card topic lists read "culture, world" instead of "culture,world".
 
 ### Documentation
 - `docs/readme.md`: §13 Newsroom set; the Newsroom tab in the Theme Options list (now eleven tabs); Newsroom in the layout summaries and the file tree.
 - `docs/ssot.md`: `newsroom.php` module row, every `rodolfo_nr_*` option, the `newsroom` homepage layout, the `utility` menu location and the Newsroom admin assets.
 - `readme.txt`: the feature list now names the Editorial style, quote styles, read-more fold and Newsroom set.
+- `docs/readme.md` §14, `docs/ssot.md`, `readme.txt` and `docs/upgrading.md`: the Landing design.
 
 ## [4.0.5]
 

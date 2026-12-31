@@ -280,6 +280,7 @@ $internal = array(
 	'rodolfo_lp_',                // prefix of computed rodolfo_lp_* reads (each key registered separately)
 	'rodolfo_lp_nav_',            // prefix of computed landing-nav colour reads
 	'rodolfo_nr_', 'rodolfo_nr_c_', 'rodolfo_nr_btn', 'rodolfo_nr_band_', // prefixes of computed Newsroom reads (part switches, colours, buttons, band)
+	'rodolfo_lx_', 'rodolfo_lx_trust_', // prefixes of computed Landing design reads (part switches, highlights)
 	'rodolfo_rm_',                // prefix of computed read-more number reads (each key registered separately)
 	'rodolfo_rm_c_',              // prefix of computed read-more custom colours
 	'rodolfo_ai_',                // prefix of the per-provider API key options (own form, not registered)
@@ -798,6 +799,37 @@ rd_check( 'Newsroom CSS supports dark mode, reduced motion and downloads nothing
 rd_check( 'Newsroom corners come from one variable', strpos( $nrc, 'border-radius: var(--tk-nr-r)' ) !== false && strpos( $nrm, "'--tk-nr-r:'" ) === false && strpos( $nrm, ":root{--tk-nr-r:" ) !== false );
 rd_check( 'Theme Options has a Newsroom tab', strpos( rd_read( 'inc/options-page.php' ), 'data-panel="newsroom"' ) !== false );
 rd_check( 'Newsroom carries no source-site identity', ! preg_match( '/visegrad|sequel ?sans/i', $nrm . $nrc . $nrj ) );
+
+
+// Landing design (inc/lobby.php).
+require_once $root . '/inc/lobby.php';
+$lxm = rd_read( 'inc/lobby.php' );
+$lxc = rd_read( 'assets/css/lobby.css' );
+$lxj = rd_read( 'assets/js/lobby.js' );
+$lpm = rd_read( 'inc/landing.php' );
+rd_check( 'Landing design is a switchable module', in_array( 'lobby', RODOLFO_OPTIONAL_MODULES, true ) && strpos( rd_read( 'functions.php' ), "'lobby'," ) !== false );
+rd_check( 'Landing design is off by default and rounds corners by default', '' === (string) get_option( 'rodolfo_lx_enabled', '' ) && 'round' === rodolfo_choice_default( 'rodolfo_lx_corners' ) && 'soft' === rodolfo_sanitize_lx_corners( 'soft' ) && 'round' === rodolfo_sanitize_lx_corners( 'pill' ) );
+rd_check( 'Landing design only runs in the Landing layout', strpos( $lxm, "rodolfo_is_landing() && '1' === (string) get_option( 'rodolfo_lx_enabled'" ) !== false );
+rd_check( 'Landing design parts are all on by default once the design is on', strpos( $lxm, "'0' !== (string) get_option( 'rodolfo_lx_' . \$part, '1' )" ) !== false && 8 === count( rodolfo_lx_parts() ) );
+$lx_sanitizers = rodolfo_option_sanitizers();
+$lx_missing = array();
+foreach ( array_keys( rodolfo_lx_parts() ) as $lx_part ) { if ( ! isset( $lx_sanitizers[ 'rodolfo_lx_' . $lx_part ] ) ) { $lx_missing[] = $lx_part; } }
+for ( $lx_i = 1; $lx_i <= 4; $lx_i++ ) { foreach ( array( "rodolfo_lp_slide_{$lx_i}_title", "rodolfo_lp_slide_{$lx_i}_text", "rodolfo_lp_slide_{$lx_i}_eyebrow", "rodolfo_lp_slide_{$lx_i}_button", "rodolfo_lx_trust_{$lx_i}_title", "rodolfo_lx_trust_{$lx_i}_text" ) as $lx_o ) { if ( ! isset( $lx_sanitizers[ $lx_o ] ) ) { $lx_missing[] = $lx_o; } } }
+rd_check( 'Landing design part switches, slide text and highlights are registered', array() === $lx_missing, implode( ', ', $lx_missing ) );
+rd_check( 'Landing design headline escapes text and colours *marked* words', 'Win <em>big</em> &lt;b&gt;' === rodolfo_lx_headline( 'Win *big* <b>' ) );
+rd_check( 'Landing design social handles drop the scheme and www', 'x.com/northline' === rodolfo_lx_handle( 'https://www.x.com/northline/' ) && 'a@b.co' === rodolfo_lx_handle( 'mailto:a@b.co' ) );
+rd_check( 'Landing design hero keeps the slider hooks and the header call', strpos( $lpm, "rodolfo_lx_part( 'hero' )" ) !== false && strpos( $lxm, 'class="tk-hero tk-lx-stage"' ) !== false && strpos( $lxm, 'tk-hero-track' ) !== false && strpos( $lxm, 'tk-hero-dot' ) !== false );
+rd_check( 'Slider countdown drives the progress bars', strpos( rd_read( 'assets/js/slider.js' ), "classList.add('is-running')" ) !== false && strpos( $lxc, '.tk-lx-stage.is-running' ) !== false );
+rd_check( 'Landing design front page shows no story twice', strpos( $lxm, '$used  = array_merge( $used, $latest );' ) !== false && strpos( $lxm, '$used  = array_merge( $used, $ids );' ) !== false && strpos( $lxm, "'post__not_in'        => array_map( 'intval', \$exclude )" ) !== false );
+rd_check( 'Plain Landing front page no longer repeats posts across categories', strpos( $lpm, "'post__not_in' => \$seen" ) !== false && strpos( $lpm, '$seen[] = $id;' ) !== false );
+rd_check( 'Landing design topic tabs work without JavaScript', strpos( $lxm, 'href="#\' . esc_attr( $pid )' ) !== false && strpos( $lxj, "setAttribute('role', 'tablist')" ) !== false );
+rd_check( 'Landing design footer keeps the 18+ notice', strpos( $lxm, 'rodolfo_lp_rg_notice();' ) !== false && strpos( rd_read( 'footer.php' ), "rodolfo_lx_part( 'footer' )" ) !== false );
+rd_check( 'Landing design highlights default to the 18+ point', '18+ only' === rodolfo_lx_trust_defaults()[1][0] );
+rd_check( 'Landing design body classes do not clash with element classes', strpos( $lxm, "RODOLFO_PREFIX . '-lx--' . \$part" ) !== false && strpos( $lxc, '.tk-lx--dock' ) !== false );
+rd_check( 'Landing design assets have .min twins', file_exists( "$root/assets/css/lobby.min.css" ) && file_exists( "$root/assets/js/lobby.min.js" ) && file_exists( "$root/assets/css/lobby-admin.min.css" ) && file_exists( "$root/assets/js/lobby-admin.min.js" ) );
+rd_check( 'Landing design CSS takes colours from the scheme, respects reduced motion and downloads nothing', strpos( $lxc, 'var(--tk-lp-cta)' ) !== false && strpos( $lxc, 'prefers-reduced-motion' ) !== false && ! preg_match( '/@font-face|url\(/i', $lxc ) );
+rd_check( 'Landing design prints no inline script', strpos( $lxm, '<script' ) === false );
+rd_check( 'Theme Options has a Landing design tab', strpos( rd_read( 'inc/options-page.php' ), 'data-panel="lobby"' ) !== false );
 
 
 // Phase 9 — Release packaging & asset-source parity checks.

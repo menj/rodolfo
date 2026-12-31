@@ -166,7 +166,7 @@ function rodolfo_lp_rel_attr( $url ) {
     return $rel ? ' rel="' . esc_attr( $rel ) . '"' : '';
 }
 
-/** Configured slides: array of array( img, url, alt ). */
+/** Configured slides: array of array( n, img, id, url, alt ); n is the slide's option number (1–4). */
 function rodolfo_lp_slides() {
     $slides = array();
     for ( $i = 1; $i <= 4; $i++ ) {
@@ -175,6 +175,7 @@ function rodolfo_lp_slides() {
             continue;
         }
         $slides[] = array(
+            'n'   => $i,
             'img' => $img,
             'id'  => absint( get_option( "rodolfo_lp_slide_{$i}_id", 0 ) ),
             'url' => (string) get_option( "rodolfo_lp_slide_{$i}_url", '' ),
@@ -186,8 +187,9 @@ function rodolfo_lp_slides() {
     // off with Theme Options → Landing → Slider → Off (or the filter).
     if ( ! $slides && apply_filters( 'rodolfo_lp_default_slides', true ) ) {
         $base = get_template_directory_uri() . '/assets/img/landing/';
+        $n = 0;
         foreach ( array( 'vegas-strip' => 'Neon casino strip at night', 'slot-floor' => 'Casino floor with slot machines', 'poker-table' => 'Poker table with chips and cards', 'craps-table' => 'Players around a casino table' ) as $file => $alt ) {
-            $slides[] = array( 'img' => $base . $file . '.webp', 'id' => 0, 'url' => '', 'alt' => $alt );
+            $slides[] = array( 'n' => ++$n, 'img' => $base . $file . '.webp', 'id' => 0, 'url' => '', 'alt' => $alt );
         }
     }
     return $slides;
@@ -390,6 +392,10 @@ function rodolfo_lp_slider() {
     if ( ! rodolfo_lp_slider_active() ) {
         return;
     }
+    if ( function_exists( 'rodolfo_lx_part' ) && rodolfo_lx_part( 'hero' ) ) {
+        rodolfo_lx_hero(); // Landing design hero (inc/lobby.php).
+        return;
+    }
     $slides   = rodolfo_lp_slides();
     $count    = count( $slides );
     $interval = (int) get_option( 'rodolfo_lp_slider_interval', 6 );
@@ -525,6 +531,9 @@ function rodolfo_lp_front_intro() {
     if ( ! rodolfo_lp_is_front() ) {
         return;
     }
+    if ( function_exists( 'rodolfo_lx_part' ) && rodolfo_lx_part( 'front' ) ) {
+        return; // The Landing design front page prints its own heading (inc/lobby.php).
+    }
     echo '<div class="tk-lp-home tk-lp-home--intro">';
     rodolfo_lp_header_buttons( 'home' );
     echo '<h1 class="tk-lp-home-title">' . esc_html( get_bloginfo( 'name' ) ) . '</h1>';
@@ -551,6 +560,9 @@ function rodolfo_lp_front_posts() {
     if ( ! rodolfo_lp_is_front() ) {
         return false;
     }
+    if ( function_exists( 'rodolfo_lx_part' ) && rodolfo_lx_part( 'front' ) ) {
+        return rodolfo_lx_front(); // Landing design front page (inc/lobby.php).
+    }
     $count = (int) apply_filters( 'rodolfo_lp_front_posts', 9 );
     if ( $count < 1 ) {
         return false;
@@ -559,17 +571,20 @@ function rodolfo_lp_front_posts() {
     $cats  = get_categories( array( 'orderby' => 'count', 'order' => 'DESC', 'hide_empty' => true, 'number' => 4, 'parent' => 0 ) );
     $out   = '';
     $shown = 0;
+    $seen  = array();
     ob_start();
     if ( count( $cats ) >= 2 ) {
         $per = max( 1, (int) ceil( $count / count( $cats ) ) );
         foreach ( $cats as $cat ) {
-            $ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => $per, 'cat' => $cat->term_id, 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
+            // A post in several categories shows once, under the first.
+            $ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids', 'posts_per_page' => $per, 'cat' => $cat->term_id, 'post__not_in' => $seen, 'no_found_rows' => true, 'ignore_sticky_posts' => true ) );
             if ( ! $ids ) {
                 continue;
             }
             echo '<h2 class="tk-lp-home-h2"><a href="' . esc_url( get_category_link( $cat->term_id ) ) . '">' . esc_html( $cat->name ) . '</a></h2>';
             foreach ( $ids as $id ) {
                 rodolfo_lp_front_row( $id );
+                $seen[] = $id;
                 $shown++;
             }
         }

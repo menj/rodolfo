@@ -1,4 +1,6 @@
-    <?php if ( function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'footer' ) ) : ?>
+    <?php if ( function_exists( 'rodolfo_lx_part' ) && rodolfo_lx_part( 'footer' ) ) : ?>
+        <?php rodolfo_lx_footer(); // Landing design footer (inc/lobby.php). ?>
+    <?php elseif ( function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'footer' ) ) : ?>
         <?php rodolfo_nr_footer(); // Newsroom dark footer (inc/newsroom.php). ?>
     <?php else : ?>
     <?php $footer_cols = function_exists( 'rodolfo_choice' ) ? (int) rodolfo_choice( 'rodolfo_footer_columns' ) : 2; ?>
