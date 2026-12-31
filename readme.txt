@@ -45,7 +45,7 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 = Unreleased =
 * New: Newsroom set (Theme Options → Newsroom, off by default): masthead header with a category bar, a cover lead story, category tags with ruled bylines, a dark footer with social handles, display titles on Pages, Round/Soft/Square corners and five colour pickers with a live preview. Each part can be switched off.
 * New: Newsroom homepage layout (cover story, story grid, promo band, category tabs, More stories) and a [band] shortcode for promo bands in posts.
-* New: Landing design (Theme Options → Landing design, off by default): a hero with words and a button on each slide, progress bars and story tiles; four highlights; a Latest grid and topic tabs; category chips on cards; a four-zone footer with the 18+ notice as a panel; and a Log in / Join now bar on phones. Each part can be switched off, and colours follow the Landing scheme.
+* New: Landing design (Theme Options → Landing design, off by default): a hero with words and a button on each slide, progress bars and story tiles; four highlights; a Latest grid and topic tabs; category chips on cards; a four-zone footer with the 18+ notice as a panel; and a Log in / Join now bar on phones. Larger buttons and rounded corners (Round, Soft or Square). Each part can be switched off, and colours follow the Landing scheme.
 * Fixed: the Landing front page no longer shows a post twice when it is filed in several categories, and card topic lists are separated by a comma and a space.
 
 = 4.0.5 =

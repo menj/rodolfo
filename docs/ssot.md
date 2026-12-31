@@ -202,7 +202,7 @@ the map, add the field to the Theme Options page, done — never hardcode key li
 | `rodolfo_nr_c_{button,highlight,ink,tint,footer}` | `sanitize_hex_color`; empty → default | Newsroom | `--tk-nr-*` colours (defaults `#172554`, `#b91c1c`, `#252527`, `#001735`, `#252527`) |
 | `rodolfo_lx_enabled` | checkbox (default off) | Landing design | master switch; Landing layout only |
 | `rodolfo_lx_{header,hero,trust,front,band,cards,footer,dock}` | `rodolfo_sanitize_checkbox_on` (default on) | Landing design | part switches |
-| `rodolfo_lx_corners` | whitelist: `round \| soft \| square` (default `round`) | Landing design | `--tk-lx-r` (18px, 8px, 0) |
+| `rodolfo_lx_corners` | whitelist: `round \| soft \| square` (default `round`) | Landing design | `--tk-lx-r` (24px, 12px, 0) and the button shape `--tk-lx-btn-r` (pill, 12px, 0) |
 | `rodolfo_lx_link_label` / `rodolfo_lx_link_url` | `sanitize_text_field` / `esc_url_raw` | Landing design | second link on every slide |
 | `rodolfo_lx_terms` | `sanitize_text_field` (default "18+ · Terms apply · Play responsibly") | Landing design | small print under the slide buttons; empty hides |
 | `rodolfo_lx_trust_{1-4}_title` / `_text` | `sanitize_text_field` | Landing design | front-page highlights; empty title hides |

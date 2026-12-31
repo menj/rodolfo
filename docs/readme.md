@@ -227,7 +227,7 @@ A fuller look for the Landing layout, under Theme Options → Landing design. Th
 - **footer**: brand, Explore (top categories), Help (footer links) and Follow (social links as icon and handle). The 18+ notice becomes a panel inside the footer; it is never removed.
 - **dock**: on phones the two header buttons move to a bar fixed to the bottom of the screen, with safe-area padding.
 
-Corners come from `rodolfo_lx_corners` (Round 18px, Soft 8px, Square), printed as `--tk-lx-r`. Colours come from the active Landing scheme, so every scheme and the Light tone work without extra settings. Body classes are `tk-lx` and `tk-lx--{part}`. The CSS (`assets/css/lobby.css`) loads only while the design is on; `lobby.min.js` loads only on the front page with the front part on. Nothing runs in the Standard layout, and no fonts are downloaded.
+Corners come from `rodolfo_lx_corners` (Round 24px, Soft 12px, Square), printed as `--tk-lx-r`. Buttons are larger than in the plain Landing look and take their shape from the same setting (`--tk-lx-btn-r`: pill, 12px or square); a header button radius set under the Landing tab still wins, and the homepage buttons keep their own settings. Colours come from the active Landing scheme, so every scheme and the Light tone work without extra settings. Body classes are `tk-lx` and `tk-lx--{part}`. The CSS (`assets/css/lobby.css`) loads only while the design is on; `lobby.min.js` loads only on the front page with the front part on. Nothing runs in the Standard layout, and no fonts are downloaded.
 
 ## Template hierarchy
 

@@ -10,14 +10,14 @@
 .tk-lx-f input.regular-text { width: 100%; max-width: none; }
 
 /* Preview: tokens arrive as --p-* from the current scheme. */
-.tk-lx-preview { --pr: 18px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; max-width: 560px; padding: 12px; border-radius: calc(var(--pr) * .7); background: var(--p-bg, #0a0e1a); }
-.tk-lx-preview[data-corners="soft"] { --pr: 8px; }
-.tk-lx-preview[data-corners="square"] { --pr: 0px; }
+.tk-lx-preview { --pr: 24px; --pb: 999px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; max-width: 560px; padding: 12px; border-radius: calc(var(--pr) * .7); background: var(--p-bg, #0a0e1a); }
+.tk-lx-preview[data-corners="soft"] { --pr: 12px; --pb: 12px; }
+.tk-lx-preview[data-corners="square"] { --pr: 0px; --pb: 0px; }
 .tk-lx-preview-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 130px; padding: 16px; border-radius: var(--pr); background: linear-gradient(90deg, rgba(5, 7, 14, .9), rgba(5, 7, 14, .35)), var(--p-glow, #7c5cff); color: #fff; }
 .tk-lx-preview-stage strong { font-size: 18px; line-height: 1.15; }
 .tk-lx-preview-stage em { font-style: normal; color: var(--p-cta, #f5b301); }
 .tk-lx-preview-eyebrow { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.tk-lx-preview-btn { margin-top: auto; padding: 6px 12px; border-radius: calc(var(--pr) * .55); background: var(--p-cta, #f5b301); color: var(--p-cta-ink, #111); font-size: 12px; font-weight: 700; }
+.tk-lx-preview-btn { margin-top: auto; padding: 9px 18px; border-radius: var(--pb); background: var(--p-cta, #f5b301); color: var(--p-cta-ink, #111); font-size: 12px; font-weight: 700; }
 .tk-lx-preview-side { display: grid; align-content: start; gap: 8px; padding: 12px; border-radius: var(--pr); background: var(--p-surface, #121829); border: 1px solid var(--p-line, #232c45); }
 .tk-lx-preview-chip { justify-self: start; padding: 2px 8px; border-radius: 999px; background: var(--p-cta, #f5b301); color: var(--p-cta-ink, #111); font-size: 10px; font-weight: 700; text-transform: uppercase; }
 .tk-lx-preview-row { height: 10px; border-radius: 4px; background: var(--p-line, #232c45); }

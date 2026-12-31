@@ -7,8 +7,9 @@
  */
 
 :root {
-    --tk-lx-r: 18px;
+    --tk-lx-r: 24px;
     --tk-lx-r-sm: calc(var(--tk-lx-r) * .55);
+    --tk-lx-btn-r: 999px;
     --tk-lx-max: 1400px; /* matches the theme's main column */
     --tk-lx-pad: 1rem;
     --tk-lx-ink-photo: #fff;
@@ -63,7 +64,16 @@ html[data-skin="landing"] .tk-lx--header #site-header .tk-lp-desktop-nav > .tk-l
 .tk-lx-headline em { font-style: normal; background: linear-gradient(100deg, var(--tk-lp-cta-hi), var(--tk-lp-cta) 55%, var(--tk-lp-cta-lo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tk-lx-lead { margin: 0; max-width: 30rem; font-size: clamp(.95rem, 1.3vw, 1.1rem); line-height: 1.55; color: rgba(255, 255, 255, .82); }
 .tk-lx-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .35rem; }
-html[data-skin="landing"] .tk-lx .tk-lx-btn-lg { min-height: 3rem; padding: .75rem 1.5rem; border-radius: var(--tk-lx-r-sm); font-size: .95rem; }
+/* Buttons: larger, shaped by the Corners setting (--tk-lx-btn-r). body.tk-lx
+   outranks the Light tone's 6px buttons; the homepage buttons keep their own
+   Landing-tab settings. */
+html[data-skin="landing"] body.tk-lx .tk-lp-btn:not(.tk-lp-actions--home .tk-lp-btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: .7rem 1.45rem; border-radius: var(--tk-lx-btn-r); font-size: .9rem; }
+html[data-skin="landing"] body.tk-lx .tk-lp-actions--bar .tk-lp-btn,
+html[data-skin="landing"] body.tk-lx .tk-lp-actions--menu .tk-lp-btn { border-radius: var(--tk-lp-header-radius, var(--tk-lx-btn-r)); }
+@media (max-width: 639px) {
+    html[data-skin="landing"] body.tk-lx .tk-lp-actions--bar .tk-lp-btn { min-height: 2.5rem; padding: .55rem 1.05rem; font-size: .8rem; }
+}
+html[data-skin="landing"] body.tk-lx .tk-lx-btn-lg { min-height: 3.5rem; padding: .95rem 2rem; font-size: 1.02rem; }
 html[data-skin="landing"] .tk-lx .tk-lx-btn-glass { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .32); color: #fff; backdrop-filter: blur(8px); }
 html[data-skin="landing"] .tk-lx .tk-lx-btn-glass:hover { background: rgba(255, 255, 255, .2); color: #fff; }
 .tk-lx-terms { margin: 0; font-size: .72rem; letter-spacing: .02em; color: rgba(255, 255, 255, .62); }
@@ -119,7 +129,7 @@ html[data-skin="landing"] .tk-lx .tk-lx-btn-glass:hover { background: rgba(255, 
     .tk-lx-eyebrow { background: color-mix(in srgb, var(--tk-lp-cta) 14%, transparent); border-color: color-mix(in srgb, var(--tk-lp-cta) 35%, transparent); color: var(--tk-lp-text); backdrop-filter: none; }
     .tk-lx-lead { color: var(--tk-lp-muted); }
     .tk-lx-terms { color: var(--tk-lp-muted); }
-    html[data-skin="landing"] .tk-lx .tk-lx-btn-glass { background: transparent; border-color: var(--tk-lp-line); color: var(--tk-lp-text); backdrop-filter: none; }
+    html[data-skin="landing"] .tk-lx .tk-lx-btn-glass { background: transparent; border: 1px solid color-mix(in srgb, var(--tk-lp-text) 25%, transparent); color: var(--tk-lp-text); backdrop-filter: none; }
     .tk-lx-actions { width: 100%; }
     .tk-lx-actions .tk-lp-btn { flex: 1 1 auto; }
     .tk-lx-stage .tk-hero-dots { left: 1.1rem; bottom: 1.1rem; }
@@ -260,11 +270,11 @@ html[data-skin="landing"] .tk-lx-footer#site-footer { background: color-mix(in s
 @media (max-width: 639px) {
     .tk-lx-dock { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; display: block; padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--tk-lp-bg) 88%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--tk-lp-line); }
     .tk-lx-dock .tk-lp-actions { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: .5rem; }
-    .tk-lx-dock .tk-lp-btn { min-height: 2.75rem; border-radius: var(--tk-lx-r-sm); }
+    html[data-skin="landing"] body.tk-lx .tk-lx-dock .tk-lp-btn { min-height: 3.125rem; border-radius: var(--tk-lx-btn-r); font-size: .95rem; }
     .tk-lx-dock .tk-lp-btn--ghost { display: inline-flex; }
     /* Button 1 is outlined, as in the header (a header colour, if set, still wins). */
     html[data-skin="landing"] .tk-lx-dock .tk-lp-action-header-1 { background: var(--tk-lp-header-1-bg, transparent); color: var(--tk-lp-header-1-ink, var(--tk-lp-text)); border-color: var(--tk-lp-header-1-bg, var(--tk-lp-line)); }
-    body.tk-lx--dock { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+    body.tk-lx--dock { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
     /* The bar replaces the header and menu buttons on phones. */
     body.tk-lx--dock #site-header .tk-lp-actions--bar,
     body.tk-lx--dock #tk-mobile-menu .tk-lp-actions--menu { display: none; }

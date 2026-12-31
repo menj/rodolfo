@@ -25,7 +25,7 @@
   - *Highlights*: four short points under the hero, starting with "18+ only".
   - *Front page*: a Latest grid, then topic tabs with one large story and four rows each. No story shows twice.
   - *Promo band*, *card chips and ruled bylines*, a *four-zone footer* with the 18+ notice as a panel, and a *phone bar* for the two header buttons.
-  - *Corners*: Round (default), Soft or Square. Colours follow the Landing scheme.
+  - *Corners*: Round (default, 24px with pill buttons), Soft (12px) or Square. Buttons are larger throughout the design. Colours follow the Landing scheme.
 
 ### Fixed
 - Landing front page: a post filed in several categories now shows once, under the first.

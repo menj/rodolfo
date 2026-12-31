@@ -20,7 +20,7 @@
  *   dock    a fixed Log in / Join now bar on phones
  *
  * Colours come from the active Landing scheme (--tk-lp-*); corners from
- * rodolfo_lx_corners (--tk-lx-r). Body classes: tk-lx plus tk-lx--{part}.
+ * rodolfo_lx_corners (--tk-lx-r, and --tk-lx-btn-r for buttons). Body classes: tk-lx plus tk-lx--{part}.
  * Nothing here runs in the Standard layout.
  *
  * @package Rodolfo
@@ -94,8 +94,11 @@ function rodolfo_lx_assets() {
     $handle = rodolfo_handle( 'lobby' );
     $uri    = get_template_directory_uri();
     wp_enqueue_style( $handle, $uri . '/assets/css/lobby' . RODOLFO_ASSET_SUFFIX . '.css', array( rodolfo_handle( 'landing' ) ), RODOLFO_VERSION );
-    $radii = array( 'round' => '18px', 'soft' => '8px', 'square' => '0px' );
-    wp_add_inline_style( $handle, ':root{--tk-lx-r:' . $radii[ rodolfo_choice( 'rodolfo_lx_corners' ) ] . '}' );
+    // Corners for panels and images, and the matching button shape (Round = pill).
+    $radii   = array( 'round' => '24px', 'soft' => '12px', 'square' => '0px' );
+    $buttons = array( 'round' => '999px', 'soft' => '12px', 'square' => '0px' );
+    $corners = rodolfo_choice( 'rodolfo_lx_corners' );
+    wp_add_inline_style( $handle, ':root{--tk-lx-r:' . $radii[ $corners ] . ';--tk-lx-btn-r:' . $buttons[ $corners ] . '}' );
     // Script: topic tabs only (the hero runs on assets/js/slider.js).
     if ( function_exists( 'rodolfo_lp_is_front' ) && rodolfo_lp_is_front() && rodolfo_lx_part( 'front' ) ) {
         wp_enqueue_script( $handle, $uri . '/assets/js/lobby' . RODOLFO_ASSET_SUFFIX . '.js', array(), RODOLFO_VERSION, true );
@@ -579,7 +582,7 @@ function rodolfo_lx_options_panel() {
     echo '</div>';
     rodolfo_opt_close();
 
-    rodolfo_opt_select( 'rodolfo_lx_corners', __( 'Corners', 'rodolfo' ), __( 'Rounding for the hero, images, panels and the promo band. Buttons and chips use a smaller radius.', 'rodolfo' ) );
+    rodolfo_opt_select( 'rodolfo_lx_corners', __( 'Corners', 'rodolfo' ), __( 'Rounding for the hero, images, panels, the promo band and the buttons. Round gives pill-shaped buttons; a header button radius set under the Landing tab still wins.', 'rodolfo' ) );
 
     rodolfo_opt_open( __( 'Slide text', 'rodolfo' ), __( 'Words on each slide of the hero. Put *asterisks* around part of the headline to set it in the button colour. The button links to the slide\'s link (Landing tab), or to header button 2 when the slide has none. With no text, a slide shows its image only; slide 1 then uses your site name and tagline.', 'rodolfo' ) );
     echo '<div class="tk-lx-slides">';
