@@ -15,7 +15,7 @@ Rodolfo is a modern, developer-friendly WordPress theme designed for high perfor
 - **Brand accent**: an owned cobalt-indigo (`#3d54d6`), NOT Tailwind's default blue, overridable from Customizer → Colors (`inc/accent.php`). Per-category accents (`inc/category-color.php`) layer on top.
 - **Asset suffix**: `RODOLFO_ASSET_SUFFIX` (default `.min`) picks the file every enqueue loads. The 4.0.0 assets ship as `.min` files only; files added since (landing, slider, landing-admin, reading, preferred-source) ship a readable source next to the `.min` twin. Regenerate the twin after editing a source, or nothing changes live.
 - **Feature modules**: `functions.php` requires self-contained modules from `inc/`, in the order listed there. Modules in `RODOLFO_OPTIONAL_MODULES` can be switched off under Theme Options → Features (a disabled module is never loaded) — see §7.
-- **Layouts**: the Standard editorial blog, or the switchable **Landing** layout (`inc/landing.php`, Theme Options → Landing): a dark skin with colour schemes, header call-to-action buttons, a hero slider and content shortcodes. See §9.
+- **Layouts**: the Standard editorial blog, or the switchable **Landing** layout (`inc/landing.php`, Theme Options → Landing): a dark skin with colour schemes, header call-to-action buttons, a hero slider and content shortcodes. See §9. Within the Standard layout, the **Editorial style** (§11) and the **Newsroom set** (§13) add optional looks and front pages.
 - **Dark mode**: Tailwind `class` strategy, **opt-in**. Light is the default everywhere; the inline `<head>` script adds `.dark` only when `localStorage.theme === 'dark'`, so the OS `prefers-color-scheme` setting is deliberately not consulted (see 3.3.0). The script runs before paint to prevent FOUC.
 
 ## Key developer features
@@ -38,11 +38,12 @@ The theme extends the category taxonomy with a custom `category_icon` term meta 
 
 ### 3. Theme Options page
 
-A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in ten tabs (ordered by setup flow):
+A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in eleven tabs (ordered by setup flow):
 
 - **General**: copyright line; Sitemap URL override; Site setup (present/missing/empty scaffolding table); maintenance mode (503 Maintenance / 200 Coming soon) with an optional custom headline and message
 - **Navigation**: per-Page placement (header menu / footer row / hidden) and order; built-in footer links (FAQ, Terms of Use, Privacy Policy, Sitemap, RSS) with show/rename/reorder. Shows a warning callout when an assigned WordPress menu is overriding these settings
-- **Content**: Editorial style switches (type style, card style), quote style and quote colour (with a live preview) next to the homepage layout (Stream, Grid, Magazine, Editorial); post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
+- **Content**: Editorial style switches (type style, card style), quote style and quote colour (with a live preview) next to the homepage layout (Stream, Grid, Magazine, Editorial, Newsroom); post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
+- **Newsroom**: the Newsroom set (§13) — master switch; part switches (masthead, cover lead, tags and bylines, dark footer, display titles); corners (Round, Soft, Square); two masthead buttons; category tabs (up to six categories); promo band; five colour pickers with a live preview. Admin assets: `assets/css/newsroom-admin.css` and `assets/js/newsroom-admin.js`.
 - **Read more**: the read-more fold — on/off, post types, devices (all / mobile with a breakpoint), visible height, minimum words, button label, colour scheme as preview cards (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, button corners, a live preview, and exclusions (categories, post IDs, logged-in users). Admin assets: `assets/css/read-more-admin.css` and `assets/js/read-more-admin.js`.
 - **Landing**: site layout (Standard / Landing); colour scheme as preview cards (Midnight, Emerald, Crimson, Royal, Custom) with seven WordPress colour pickers for the Custom scheme; button colour; two header buttons and the `rel="sponsored"` switch; slider scope, autoplay interval and four slides, each with a Media Library picker; the 18+ responsible-gaming notice. Admin assets: `assets/css/landing-admin.css` and `assets/js/landing-admin.js`, loaded on this screen only.
 - **Social Links**: an icon style (outlined circles, rounded squares, filled circles, icons only) and 46 profile fields — 45 platforms plus email — grouped into Social networks, Messaging & community, Video/music & streaming, Creative & code, Writing & publishing, and Research & authority records. Each field shows its icon, which fills with the accent once a value is set. Entries are `array( label, placeholder, type )` from `rodolfo_social_groups()`; `type` defaults to `url`, and `email` stores a bare address that `rodolfo_social_href()` renders as a `mailto:` link.
@@ -55,7 +56,7 @@ Tabs are data-driven: the `$tabs` array drives both the pill nav and the `data-p
 
 **Maintenance mode.** Goes through `wp_die()`, themed via the `wp_die_handler` filter — `wp_die()`'s own stylesheet can't be overridden from the message argument, since it emits `<style>` after the body. `rodolfo_maintenance_die_handler()` renders the full document: site logo when set, brand accent, light palette to match the site default, and a fish that's suppressed under `prefers-reduced-motion`. Copy comes from `rodolfo_maintenance_copy()` — built-in defaults, overridden by `rodolfo_maintenance_title`/`_body`, then filterable via `rodolfo_maintenance_copy`. Bypass is `edit_theme_options`, not merely logged-in.
 
-**Navigation precedence.** An assigned WordPress menu in the `primary` or `secondary` location always overrides the per-Page settings above — `rodolfo_primary_nav_links()` only falls back to the Page-driven list when no menu is assigned. The Navigation tab surfaces this explicitly rather than failing silently.
+**Navigation precedence.** An assigned WordPress menu in the `primary` or `secondary` location always overrides the per-Page settings above — `rodolfo_primary_nav_links()` only falls back to the Page-driven list when no menu is assigned. The Navigation tab surfaces this explicitly rather than failing silently. A third location, **Utility Links** (`utility`), is used only by the Newsroom masthead and dark footer (§13); without a menu there, they show the header Pages.
 
 The page uses a modern-minimalist design: a gradient hero header displaying the current theme version (read live from `wp_get_theme()`), pill tabs, rounded panel cards, and a gradient primary button. Styles live in `assets/css/admin.min.css` and the tab switcher in `assets/js/admin.min.js`; both load only on this screen.
 
@@ -218,11 +219,11 @@ rodolfo/
 ├── functions.php                    # Enqueues, setup, hooks, Theme Options, rodolfo_icon()
 ├── readme.txt                       # WordPress.org readme (end users) — must stay in root
 ├── screenshot.png                   # 1200×900 theme screenshot
-├── header.php                       # <head>, nav, background, logo
-├── footer.php                       # Footer, social links, wp_footer()
-├── index.php                        # Home loop + magazine hero
+├── header.php                       # <head>, nav, background, logo (Newsroom masthead branch)
+├── footer.php                       # Footer, social links, wp_footer() (Newsroom footer branch)
+├── index.php                        # Home loop + magazine hero; Editorial / Newsroom front pages
 ├── single.php                       # Single post (delegates to content-single)
-├── page.php                         # Static page
+├── page.php                         # Static page (.tk-page-title for display titles)
 ├── archive.php                      # Date, author, CPT archives
 ├── category.php                     # Category archives (emoji icon header)
 ├── tag.php                          # Tag archives
@@ -264,8 +265,8 @@ rodolfo/
 │   ├── maintenance.php           # Maintenance / coming-soon holding page (wp_die_handler)
 │   ├── meta-tags.php             # SEO description / OG / Twitter
 │   ├── nav.php                   # Page-driven nav, privacy resolver, footer utility links
-│   ├── options-actions.php       # Admin CSS, export/import/reset, menu
 │   ├── newsroom.php              # Newsroom set: masthead, cover, tags, dark footer, homepage
+│   ├── options-actions.php       # Admin CSS, export/import/reset, menu
 │   ├── options-page.php          # Theme Options screen, settings registration, sanitizers
 │   ├── page-states.php           # Coming-soon Pages + latest-post stamp
 │   ├── parallax.php              # Opt-in, motion-aware image parallax

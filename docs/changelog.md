@@ -20,8 +20,10 @@
 - **`[band]` shortcode** for the promo band inside posts and pages.
 - **Utility Links** menu location for the masthead and footer.
 
-### Fixed
-- The masthead stays within the screen on phones: the tab row scrolls instead of widening the page, and the buttons move into the mobile menu.
+### Documentation
+- `docs/readme.md`: §13 Newsroom set; the Newsroom tab in the Theme Options list (now eleven tabs); Newsroom in the layout summaries and the file tree.
+- `docs/ssot.md`: `newsroom.php` module row, every `rodolfo_nr_*` option, the `newsroom` homepage layout, the `utility` menu location and the Newsroom admin assets.
+- `readme.txt`: the feature list now names the Editorial style, quote styles, read-more fold and Newsroom set.
 
 ## [4.0.5]
 

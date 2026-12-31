@@ -23,6 +23,10 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 * Footnotes: write ((a note)) in a post; numbered, linked notes with back-links appear under the article (per-post list style, merged identical notes, ((ref:N))).
 * Unlist: hide any post or page from listings, search, feeds, sitemaps, navigation and prev/next links while its direct URL keeps working (noindex). Publish-box checkbox, Quick Edit, Bulk Edit, list filter.
 * Layout switches (home layout, header layout, footer columns) for per-site variation.
+* Editorial style (Theme Options → Content): serif reading type, flat ruled cards and a newspaper-style front page with Trending and Most read. Off by default.
+* Quote styles (Theme Options → Content): Rule, Mark or Panel quotes and centred pull quotes in the accent, ink or a custom colour, shown the same in the block editor.
+* Read-more fold (Theme Options → Read more): folds long posts behind a button while the full text stays in the page for search engines. Off by default.
+* Newsroom set (Theme Options → Newsroom): masthead with a category bar, cover lead story, category tags with ruled bylines, dark footer with social handles, display page titles, Round/Soft/Square corners and five colours; plus a Newsroom homepage with category tabs and a [band] promo shortcode. Off by default.
 * Optional scroll parallax (Theme Options → Content): separate hero, featured and card image targets, three intensities, layout scope, mobile opt-in and automatic reduced-motion support. Off by default.
 * Link-aware excerpts preserve safe clickable hyperlinks in manual and automatic teasers, including the landing layout.
 * Shared CTA destination (Theme Options → Landing): opt in to one HTTP(S) destination for header and homepage action buttons, with individual button overrides and an optional [cta destination="shared"] shortcode. Tracking parameters are retained; no automatic redirect is used.
