@@ -38,12 +38,12 @@ The theme extends the category taxonomy with a custom `category_icon` term meta 
 
 ### 3. Theme Options page
 
-A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in twelve tabs (ordered by setup flow):
+A dedicated admin page at `Appearance → Theme Options` (registered via `add_theme_page()`) exposes settings not suited to the Customizer, organised in thirteen tabs (ordered by setup flow):
 
 - **General**: copyright line; Sitemap URL override; Site setup (present/missing/empty scaffolding table); maintenance mode (503 Maintenance / 200 Coming soon) with an optional custom headline and message
 - **Navigation**: per-Page placement (header menu / footer row / hidden) and order; built-in footer links (FAQ, Terms of Use, Privacy Policy, Sitemap, RSS) with show/rename/reorder. Shows a warning callout when an assigned WordPress menu is overriding these settings
-- **Signature**: homepage hero, atmosphere, header extras, Stay connected and archive polish (§16).
 - **Content**: Editorial style switches (type style, card style), quote style and quote colour (with a live preview), hand-drawn marks (colour, draw-in animation, section headings; §15) next to the homepage layout (Stream, Grid, Magazine, Editorial, Newsroom); post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
+- **Signature**: the Signature look (§16) — seven switches (homepage hero, star field, menu bar, header extras, Stay connected, card polish, minimal footer); hero emblem image (Media Library picker), headline, text and two buttons; header pill button; Stay connected heading, text and newsletter card (form address, email field name, card words)
 - **Newsroom**: the Newsroom set (§13) — master switch; part switches (masthead, cover lead, tags and bylines, dark footer, display titles); corners (Round, Soft, Square); two masthead buttons; category tabs (up to six categories); promo band; five colour pickers with a live preview. Admin assets: `assets/css/newsroom-admin.css` and `assets/js/newsroom-admin.js`.
 - **Read more**: the read-more fold — on/off, post types, devices (all / mobile with a breakpoint), visible height, minimum words, button label, colour scheme as preview cards (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, button corners, a live preview, and exclusions (categories, post IDs, logged-in users). Admin assets: `assets/css/read-more-admin.css` and `assets/js/read-more-admin.js`.
 - **Landing**: site layout (Standard / Landing); colour scheme as preview cards (Midnight, Emerald, Crimson, Royal, Light, Custom) with seven WordPress colour pickers for the Custom scheme; button colour; two header buttons and the `rel="sponsored"` switch; slider scope, autoplay interval and four slides, each with a Media Library picker; the 18+ responsible-gaming notice. Admin assets: `assets/css/landing-admin.css` and `assets/js/landing-admin.js`, loaded on this screen only.
@@ -268,9 +268,9 @@ rodolfo/
 ├── functions.php                    # Enqueues, setup, hooks, Theme Options, rodolfo_icon()
 ├── readme.txt                       # WordPress.org readme (end users) — must stay in root
 ├── screenshot.png                   # 1200×900 theme screenshot
-├── header.php                       # <head>, nav, background, logo (Newsroom masthead branch)
-├── footer.php                       # Footer, social links, wp_footer() (Newsroom and Landing design footer branches)
-├── index.php                        # Home loop + magazine hero; Editorial / Newsroom front pages
+├── header.php                       # <head>, nav, background, logo (Newsroom masthead branch; Signature header extras)
+├── footer.php                       # Footer, social links, wp_footer() (Newsroom and Landing design footer branches; Signature minimal footer)
+├── index.php                        # Home loop + magazine hero; Editorial / Newsroom front pages; Signature hero and Stay connected
 ├── single.php                       # Single post (delegates to content-single)
 ├── page.php                         # Static page (.tk-page-title for display titles)
 ├── archive.php                      # Date, author, CPT archives
@@ -316,7 +316,7 @@ rodolfo/
 │   ├── login.php                 # Branded wp-login screen
 │   ├── maintenance.php           # Maintenance / coming-soon holding page (wp_die_handler)
 │   ├── meta-tags.php             # SEO description / OG / Twitter
-│   ├── nav.php                   # Page-driven nav, privacy resolver, footer utility links
+│   ├── nav.php                   # Page-driven nav (current page gets aria-current), privacy resolver, footer utility links
 │   ├── newsroom.php              # Newsroom set: masthead, cover, tags, dark footer, homepage
 │   ├── options-actions.php       # Admin CSS, export/import/reset, menu
 │   ├── options-page.php          # Theme Options screen, settings registration, sanitizers
@@ -351,7 +351,7 @@ rodolfo/
 │   └── ssot.md                      # Canonical inventory — wins on conflict
 ├── template-parts/
 │   └── content/
-│       ├── content-card.php         # Post card — used by all loop templates
+│       ├── content-card.php         # Post card — used by all loop templates (Signature date above the title)
 │       ├── content-single.php       # Single post article — used by single.php
 │       └── series-nav.php           # Previous/next links within a post series
 └── assets/

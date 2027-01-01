@@ -53,6 +53,7 @@
 - `docs/readme.md` and `readme.txt`: the Landing scheme lists now include Light; the slider section describes the countdown and the hand-over to the Landing design; the test count is 1261.
 - `docs/readme.md` §15, `docs/ssot.md`, `readme.txt` and `docs/upgrading.md`: hand-drawn marks; the test count is 1319.
 - `docs/readme.md` §16, `docs/ssot.md`, `readme.txt` and `docs/upgrading.md`: Signature look; the test count is 1378.
+- `docs/readme.md`: thirteen Theme Options tabs, with Signature after Content; the file tree notes the Signature hooks in `header.php`, `footer.php`, `index.php`, `nav.php` and the card template. `docs/ssot.md`: the tab list includes Signature. `readme.txt`: the install steps name tabs that exist (there is no SEO tab). `docs/upgrading.md`: the out-of-scope note on email capture is squared with the Signature newsletter card.
 
 ## [4.0.5]
 

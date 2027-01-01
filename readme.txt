@@ -40,7 +40,7 @@ A fast, text-first blog theme: system fonts, no UI library, full Schema.org stru
 == Installation ==
 
 1. Upload the theme folder to wp-content/themes/ and activate it.
-2. Open Appearance > Theme Options and review the Content, SEO and Performance tabs.
+2. Open Appearance > Theme Options and review the General, Content, Signature and Performance tabs.
 3. Optional: run rebrand-theme.sh from the theme folder to give each install its own prefix and identity.
 
 == Changelog ==

@@ -351,9 +351,10 @@ phases gain a `✓` on the heading.
   (`inc/views.php`), local fonts, maintenance mode.
 - **Changing the login URL** (WPS Hide Login) — security infrastructure; belongs
   in a plugin/mu-plugin, not a theme (theme switch would relock the door).
-- Newsletter/email capture, comment reactions, and full-site-editing (FSE) block
-  templates — classic PHP templates remain canonical even after the Phase 10.4
-  hybrid `theme.json` token bridge lands.
+- Newsletter/email capture that stores addresses (the Signature look's newsletter
+  card only posts to your own newsletter service's form), comment reactions, and
+  full-site-editing (FSE) block templates — classic PHP templates remain
+  canonical even after the Phase 10.4 hybrid `theme.json` token bridge lands.
 
 ---
 
