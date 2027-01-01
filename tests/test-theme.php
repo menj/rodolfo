@@ -280,7 +280,7 @@ $internal = array(
 	'rodolfo_lp_',                // prefix of computed rodolfo_lp_* reads (each key registered separately)
 	'rodolfo_lp_nav_',            // prefix of computed landing-nav colour reads
 	'rodolfo_nr_', 'rodolfo_nr_c_', 'rodolfo_nr_btn', 'rodolfo_nr_band_', // prefixes of computed Newsroom reads (part switches, colours, buttons, band)
-	'rodolfo_lx_', 'rodolfo_lx_trust_', // prefixes of computed Landing design reads (part switches, highlights)
+	'rodolfo_lx_', 'rodolfo_lx_trust_', 'rodolfo_sg_', // prefixes of computed Landing design reads (part switches, highlights)
 	'rodolfo_rm_',                // prefix of computed read-more number reads (each key registered separately)
 	'rodolfo_rm_c_',              // prefix of computed read-more custom colours
 	'rodolfo_ai_',                // prefix of the per-provider API key options (own form, not registered)
@@ -853,6 +853,26 @@ rd_check( 'Block editor offers the mark as a rich-text format', strpos( $hde, "r
 rd_check( 'Landing hero and section headings can use marks', strpos( rd_read( 'inc/lobby.php' ), 'rodolfo_hd_hero_type()' ) !== false && strpos( rd_read( 'inc/lobby.php' ), 'rodolfo_hd_heading(' ) !== false && strpos( rd_read( 'inc/newsroom.php' ), 'rodolfo_hd_heading(' ) !== false );
 rd_check( 'Hand-drawn mark assets have .min twins', file_exists( "$root/assets/css/marks.min.css" ) && file_exists( "$root/assets/js/marks.min.js" ) && file_exists( "$root/assets/js/marks-editor.min.js" ) && file_exists( "$root/assets/css/marks-admin.min.css" ) && file_exists( "$root/assets/js/marks-admin.min.js" ) );
 rd_check( 'Hand-drawn marks carry no third-party library or name', ! preg_match( '/\brough(js)?\b|rough-notation|roughnotation|pshihn/i', $hdm . $hdc . $hdj . $hde . rd_read( 'assets/js/marks-admin.js' ) ) );
+
+// Signature look (inc/signature.php).
+require_once $root . '/inc/signature.php';
+$sgm = rd_read( 'inc/signature.php' );
+$sgc = rd_read( 'assets/css/signature.css' );
+rd_check( 'Signature look is a switchable module', in_array( 'signature', RODOLFO_OPTIONAL_MODULES, true ) && strpos( rd_read( 'functions.php' ), "'signature'," ) !== false );
+rd_check( 'Signature look has seven switches, all registered and off by default', 7 === count( rodolfo_sg_switches() ) && ! array_diff_key( array_flip( array_map( function ( $k ) { return 'rodolfo_sg_' . $k; }, array_keys( rodolfo_sg_switches() ) ) ), rodolfo_option_sanitizers() ) && 'rodolfo_sanitize_checkbox' === rodolfo_option_sanitizers()['rodolfo_sg_hero'] );
+rd_check( 'Newsletter field names are limited to safe characters', 'EMAIL' === rodolfo_sanitize_sg_field( 'EMAIL' ) && 'fields[email]' === rodolfo_sanitize_sg_field( 'fields[email]' ) && 'email' === rodolfo_sanitize_sg_field( '"></' ) && 'script' === rodolfo_sanitize_sg_field( '"><script>' ) );
+rd_check( 'Newsletter and button links are URL-sanitised', 'esc_url_raw' === rodolfo_option_sanitizers()['rodolfo_sg_nl_action'] && 'esc_url_raw' === rodolfo_option_sanitizers()['rodolfo_sg_pill_url'] && 'esc_url_raw' === rodolfo_option_sanitizers()['rodolfo_sg_b1_url'] );
+rd_check( 'Signature tab is in Theme Options', strpos( rd_read( 'inc/options-page.php' ), "'signature'   => __( 'Signature'" ) !== false && strpos( rd_read( 'inc/options-page.php' ), 'rodolfo_sg_options_panel()' ) !== false );
+rd_check( 'Hero, Stay connected, header, cards and footer are wired into the templates', strpos( rd_read( 'index.php' ), 'rodolfo_sg_hero()' ) !== false && strpos( rd_read( 'index.php' ), 'rodolfo_sg_connect()' ) !== false && strpos( rd_read( 'header.php' ), 'rodolfo_sg_header()' ) !== false && strpos( rd_read( 'template-parts/content/content-card.php' ), 'rodolfo_sg_card_date()' ) !== false && strpos( rd_read( 'footer.php' ), 'rodolfo_sg_footer_min()' ) !== false );
+rd_check( 'Header and hero stay out of the Landing layout', substr_count( $sgm, 'rodolfo_sg_standard()' ) >= 4 );
+rd_check( '[stay_connected] yields to a plugin that owns it', strpos( $sgm, "if ( ! shortcode_exists( 'stay_connected' ) )" ) !== false );
+rd_check( 'Newsletter form has a label, email type and required field', strpos( $sgm, 'type="email"' ) !== false && strpos( $sgm, ' required autocomplete="email"' ) !== false && strpos( $sgm, '<label for="' ) !== false );
+rd_check( 'Fallback menu links mark the current page', strpos( rd_read( 'inc/nav.php' ), "is_page( \$page->ID ) ? ' aria-current=\"page\"'" ) !== false );
+rd_check( 'Star field is dark-mode only and never catches clicks', strpos( $sgc, 'html.dark body.tk-sg--stars::before' ) !== false && strpos( $sgc, 'pointer-events: none' ) !== false );
+rd_check( 'A long menu scrolls in place instead of widening the page', strpos( $sgc, '.tk-sg--header #site-header .hdr-row > nav { min-width: 0; overflow-x: auto;' ) !== false );
+rd_check( 'Signature look respects reduced motion', strpos( $sgc, 'prefers-reduced-motion: reduce' ) !== false );
+rd_check( 'Signature look assets have .min twins', file_exists( "$root/assets/css/signature.min.css" ) && file_exists( "$root/assets/css/signature-admin.min.css" ) && file_exists( "$root/assets/js/signature-admin.min.js" ) );
+rd_check( 'Signature look carries no source-site identity', ! preg_match( '/layman|apologist|christus|contende|substack/i', $sgm . $sgc . rd_read( 'assets/js/signature-admin.js' ) . rd_read( 'assets/css/signature-admin.css' ) ) );
 
 
 // Phase 9 — Release packaging & asset-source parity checks.

@@ -56,6 +56,9 @@ if ( 'editorial' === $home_layout && is_home() && ! is_paged() && have_posts() &
 <main id="content" class="flex-grow max-w-[1400px] mx-auto px-4 md:px-8 w-full pt-6 md:pt-8 pb-8 md:pb-12">
     <?php if ( have_posts() ) : ?>
 
+        <?php if ( function_exists( 'rodolfo_sg_hero_on' ) && rodolfo_sg_hero_on() ) : ?>
+            <?php rodolfo_sg_hero(); // Signature look hero (inc/signature.php). ?>
+        <?php else : ?>
         <header class="home-intro mb-8 md:mb-10">
             <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-900 dark:text-white leading-tight">
                 <?php
@@ -70,6 +73,7 @@ if ( 'editorial' === $home_layout && is_home() && ! is_paged() && have_posts() &
                 <p class="mt-2 text-base md:text-lg text-slate-600 dark:text-slate-300 max-w-3xl"><?php bloginfo( 'description' ); ?></p>
             <?php endif; ?>
         </header>
+        <?php endif; ?>
 
         <?php
         if ( $is_lead && function_exists( 'rodolfo_nr_part' ) && rodolfo_nr_part( 'cover' ) ) :
@@ -154,6 +158,7 @@ if ( 'editorial' === $home_layout && is_home() && ! is_paged() && have_posts() &
             'class'     => 'flex justify-center items-center gap-2 mt-12 pagination-links',
         ) );
         ?>
+        <?php if ( function_exists( 'rodolfo_sg_connect' ) ) { rodolfo_sg_connect(); } // Stay connected (inc/signature.php). ?>
 
     <?php else : ?>
         <div class="py-12 text-center text-slate-500 dark:text-slate-400">

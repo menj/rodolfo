@@ -60,6 +60,7 @@ function rodolfo_theme_options_page() {
         'general'     => __( 'General', 'rodolfo' ),
         'navigation'  => __( 'Navigation', 'rodolfo' ),
         'content'     => __( 'Content', 'rodolfo' ),
+        'signature'   => __( 'Signature', 'rodolfo' ),
         'newsroom'    => __( 'Newsroom', 'rodolfo' ),
         'read-more'   => __( 'Read more', 'rodolfo' ),
         'landing'     => __( 'Landing', 'rodolfo' ),
@@ -899,6 +900,14 @@ function rodolfo_theme_options_page() {
                         <p><code>[tiles columns="4"][tile image="https://…" url="https://…" title="Game name" badge="Hot"][/tiles]</code></p>
                     </div>
                 </div>
+            </div>
+
+            <div class="tk-panel<?php echo 'signature' === $active_tab ? ' is-active' : ''; ?>" data-panel="signature">
+                <?php if ( function_exists( 'rodolfo_sg_options_panel' ) ) : ?>
+                    <?php rodolfo_sg_options_panel(); ?>
+                <?php else : ?>
+                    <div class="notice notice-warning inline"><p><?php esc_html_e( 'The Signature look module is switched off under Features. Turn it on to use these settings.', 'rodolfo' ); ?></p></div>
+                <?php endif; ?>
             </div>
 
             <div class="tk-panel<?php echo 'lobby' === $active_tab ? ' is-active' : ''; ?>" data-panel="lobby">

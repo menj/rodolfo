@@ -37,7 +37,7 @@ function rodolfo_primary_nav_links( $menu_class, $landing = false, $mobile = fal
             if ( $lp_front_id && (int) $page->ID === $lp_front_id ) {
                 continue; // the logo already links home.
             }
-            $html .= '<a href="' . esc_url( get_permalink( $page->ID ) ) . '" class="' . esc_attr( $link_class ) . '">' . esc_html( get_the_title( $page->ID ) ) . '</a>';
+            $html .= '<a href="' . esc_url( get_permalink( $page->ID ) ) . '" class="' . esc_attr( $link_class ) . '"' . ( is_page( $page->ID ) ? ' aria-current="page"' : '' ) . '>' . esc_html( get_the_title( $page->ID ) ) . '</a>';
         }
     }
     return rodolfo_nav_keynav( $html );

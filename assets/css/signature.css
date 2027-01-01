@@ -1,0 +1,109 @@
+/*
+ * Signature look (inc/signature.php). Every part follows the theme accent
+ * (--tk-accent, lighter --tk-accent-400 in dark mode), so it changes with
+ * the colour set under Theme Options. No script.
+ */
+
+:root { --tk-sg-a: var(--tk-accent, #3d54d6); --tk-sg-ink: #0f172a; --tk-sg-muted: #475569; --tk-sg-line: rgba(15, 23, 42, .1); --tk-sg-panel: rgba(255, 255, 255, .72); }
+html.dark { --tk-sg-a: var(--tk-accent-400, #8191e6); --tk-sg-ink: #f1f5f9; --tk-sg-muted: #94a3b8; --tk-sg-line: rgba(148, 163, 184, .16); --tk-sg-panel: rgba(15, 23, 42, .55); }
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.tk-sg-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.35rem; border-radius: 999px; border: 1px solid transparent; font-size: .9375rem; font-weight: 700; line-height: 1; text-decoration: none; cursor: pointer; transition: transform .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease; }
+.tk-sg-btn:hover { transform: translateY(-1px); }
+.tk-sg-btn:focus-visible, .tk-sg-pill:focus-visible, .tk-sg-social a:focus-visible { outline: 2px solid var(--tk-sg-a); outline-offset: 3px; }
+.tk-sg-btn--primary { background: var(--tk-sg-a); color: #fff; box-shadow: 0 8px 22px -10px var(--tk-sg-a); }
+html.dark .tk-sg-btn--primary { color: #050b14; }
+.tk-sg-btn--primary:hover { background: color-mix(in srgb, var(--tk-sg-a) 86%, #fff); color: #fff; }
+html.dark .tk-sg-btn--primary:hover { color: #050b14; }
+.tk-sg-btn--ghost { background: var(--tk-sg-panel); border-color: var(--tk-sg-line); color: var(--tk-sg-ink); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.tk-sg-btn--ghost:hover { border-color: color-mix(in srgb, var(--tk-sg-a) 55%, transparent); color: var(--tk-sg-ink); }
+
+/* ── Homepage hero ───────────────────────────────────────────────────── */
+.tk-sg-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem; margin: 0 0 3rem; padding: clamp(2.5rem, 7vw, 5.5rem) 1.25rem; border: 1px solid var(--tk-sg-line); border-radius: 28px; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--tk-sg-a) 7%, transparent), transparent 70%); }
+.tk-sg-hero::before { content: ""; position: absolute; inset: -30% -10% auto; height: 80%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--tk-sg-a) 22%, transparent), transparent); filter: blur(10px); pointer-events: none; }
+.tk-sg-emblem { width: auto; max-width: min(260px, 60vw); max-height: 200px; object-fit: contain; margin-bottom: .5rem; filter: drop-shadow(0 16px 30px rgba(0, 0, 0, .25)); }
+.tk-sg-title { margin: 0; max-width: 18ch; color: var(--tk-sg-ink); font-size: clamp(2.25rem, 6vw, 4.25rem); font-weight: 800; line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; }
+.tk-sg-text { margin: 0; max-width: 46ch; color: var(--tk-sg-muted); font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.55; text-wrap: pretty; }
+.tk-sg-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .75rem; }
+
+/* ── Star field (dark mode) ──────────────────────────────────────────── */
+html.dark body.tk-sg--stars::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55;
+    background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, .7), transparent 60%),
+        radial-gradient(1px 1px at 68% 9%, rgba(255, 255, 255, .5), transparent 60%),
+        radial-gradient(1.5px 1.5px at 38% 62%, rgba(255, 255, 255, .55), transparent 60%),
+        radial-gradient(1px 1px at 86% 44%, rgba(255, 255, 255, .45), transparent 60%),
+        radial-gradient(1px 1px at 22% 84%, rgba(255, 255, 255, .5), transparent 60%),
+        radial-gradient(1.5px 1.5px at 56% 30%, color-mix(in srgb, var(--tk-sg-a) 70%, #fff), transparent 60%),
+        radial-gradient(1px 1px at 92% 78%, rgba(255, 255, 255, .4), transparent 60%);
+    background-size: 320px 320px, 260px 260px, 410px 410px, 290px 290px, 350px 350px, 530px 530px, 380px 380px; }
+
+/* ── Menu bar under the current item ─────────────────────────────────── */
+.tk-sg--navline #site-header nav a { position: relative; }
+.tk-sg--navline #site-header nav a::after { content: ""; position: absolute; left: .5rem; right: .5rem; bottom: -.35rem; height: 2px; border-radius: 2px; background: var(--tk-sg-a); transform: scaleX(0); transform-origin: left; opacity: .5; transition: transform .25s ease, opacity .25s ease; }
+.tk-sg--navline #site-header nav a:hover::after { transform: scaleX(1); }
+.tk-sg--navline #site-header nav a[aria-current="page"], .tk-sg--navline #site-header nav .current-menu-item > a { color: var(--tk-sg-ink); }
+.tk-sg--navline #site-header nav a[aria-current="page"]::after, .tk-sg--navline #site-header nav .current-menu-item > a::after { transform: scaleX(1); opacity: 1; }
+.tk-sg--navline #tk-mobile-menu nav a::after { left: 0; right: auto; width: 1.5rem; }
+
+/* ── Header: round icons and the pill button ─────────────────────────── */
+.tk-sg-social { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.tk-sg-social a { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; border: 1px solid var(--tk-sg-line); background: var(--tk-sg-panel); color: var(--tk-sg-muted); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.tk-sg-social a:hover { color: var(--tk-sg-a); border-color: color-mix(in srgb, var(--tk-sg-a) 50%, transparent); transform: translateY(-1px); box-shadow: 0 0 16px -4px color-mix(in srgb, var(--tk-sg-a) 60%, transparent); }
+.tk-sg-social--header { display: none; flex-wrap: nowrap; flex-shrink: 0; gap: .4rem; }
+@media (min-width: 1280px) { .tk-sg-social--header { display: flex; } }
+/* The header row is shared with the menu and search: the search field gives up some width. */
+@media (min-width: 640px) and (max-width: 1535px) { .tk-sg--header #site-header .search-form input[type="search"] { width: 10rem; } }
+@media (min-width: 768px) and (max-width: 1023px) { .tk-sg--header #site-header .hdr-tagline { display: none !important; } }
+/* A long menu scrolls sideways inside its own space instead of widening the page. */
+@media (min-width: 768px) {
+    .tk-sg--header #site-header .hdr-row > nav { min-width: 0; overflow-x: auto; scrollbar-width: none; padding: .5rem 1.5rem .5rem 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.75rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 1.75rem), transparent); }
+    .tk-sg--header #site-header .hdr-row > nav::-webkit-scrollbar { display: none; }
+    .tk-sg--header #site-header .hdr-row > nav a { white-space: nowrap; }
+    .tk-sg--header #site-header .hdr-row > div { flex-shrink: 0; }
+    .tk-sg--header #site-header .hdr-row > a, .tk-sg--header #site-header .hdr-row > a > div, .tk-sg--header #site-header .hdr-brand { min-width: 0; }
+    .tk-sg--header #site-header .hdr-row > a { flex-shrink: .25; }
+    .tk-sg--header #site-header .hdr-brand > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .tk-sg--header #site-header .hdr-row > a .tk-brand-mark, .tk-sg--header #site-header .hdr-row > a img { flex-shrink: 0; }
+}
+.tk-sg-pill { display: none; flex-shrink: 0; align-items: center; height: 2.25rem; padding: 0 1rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tk-sg-a) 45%, transparent); background: color-mix(in srgb, var(--tk-sg-a) 12%, transparent); color: var(--tk-sg-a); font-size: .8125rem; font-weight: 700; white-space: nowrap; text-decoration: none; box-shadow: 0 0 20px -6px color-mix(in srgb, var(--tk-sg-a) 70%, transparent), inset 0 0 0 1px rgba(0, 0, 0, .04); transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.tk-sg-pill:hover { background: color-mix(in srgb, var(--tk-sg-a) 20%, transparent); color: var(--tk-sg-a); transform: translateY(-1px); box-shadow: 0 0 26px -4px color-mix(in srgb, var(--tk-sg-a) 80%, transparent); }
+@media (min-width: 768px) { .tk-sg-pill--header { display: inline-flex; } }
+.tk-sg-pill--menu { display: inline-flex; align-self: flex-start; }
+@media (min-width: 768px) { .tk-sg-pill--menu { display: none; } }
+
+/* ── Stay connected ──────────────────────────────────────────────────── */
+.tk-sg-connect { margin: 4rem 0 1rem; }
+.tk-sg-connect-title { margin: 0 0 .35rem; color: var(--tk-sg-ink); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.tk-sg-connect-text { margin: 0 0 1.1rem; color: var(--tk-sg-muted); }
+.tk-sg-social--connect a { width: 2.75rem; height: 2.75rem; }
+.tk-sg-nl { margin-top: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--tk-sg-line); border-radius: 24px; background: linear-gradient(135deg, color-mix(in srgb, var(--tk-sg-a) 9%, transparent), transparent 60%), var(--tk-sg-panel); }
+.tk-sg-nl-title { margin: 0 0 .25rem; color: var(--tk-sg-ink); font-size: 1.2rem; font-weight: 700; }
+.tk-sg-nl-text { margin: 0 0 1rem; color: var(--tk-sg-muted); }
+.tk-sg-nl-form label { display: block; margin-bottom: .4rem; color: var(--tk-sg-muted); font-size: .8125rem; font-weight: 600; }
+.tk-sg-nl-row { display: flex; gap: .6rem; }
+.tk-sg-nl-row input { flex: 1 1 auto; min-width: 0; height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--tk-sg-line); border-radius: 999px; background: rgba(255, 255, 255, .9); color: #0f172a; font: inherit; font-size: .9375rem; }
+html.dark .tk-sg-nl-row input { background: rgba(2, 6, 23, .6); color: #f1f5f9; }
+.tk-sg-nl-row input:focus { outline: none; border-color: var(--tk-sg-a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-sg-a) 25%, transparent); }
+.tk-sg-nl-row .tk-sg-btn { flex: 0 0 auto; }
+.tk-sg-nl-note { margin: .75rem 0 0; color: var(--tk-sg-muted); font-size: .78rem; }
+@media (max-width: 479px) { .tk-sg-nl-row { flex-direction: column; } .tk-sg-nl-row .tk-sg-btn { width: 100%; } }
+
+/* ── Archive and card polish ─────────────────────────────────────────── */
+.tk-sg--cards .tk-arch-head, .tk-sg--cards .home-intro { padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid var(--tk-sg-line); border-radius: 24px; background: linear-gradient(180deg, color-mix(in srgb, var(--tk-sg-a) 6%, transparent), transparent), var(--tk-sg-panel); }
+.tk-sg-date { display: block; margin: 0 0 .45rem; color: var(--tk-sg-muted); font-size: .72rem; font-weight: 600; letter-spacing: .14em; line-height: 1.3; text-transform: uppercase; }
+.tk-sg--cards .tk-card-date { display: none; }
+.tk-sg--cards .tk-excerpt.line-clamp-2 { -webkit-line-clamp: 3; line-clamp: 3; }
+.tk-sg--cards .tk-cards.grid { align-items: stretch; }
+.tk-sg--cards .tk-cards.grid > * { height: 100%; }
+.tk-sg--cards .tk-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.tk-sg--cards .tk-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tk-sg-a) 35%, transparent); box-shadow: 0 18px 36px -22px rgba(0, 0, 0, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+    .tk-sg-btn, .tk-sg-pill, .tk-sg-social a, .tk-sg--cards .tk-card, .tk-sg--navline #site-header nav a::after { transition: none; }
+    .tk-sg-btn:hover, .tk-sg-pill:hover, .tk-sg-social a:hover, .tk-sg--cards .tk-card:hover { transform: none; }
+}
+@media print {
+    html.dark body.tk-sg--stars::before, .tk-sg-social--header, .tk-sg-pill, .tk-sg-nl-form { display: none; }
+    .tk-sg-hero { border: 0; background: none; padding: 1rem 0; }
+}

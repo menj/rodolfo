@@ -42,6 +42,7 @@ A dedicated admin page at `Appearance → Theme Options` (registered via `add_th
 
 - **General**: copyright line; Sitemap URL override; Site setup (present/missing/empty scaffolding table); maintenance mode (503 Maintenance / 200 Coming soon) with an optional custom headline and message
 - **Navigation**: per-Page placement (header menu / footer row / hidden) and order; built-in footer links (FAQ, Terms of Use, Privacy Policy, Sitemap, RSS) with show/rename/reorder. Shows a warning callout when an assigned WordPress menu is overriding these settings
+- **Signature**: homepage hero, atmosphere, header extras, Stay connected and archive polish (§16).
 - **Content**: Editorial style switches (type style, card style), quote style and quote colour (with a live preview), hand-drawn marks (colour, draw-in animation, section headings; §15) next to the homepage layout (Stream, Grid, Magazine, Editorial, Newsroom); post view counter + "Resume where you left off" pill; per-context excerpt length (cards vs search); reading progress bar; numbered keyboard nav; footer date stamp; reading-time estimate; post-series navigation; full-content RSS; social-card style; optional widget sidebar with scope; guest authors, end mark, footnotes and Preferred-source settings
 - **Newsroom**: the Newsroom set (§13) — master switch; part switches (masthead, cover lead, tags and bylines, dark footer, display titles); corners (Round, Soft, Square); two masthead buttons; category tabs (up to six categories); promo band; five colour pickers with a live preview. Admin assets: `assets/css/newsroom-admin.css` and `assets/js/newsroom-admin.js`.
 - **Read more**: the read-more fold — on/off, post types, devices (all / mobile with a breakpoint), visible height, minimum words, button label, colour scheme as preview cards (Automatic, Theme accent, Light, Dark, Custom with six colour pickers), fade height, button corners, a live preview, and exclusions (categories, post IDs, logged-in users). Admin assets: `assets/css/read-more-admin.css` and `assets/js/read-more-admin.js`.
@@ -118,6 +119,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 - **`reading-progress.php`** — fixed scroll-fill bar on singular posts/pages; script in `assets/js/reading.js`. Options `rodolfo_progress_enabled`/`_height`/`_position`.
 - **`icons.php`** — `rodolfo_icon()` (Lucide line icons) and `rodolfo_social_icon()` / `rodolfo_social_icon_file()`, which inline the brand marks from `assets/icons/social/` (cached per request; keys are checked against `^[a-z0-9-]+$`; `twitter` draws `x.svg`, `wporg` draws `wordpress-profile.svg`; `email` and `website` fall back to Lucide). Footer, Social tab and author cards all use it.
 - **`landing.php`** — the switchable Landing layout, its shortcodes and admin screen assets. See §9.
+- **`signature.php`** — Signature look: homepage hero, star field, menu bar, header extras, Stay connected, card polish, minimal footer. See §16.
 - **`marks.php`** — hand-drawn marks: the block editor format, the `[mark]` shortcode, marked hero words and section headings. See §15.
 - **`lobby.php`** — the Landing design: hero with slide text and story tiles, highlights, Latest grid and topic tabs, card chips, four-zone footer, phone bar and the Landing design tab of Theme Options. See §14.
 - **`landing-preset.php`** — one-time Landing starter. On the first request after install or update it fills any **empty** Landing setting (layout Landing, Light scheme, Log in / Join now buttons, slider from the stock photos in `assets/img/landing/`), sorts posts that only sit in the default category into keyword categories, and builds a Primary menu from them. Saved values are never replaced. Turn it off with `add_filter( 'rodolfo_lp_preset_enabled', '__return_false' );`.
@@ -134,7 +136,7 @@ Required by `functions.php`; each hooks itself. See `docs/ssot.md` for the bindi
 
 ### 8. Test harness
 
-`tests/test-theme.php` runs without WordPress (`php tests/test-theme.php`): static source checks, unit tests of pure helpers under small WordPress stubs, `php -l` on every PHP file, `node --check` on every script, and a dry run of `rebrand-theme.sh` on a temporary copy. Add a check in the same release a regression is fixed. Current count: 1319 checks.
+`tests/test-theme.php` runs without WordPress (`php tests/test-theme.php`): static source checks, unit tests of pure helpers under small WordPress stubs, `php -l` on every PHP file, `node --check` on every script, and a dry run of `rebrand-theme.sh` on a temporary copy. Add a check in the same release a regression is fixed. Current count: 1378 checks.
 
 ### 9. Landing layout (`inc/landing.php`)
 
@@ -244,6 +246,20 @@ Theme Options → Content sets the colour (`rodolfo_hd_colour`: theme accent, wh
 
 **Without the script.** `assets/css/marks.css` gives each type a plain CSS version (underline, background highlight, line-through, outline, rounded outline, side borders). It shows before drawing, without JavaScript, in print and in the block editor canvas (fed through `block_editor_settings_all`). The CSS and script load only on posts that contain a mark, or where the hero or heading options use one. The code is the theme's own; no library is bundled.
 
+### 16. Signature look (`inc/signature.php`)
+
+Optional touches for the Standard layouts, each off until switched on under Theme Options → **Signature**. Everything takes the theme accent, so it follows the colour you set. Styles are in `assets/css/signature.css`; there is no front-end script.
+
+- **Homepage hero** (`rodolfo_sg_hero`): a centred block on page 1 of the posts page, in place of the site name, with an optional emblem image (Media Library picker, `assets/js/signature-admin.js`), a headline, a line of text and up to two pill buttons. An empty headline or text falls back to the site name and tagline.
+- **Star field** (`rodolfo_sg_stars`): a faint fixed dot pattern behind the page, in dark mode only (`body.tk-sg--stars`).
+- **Menu bar** (`rodolfo_sg_navline`): an accent line under the current menu item that also grows under links on hover. The automatic page menu now marks the current page with `aria-current="page"`, as WordPress menus already do.
+- **Header extras** (`rodolfo_sg_header`): round icons for the first three social links from 1280px, and a glowing pill button (`rodolfo_sg_pill_label`, `rodolfo_sg_pill_url`) from 768px; below that the button moves into the menu panel. While this is on, a long menu scrolls sideways within its own space, with a fade at its edge, and the tagline shortens, so the page never scrolls sideways.
+- **Stay connected** (`rodolfo_sg_connect`): a heading, all your social links as round icons and a newsletter card, under the posts on page 1 of the posts page, or anywhere with `[stay_connected]` (registered only if no plugin owns the tag). The card appears once a form address is set (`rodolfo_sg_nl_action`); the email field name (`rodolfo_sg_nl_field`, default `email`) must match your newsletter service. The form posts straight to that service in a new tab.
+- **Archive and card polish** (`rodolfo_sg_cards`): archive, search and paged-home headings in a panel, the date above each card title (instead of under the author), three lines of excerpt, equal-height cards and a slight lift on hover.
+- **Minimal footer** (`rodolfo_sg_footer_min`): only the bottom bar (copyright line, links, social icons).
+
+The Landing layout has its own header and front page, so the hero and header extras show only in the Standard layouts. The Newsroom set replaces the header and footer with its own masthead and footer when those parts are on.
+
 ## Template hierarchy
 
 ```text
@@ -295,6 +311,7 @@ rodolfo/
 │   ├── landing.php               # Landing layout, slider, CTA/panel/tile shortcodes
 │   ├── lobby.php                 # Landing design: hero copy, topic tabs, footer, phone bar
 │   ├── marks.php                 # Hand-drawn marks: editor format, [mark], hero and headings
+│   ├── signature.php             # Signature look: hero, star field, header extras, Stay connected, card polish
 │   ├── llms-txt.php              # Virtual /llms.txt (llmstxt.org)
 │   ├── login.php                 # Branded wp-login screen
 │   ├── maintenance.php           # Maintenance / coming-soon holding page (wp_die_handler)
@@ -347,6 +364,8 @@ rodolfo/
     │   ├── lobby-admin.css (+ .min) # Theme Options → Landing design: preview
     │   ├── marks.css (+ .min)       # Hand-drawn marks and their plain CSS versions
     │   ├── marks-admin.css (+ .min) # Theme Options → Content: marks preview
+    │   ├── signature.css (+ .min)   # Signature look
+    │   ├── signature-admin.css (+ .min) # Theme Options → Signature fields
     │   ├── editorial.css (+ .min)   # Editorial style
     │   ├── newsroom.css (+ .min)    # Newsroom set
     │   ├── newsroom-admin.css (+ .min) # Theme Options → Newsroom: colour preview
@@ -363,6 +382,7 @@ rodolfo/
         ├── newsroom.js, newsroom-admin.js (+ .min twins) # Category tabs, search; colour pickers
         ├── lobby.js, lobby-admin.js (+ .min twins) # Landing design topic tabs; corners preview
         ├── marks.js, marks-editor.js, marks-admin.js (+ .min twins) # Draw marks; editor format; options preview
+        ├── signature-admin.js (+ .min) # Theme Options → Signature: emblem image picker
         └── admin.js, resume.js, bctt-block.js, unlist-quick-edit.js, parallax.js (+ .min twins)
 ```
 

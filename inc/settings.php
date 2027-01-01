@@ -44,6 +44,7 @@ function rodolfo_optional_modules() {
         'newsroom'         => __( 'Newsroom set (masthead, cover story, category tabs, dark footer)', 'rodolfo' ),
         'lobby'            => __( 'Landing design (hero copy, topic tabs, footer, phone bar)', 'rodolfo' ),
         'marks'            => __( 'Hand-drawn marks (editor button, [mark] shortcode, headings)', 'rodolfo' ),
+        'signature'        => __( 'Signature look (homepage hero, star field, header extras, Stay connected, archive polish)', 'rodolfo' ),
     );
     // The constant is the single source of the slugs; labels must match it.
     return array_intersect_key( $labels, array_flip( RODOLFO_OPTIONAL_MODULES ) );
@@ -236,6 +237,32 @@ function rodolfo_option_sanitizers() {
         'rodolfo_hd_animate'             => 'rodolfo_sanitize_checkbox_on',
         'rodolfo_hd_headings'            => 'rodolfo_sanitize_hd_headings',
         'rodolfo_hd_hero'                => 'rodolfo_sanitize_hd_hero',
+        'rodolfo_sg_hero'                => 'rodolfo_sanitize_checkbox',
+        'rodolfo_sg_stars'               => 'rodolfo_sanitize_checkbox',
+        'rodolfo_sg_navline'             => 'rodolfo_sanitize_checkbox',
+        'rodolfo_sg_header'              => 'rodolfo_sanitize_checkbox',
+        'rodolfo_sg_connect'             => 'rodolfo_sanitize_checkbox',
+        'rodolfo_sg_cards'               => 'rodolfo_sanitize_checkbox',
+        'rodolfo_sg_footer_min'          => 'rodolfo_sanitize_checkbox',
+        'rodolfo_sg_hero_img'            => 'esc_url_raw',
+        'rodolfo_sg_hero_img_id'         => 'absint',
+        'rodolfo_sg_hero_alt'            => 'sanitize_text_field',
+        'rodolfo_sg_hero_title'          => 'sanitize_text_field',
+        'rodolfo_sg_hero_text'           => 'sanitize_text_field',
+        'rodolfo_sg_b1_label'            => 'sanitize_text_field',
+        'rodolfo_sg_b1_url'              => 'esc_url_raw',
+        'rodolfo_sg_b2_label'            => 'sanitize_text_field',
+        'rodolfo_sg_b2_url'              => 'esc_url_raw',
+        'rodolfo_sg_pill_label'          => 'sanitize_text_field',
+        'rodolfo_sg_pill_url'            => 'esc_url_raw',
+        'rodolfo_sg_connect_title'       => 'sanitize_text_field',
+        'rodolfo_sg_connect_text'        => 'sanitize_text_field',
+        'rodolfo_sg_nl_action'           => 'esc_url_raw',
+        'rodolfo_sg_nl_field'            => 'rodolfo_sanitize_sg_field',
+        'rodolfo_sg_nl_title'            => 'sanitize_text_field',
+        'rodolfo_sg_nl_text'             => 'sanitize_text_field',
+        'rodolfo_sg_nl_button'           => 'sanitize_text_field',
+        'rodolfo_sg_nl_note'             => 'sanitize_text_field',
         'rodolfo_lx_enabled'             => 'rodolfo_sanitize_checkbox',
         'rodolfo_lx_header'                   => 'rodolfo_sanitize_checkbox_on',
         'rodolfo_lx_hero'                     => 'rodolfo_sanitize_checkbox_on',
@@ -620,6 +647,15 @@ function rodolfo_sanitize_simple_selector( $v ) {
 
 function rodolfo_sanitize_em_size( $v ) {
     return max( 8, min( 64, (int) $v ) );
+}
+
+/**
+ * A form field name for the newsletter email input: letters, digits and
+ * _-[] only (names like EMAIL, email_address or fields[email]), else "email".
+ */
+function rodolfo_sanitize_sg_field( $value ) {
+    $value = preg_replace( '/[^A-Za-z0-9_\-\[\]]/', '', (string) $value );
+    return '' !== $value ? substr( $value, 0, 64 ) : 'email';
 }
 
 function rodolfo_sanitize_checkbox( $value ) {

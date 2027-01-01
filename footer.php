@@ -6,6 +6,7 @@
     <?php $footer_cols = function_exists( 'rodolfo_choice' ) ? (int) rodolfo_choice( 'rodolfo_footer_columns' ) : 2; ?>
     <footer id="site-footer" class="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-auto z-10 relative text-slate-600 dark:text-slate-400">
 
+        <?php if ( ! ( function_exists( 'rodolfo_sg_footer_min' ) && rodolfo_sg_footer_min() ) ) : // Minimal footer (inc/signature.php) keeps only the bottom bar. ?>
         <?php // ── Top area: brand block + About column ─────────────────────── ?>
         <div class="ftr-grid ftr-cols-<?php echo (int) $footer_cols; ?> max-w-[1400px] mx-auto px-4 md:px-8 py-12 gap-10">
 
@@ -101,6 +102,8 @@
                 <span class="flex-grow h-px bg-slate-200 dark:bg-slate-800"></span>
             </div>
         </div>
+
+        <?php endif; ?>
 
         <?php // ── Bottom bar: © line, legal row, social circles ─────────────── ?>
         <div class="max-w-[1400px] mx-auto px-4 md:px-8 py-8 flex flex-col lg:flex-row items-center justify-between gap-6">

@@ -58,6 +58,7 @@ $lx_tags = ! $nr_tags && function_exists( 'rodolfo_lx_part' ) && rodolfo_lx_part
                 </div>
             <?php endif; ?>
 
+            <?php echo function_exists( 'rodolfo_sg_card_date' ) ? rodolfo_sg_card_date() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the helper. ?>
             <<?php echo esc_html( $card_h ); ?> class="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight line-clamp-2">
                 <a href="<?php the_permalink(); ?>" class="tk-card-link"><?php the_title(); ?></a>
             </<?php echo esc_html( $card_h ); ?>>
@@ -82,7 +83,7 @@ $lx_tags = ! $nr_tags && function_exists( 'rodolfo_lx_part' ) && rodolfo_lx_part
             <?php if ( ! ( function_exists( 'rodolfo_has_guest_author' ) && rodolfo_has_guest_author() ) ) echo get_avatar( get_the_author_meta( 'ID' ), 32, '', get_the_author(), array( 'class' => 'w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex-shrink-0' ) ); ?>
             <div class="min-w-0">
                 <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-tight truncate"><?php the_author(); ?></div>
-                <div class="text-xs text-slate-500 dark:text-slate-400"><?php echo esc_html( get_the_date() ); ?></div>
+                <div class="tk-card-date text-xs text-slate-500 dark:text-slate-400"><?php echo esc_html( get_the_date() ); ?></div>
             </div>
         </div>
         <?php endif; ?>

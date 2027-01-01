@@ -110,6 +110,7 @@ if ( $is_landing ) {
                 <?php if ( $is_landing ) : ?>
                     <?php rodolfo_lp_header_buttons( 'bar' ); ?>
                 <?php else : ?>
+                <?php if ( function_exists( 'rodolfo_sg_header' ) ) { rodolfo_sg_header(); } // Signature look (inc/signature.php). ?>
                 <div class="hidden sm:relative sm:flex sm:items-center sm:group/search">
                     <form role="search" method="get" class="search-form flex relative items-center" action="<?php echo esc_url( home_url( '/' ) ); ?>">
                         <?php echo rodolfo_icon( 'search', 'w-4 h-4 absolute left-3 text-slate-400 dark:text-slate-500 group-focus-within/search:text-blue-500 transition-colors' ); ?>
@@ -155,6 +156,7 @@ if ( $is_landing ) {
                 </nav>
                 <?php endif; ?>
                 <?php if ( $is_landing ) { rodolfo_lp_header_buttons( 'menu' ); } ?>
+                <?php if ( function_exists( 'rodolfo_sg_header_menu' ) ) { rodolfo_sg_header_menu(); } ?>
             </div>
         </div>
     </header>
